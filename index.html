@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="跑步教練" />
+  <meta name="theme-color" content="#0B0D12" />
+  <title>個人化馬拉松教練</title>
+  <style>
+    :root {
+      --bg: #0B0D12;
+      --card: #151922;
+      --card-2: #1D2330;
+      --border: #262E3F;
+      --text: #F3F4F6;
+      --muted: #9CA3AF;
+      --green: #10B981;
+      --green-dim: rgba(16, 185, 129, 0.16);
+      --red: #F43F5E;
+      --amber: #F59E0B;
+      --blue: #3B82F6;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Noto Sans TC", sans-serif;
+      min-height: 100vh;
+    }
+    body { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+    .app { max-width: 680px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 14px 24px; }
+    .header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 20px; letter-spacing: 0.5px; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red); display: inline-block; }
+    .badge {
+      background: var(--card-2); border: 1px solid var(--border);
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; color: var(--green); font-weight: 700;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .carousel {
+      display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory;
+      padding-bottom: 8px; margin-bottom: 10px; scrollbar-width: none;
+    }
+    .carousel::-webkit-scrollbar { display: none; }
+    .status-card {
+      flex: 0 0 88%; scroll-snap-align: start;
+      background: linear-gradient(145deg, #161C27, #121620);
+      border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px;
+    }
+    .status-card.ready {
+      background: linear-gradient(145deg, rgba(16,185,129,0.22), #121620 65%);
+      border-color: rgba(16,185,129,0.4);
+    }
+    .status-top { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+    .status-main { display: flex; justify-content: space-between; align-items: baseline; }
+    .big-num { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
+    .sub-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; font-size: 12px; color: var(--muted); }
+    .sub-grid strong { color: var(--text); font-size: 14px; display: block; margin-top: 2px; }
+
+    .week-strip {
+      display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 12px; scrollbar-width: none;
+    }
+    .week-strip::-webkit-scrollbar { display: none; }
+    .week-btn {
+      flex: 0 0 auto; background: var(--card); border: 1px solid var(--border);
+      color: var(--muted); border-radius: 12px; padding: 8px 14px; font-size: 13px; text-align: center; cursor: pointer;
+    }
+    .week-btn.active { background: var(--card-2); color: var(--text); border-color: var(--green); font-weight: 700; }
+    .week-summary { font-size: 13px; color: var(--muted); margin: 2px 0 10px; display: flex; justify-content: space-between; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 12px;
+    }
+    .workout-card { cursor: pointer; transition: border-color 0.15s; position: relative; }
+    .workout-card:hover { border-color: #3B465E; }
+    .workout-card.done { border-color: rgba(16,185,129,0.55); }
+    .w-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.4px; }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .tag-green { background: var(--green-dim); color: var(--green); }
+    .tag-red { background: rgba(244,63,94,0.16); color: var(--red); }
+    .tag-amber { background: rgba(245,158,11,0.16); color: var(--amber); }
+    .tag-blue { background: rgba(59,130,246,0.16); color: var(--blue); }
+    .w-title { font-size: 18px; font-weight: 800; margin: 6px 0 10px; }
+    .w-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid var(--border); padding-top: 10px; }
+    .w-stats span { display: block; font-size: 11px; color: var(--muted); }
+    .w-stats strong { font-size: 15px; font-weight: 700; }
+    .w-sub { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+    .section-title { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; margin: 14px 0 8px; }
+    .btn {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary { background: var(--green); color: #052E16; border-color: var(--green); font-weight: 700; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+    label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 14px;
+    }
+    input[type="range"] { padding: 0; accent-color: var(--green); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 6px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+
+    .dot-grid { display: grid; grid-template-columns: 38px repeat(7, 1fr) 44px; gap: 6px; align-items: center; text-align: center; font-size: 11px; color: var(--muted); }
+    .dot { border-radius: 50%; background: var(--green); margin: 0 auto; opacity: 0.9; }
+    .dot-empty { width: 5px; height: 5px; border-radius: 50%; background: #334155; margin: 0 auto; }
+
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 999;
+      background: rgba(17, 21, 30, 0.94); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    }
+    .nav-btn {
+      background: transparent; border: none; color: var(--muted);
+      padding: 6px 4px; border-radius: 12px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 600;
+    }
+    .nav-btn .ico { font-size: 18px; line-height: 1; }
+    .nav-btn.active { color: var(--text); background: var(--card-2); }
+
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 1200;
+      background: rgba(0,0,0,0.68); align-items: flex-end; justify-content: center; padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 640px; max-height: 88vh; overflow-y: auto;
+      background: #141923; border: 1px solid var(--border); border-radius: 20px; padding: 18px;
+    }
+    .toast {
+      position: fixed; top: calc(16px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+      background: var(--green); color: #052E16; padding: 8px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; z-index: 2000; display: none;
+    }
+    .leg-pills { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .pill-btn {
+      background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 8px; padding: 7px 0; font-size: 12px; cursor: pointer;
+    }
+    .pill-btn.active { background: rgba(244,63,94,0.2); border-color: var(--red); color: var(--red); font-weight: 700; }
+    .ai-box {
+      background: #0F141D; border: 1px solid rgba(16,185,129,0.35);
+      border-radius: 12px; padding: 12px; font-size: 13px; line-height: 1.65; white-space: pre-wrap; margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast">已更新</div>
+
+  <div class="app">
+    <div class="header">
+      <div class="brand"><span class="brand-dot"></span><span>RUN COACH</span></div>
+      <div class="badge" id="topVdotBadge">VDOT 35.0</div>
+    </div>
+
+    <!-- TAB 1: RUN -->
+    <section id="tab-run" class="tab-panel active">
+      <div class="carousel">
+        <div class="status-card">
+          <div class="status-top"><span id="raceNameLabel">高雄富邦馬拉松</span><span>預估完賽 · 95%</span></div>
+          <div class="status-main">
+            <div class="big-num" id="countdownText">D-21</div>
+            <div class="big-num" id="estTimeText" style="color:var(--green)">4H21</div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:8px;" id="weekProgressText">本週進度：0 / 4 堂</div>
+        </div>
+        <div class="status-card ready">
+          <div class="status-top"><span>Readiness 恢復狀態</span><span>High</span></div>
+          <div class="status-main"><div class="big-num" style="color:var(--green)">85</div><span style="font-size:12px;color:var(--muted)">適合執行關鍵課表</span></div>
+          <div class="sub-grid">
+            <div>RHR 靜止心率<strong id="cardRhr">59 bpm</strong></div>
+            <div>HRV<strong>29 ms</strong></div>
+            <div>睡眠<strong>7h45</strong></div>
+            <div>負荷比 ACWR<strong>1.12</strong></div>
+          </div>
+        </div>
+        <div class="status-card">
+          <div class="status-top"><span>Chronic Load 慢性負荷</span><span style="color:var(--green)">↗ Improving</span></div>
+          <div class="status-main"><div class="big-num">60</div><span style="font-size:12px;color:var(--muted)">近 4 週穩定上升</span></div>
+          <div style="font-size:12px;color:var(--muted);margin-top:10px;" id="legNotice">腿日防呆已開啟（預設週三）</div>
+        </div>
+      </div>
+
+      <div id="weekStrip" class="week-strip"></div>
+      <div class="week-summary">
+        <strong id="weekTitle" style="color:var(--text)">Week 1 · 建構期</strong>
+        <span id="weekVol">0 km</span>
+      </div>
+      <div id="workoutList"></div>
+    </section>
+
+    <!-- TAB 2: PROGRESS -->
+    <section id="tab-progress" class="tab-panel">
+      <div class="section-title">效率與負荷指標</div>
+      <div class="card">
+        <div class="row">
+          <div>
+            <div style="font-size:12px;color:var(--muted)">目標完賽時間</div>
+            <div style="font-size:24px;font-weight:800" id="progTargetTime">4:21:00</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:12px;color:var(--muted)">目前推估</div>
+            <div style="font-size:18px;font-weight:700;color:var(--green)" id="progEstTime">4:26:00</div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="setMetricMode('ef')">配速心率比 (EF)</button>
+          <button class="btn" onclick="setMetricMode('p2hr')">Power-to-HR</button>
+        </div>
+        <div class="sub-grid" style="margin-top:12px">
+          <div>Chronic Load<strong>60 <span style="color:var(--green);font-size:11px">Improving</span></strong></div>
+          <div>VO2 max (推估)<strong id="progVo2">35.0</strong></div>
+          <div>效率指標 (<span id="metricLabel">EF</span>)<strong id="metricValue">1.08</strong></div>
+          <div>有氧漂移<strong>4.2%</strong></div>
+        </div>
+      </div>
+
+      <div class="section-title">每週訓練點陣圖 (Training Summary)</div>
+      <div class="card">
+        <div class="dot-grid" style="margin-bottom:6px;font-weight:700;">
+          <span>Wk</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span><span>km</span>
+        </div>
+        <div id="dotMatrix"></div>
+      </div>
+
+      <div class="section-title">匯入 HealthFit CSV 與 AI 深度對比</div>
+      <div class="card">
+        <label>上傳 HealthFit 匯出的 .csv 紀錄檔</label>
+        <input type="file" id="csvInput" accept=".csv,text/csv" onchange="handleCsvUpload(event)" />
+        <div id="csvStatus" style="font-size:12px;color:var(--muted);margin-top:8px;">尚未匯入新紀錄（可先按下方按鈕測試範例深度分析）。</div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="runAiAnalysis()">執行 AI 教練深度對比</button>
+        </div>
+        <div id="aiReportBox" class="ai-box" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: VDOT -->
+    <section id="tab-vdot" class="tab-panel">
+      <div class="section-title">跑力引擎 (VDOT)</div>
+      <div class="card">
+        <div class="row">
+          <div>
+            <div style="font-size:12px;color:var(--muted)">目前跑力基準</div>
+            <div class="big-num" style="color:var(--green)" id="vdotMainValue">35.0</div>
+          </div>
+          <span class="tag tag-green" id="vdotModeTag">自動微調中</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:12px;" id="vdotReason">
+          起始值設為 35.0（依近期高雄馬備賽與配速紀錄設定）。每週單次自動微調上限 ±0.5。
+        </div>
+        <input type="range" id="vdotSlider" min="25" max="55" step="0.5" value="35" oninput="manualSetVdot(this.value)" />
+        <div class="btn-row" style="margin-top:12px;">
+          <button class="btn" onclick="nudgeVdot(-0.5)">−0.5</button>
+          <button class="btn" onclick="nudgeVdot(0.5)">＋0.5</button>
+          <button class="btn btn-primary" onclick="resetVdotAuto()">恢復自動 (35.0)</button>
+        </div>
+      </div>
+
+      <div class="section-title">五大訓練區間 (配速 / 心率 / 跑步機時速)</div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr><th>區間</th><th>配速 (/km)</th><th>跑步機</th><th>心率參考</th></tr>
+          </thead>
+          <tbody id="paceTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: SETTINGS -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="section-title">訓練計畫與重訓防呆（只重排未來課表）</div>
+      <div class="card">
+        <label>目標賽事名稱</label>
+        <input type="text" id="setRaceName" />
+        <div class="row" style="margin-top:10px;margin-bottom:0;">
+          <div style="flex:1">
+            <label>賽事日期</label>
+            <input type="date" id="setRaceDate" />
+          </div>
+          <div style="flex:1">
+            <label>每週跑步天數</label>
+            <select id="setDaysPerWeek">
+              <option value="3">3 天</option>
+              <option value="4">4 天</option>
+            </select>
+          </div>
+        </div>
+        <label style="margin-top:10px;">重訓腿日（自動避開隔天高強度課表）</label>
+        <div id="legDayPills" class="leg-pills"></div>
+        <div class="btn-row" style="margin-top:12px;">
+          <button class="btn btn-primary" onclick="applyPlanSettings()">套用並重排未來課表</button>
+          <button class="btn" onclick="undoLastPlan()">還原上一次課表</button>
+        </div>
+      </div>
+
+      <div class="section-title">生理數值與顯示偏好</div>
+      <div class="card">
+        <div class="row" style="margin-bottom:0;">
+          <div style="flex:1">
+            <label>最大心率 (MHR)</label>
+            <input type="number" id="setMhr" />
+          </div>
+          <div style="flex:1">
+            <label>靜止心率 (RHR)</label>
+            <input type="number" id="setRhr" />
+          </div>
+        </div>
+        <label style="margin-top:10px;">主卡片優先顯示</label>
+        <select id="setDisplayMode">
+          <option value="pace">配速區間為主（小字附時速）</option>
+          <option value="speed">跑步機時速為主（小字附配速）</option>
+        </select>
+        <button class="btn" style="margin-top:10px;width:100%" onclick="saveDisplaySettings()">儲存顯示設定</button>
+      </div>
+
+      <div class="section-title">AI 教練 API 與備份</div>
+      <div class="card">
+        <label>Gemini API Key（僅存於本機瀏覽器）</label>
+        <input type="password" id="setApiKey" placeholder="貼上你的 API Key（選填）" />
+        <button class="btn" style="margin-top:8px;width:100%" onclick="saveApiKey()">儲存 API Key</button>
+        <div class="btn-row" style="margin-top:12px;">
+          <button class="btn" onclick="exportBackup()">匯出 JSON 備份</button>
+          <button class="btn" onclick="document.getElementById('importFile').click()">匯入 JSON 備份</button>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- WORKOUT DETAIL MODAL -->
+  <div id="workoutModal" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <div class="row">
+        <strong id="mTitle" style="font-size:18px;">課表細節</strong>
+        <button class="btn" onclick="closeModal()">關閉</button>
+      </div>
+      <div id="mDetail" style="font-size:13px;color:var(--muted);line-height:1.6;"></div>
+      <div class="row" style="margin-top:12px;margin-bottom:0;">
+        <div style="flex:1">
+          <label>環境</label>
+          <select id="mEnv">
+            <option value="跑步機">跑步機</option>
+            <option value="戶外（四草/河堤）">戶外（四草/河堤）</option>
+          </select>
+        </div>
+        <div style="flex:1">
+          <label>RPE 體感 (1-10)</label>
+          <input type="number" id="mRpe" min="1" max="10" placeholder="例如 6" />
+        </div>
+      </div>
+      <label style="margin-top:10px;">變因備註（溫度、風況、腿酸程度）</label>
+      <textarea id="mNotes" rows="2" placeholder="例如：24°C 悶熱、昨天剛練完腿"></textarea>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="toggleDoneCurrent()">標記完成 / 儲存紀錄</button>
+        <button class="btn" onclick="copyIntervals()">複製 Intervals.icu</button>
+        <button class="btn" onclick="downloadZwo()">下載 .zwo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="run" onclick="switchTab('run')"><span class="ico">🏃</span><span>課表</span></button>
+    <button class="nav-btn" data-tab="progress" onclick="switchTab('progress')"><span class="ico">📊</span><span>進度</span></button>
+    <button class="nav-btn" data-tab="vdot" onclick="switchTab('vdot')"><span class="ico">⚡</span><span>跑力</span></button>
+    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')"><span class="ico">⚙️</span><span>設定</span></button>
+  </nav>
+
+  <script>
+    const DAY_NAMES = ['日', '一', '二', '三', '四', '五', '六'];
+    const STORAGE_KEY = 'run_coach_state_v2';
+    let currentWeek = 1;
+    let activeWorkoutId = null;
+    let prevBackup = null;
+    let lastCsvSummary = '';
+
+    function defaultState() {
+      const s = {
+        vdot: 35.0,
+        vdotAuto: true,
+        raceName: '高雄富邦馬拉松',
+        raceDate: '2027-01-10',
+        daysPerWeek: 4,
+        legDays: [3],
+        mhr: 175,
+        rhr: 59,
+        displayMode: 'pace',
+        metricMode: 'ef',
+        apiKey: '',
+        weeks: []
+      };
+      s.weeks = generateWeeks(s.daysPerWeek, s.legDays, 6);
+      return s;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return Object.assign(defaultState(), JSON.parse(raw));
+      } catch (e) {}
+      return defaultState();
+    }
+
+    let state = loadState();
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.style.display = 'block';
+      clearTimeout(window.__tt);
+      window.__tt = setTimeout(() => { t.style.display = 'none'; }, 1800);
+    }
+
+    function fmtPace(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.round(sec % 60);
+      return m + ':' + String(s).padStart(2, '0');
+    }
+    function secToKmh(sec) { return (3600 / sec).toFixed(1); }
+
+    function getZones(vdot) {
+      // Base scaling centered around VDOT 35 -> M pace ~ 6:22/km (382s)
+      const shift = (35 - vdot) * 6.5;
+      const zones = [
+        { code: 'E', name: '輕鬆有氧', min: 420 + shift, max: 455 + shift, hrPct: [0.65, 0.78] },
+        { code: 'M', name: '馬拉松配速', min: 375 + shift, max: 390 + shift, hrPct: [0.78, 0.84] },
+        { code: 'T', name: '門檻/節奏', min: 342 + shift, max: 356 + shift, hrPct: [0.84, 0.89] },
+        { code: 'I', name: '間歇 VO2', min: 312 + shift, max: 325 + shift, hrPct: [0.90, 0.96] },
+        { code: 'R', name: '快速跑', min: 290 + shift, max: 305 + shift, hrPct: [0.93, 0.99] }
+      ];
+      return zones.map(z => ({
+        ...z,
+        paceStr: `${fmtPace(z.min)}–${fmtPace(z.max)}`,
+        speedStr: `${secToKmh(z.max)}–${secToKmh(z.min)} km/h`,
+        hrStr: `${Math.round(state.mhr * z.hrPct[0])}–${Math.round(state.mhr * z.hrPct[1])} bpm`
+      }));
+    }
+
+    function estMarathonStr(vdot) {
+      const totalMin = Math.round(261 + (35 - vdot) * 4.8);
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      return `${h}:${String(m).padStart(2, '0')}:00`;
+    }
+
+    function generateWeeks(daysPerWeek, legDays, numWeeks) {
+      const weeks = [];
+      for (let w = 1; w <= numWeeks; w++) {
+        const phase = w <= 2 ? '基礎期' : w <= 4 ? '建構期' : w === 5 ? '巔峰期' : '減量期';
+        const baseLong = w === 6 ? 12 : 12 + w * 2;
+        const candidates = [1, 2, 3, 4, 5, 6];
+        const isAfterLeg = d => legDays.includes((d + 6) % 7);
+        const qDay = !isAfterLeg(2) ? 2 : (!isAfterLeg(4) ? 4 : 5);
+        const items = [
+          {
+            id: `w${w}-q`, day: qDay, type: 'T', priority: true,
+            title: w % 2 === 1 ? "4×6' 節奏跑" : '門檻巡航跑',
+            dist: w === 6 ? 7 : 8.5, dur: '55m',
+            detail: '熱身 15 分鐘 (E) → 主課表 4×6 分鐘 (T)，組間慢跑 2 分鐘 → 冷卻 10 分鐘 (E)',
+            done: false, env: '跑步機', rpe: '', notes: ''
+          },
+          {
+            id: `w${w}-e1`, day: isAfterLeg(qDay) ? 1 : ((qDay === 2) ? 4 : 2), type: 'E', priority: false,
+            title: '輕鬆有氧跑', dist: w === 6 ? 6 : 8, dur: '55m',
+            detail: '全程維持輕鬆對話強度 (E 區間)，避免腿日隔天心率飆高。',
+            done: false, env: '跑步機', rpe: '', notes: ''
+          },
+          {
+            id: `w${w}-l`, day: 6, type: 'M', priority: true,
+            title: w === 6 ? '賽前長跑 (減量)' : '週末長距離 (LSD)',
+            dist: baseLong, dur: `${Math.round(baseLong * 6.8)}m`,
+            detail: `前 75% 以 E 區間穩定推進，最後 25% 拉到馬拉松配速 (M 區間)。`,
+            done: false, env: '戶外（四草/河堤）', rpe: '', notes: ''
+          }
+        ];
+        if (daysPerWeek >= 4) {
+          const used = items.map(i => i.day);
+          const extraDay = candidates.find(d => !used.includes(d)) || 5;
+          items.push({
+            id: `w${w}-e2`, day: extraDay, type: 'E', priority: false,
+            title: '恢復慢跑', dist: 6, dur: '42m',
+            detail: '超輕鬆恢復跑，步頻輕快、不追配速。',
+            done: false, env: '跑步機', rpe: '', notes: ''
+          });
+        }
+        items.sort((a, b) => a.day - b.day);
+        weeks.push({ week: w, phase, workouts: items });
+      }
+      return weeks;
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+      const panel = document.getElementById('tab-' + tabName);
+      const btn = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
+      if (panel) panel.classList.add('active');
+      if (btn) btn.classList.add('active');
+      try {
+        if (tabName === 'vdot') renderVdot();
+        if (tabName === 'progress') renderProgress();
+        if (tabName === 'settings') renderSettings();
+        if (tabName === 'run') renderRun();
+      } catch (e) { console.error(e); }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderRun() {
+      document.getElementById('topVdotBadge').textContent = `VDOT ${state.vdot.toFixed(1)}`;
+      document.getElementById('raceNameLabel').textContent = state.raceName;
+      document.getElementById('cardRhr').textContent = `${state.rhr} bpm`;
+      const diff = Math.ceil((new Date(state.raceDate) - new Date()) / 86400000);
+      document.getElementById('countdownText').textContent = diff >= 0 ? `D-${diff}` : '完賽';
+      document.getElementById('estTimeText').textContent = estMarathonStr(state.vdot).slice(0, 4).replace(':', 'H');
+      document.getElementById('legNotice').textContent =
+        `腿日防呆：${state.legDays.length ? state.legDays.map(d => '週' + DAY_NAMES[d]).join('、') : '未設定'}`;
+
+      const strip = document.getElementById('weekStrip');
+      strip.innerHTML = state.weeks.map(wk =>
+        `<button class="week-btn ${wk.week === currentWeek ? 'active' : ''}" onclick="selectWeek(${wk.week})">Week ${wk.week}</button>`
+      ).join('');
+
+      const wk = state.weeks.find(x => x.week === currentWeek) || state.weeks[0];
+      const totalKm = wk.workouts.reduce((s, w) => s + w.dist, 0);
+      const doneCnt = wk.workouts.filter(w => w.done).length;
+      document.getElementById('weekTitle').textContent = `Week ${wk.week} · ${wk.phase}`;
+      document.getElementById('weekVol').textContent = `${totalKm.toFixed(1)} km`;
+      document.getElementById('weekProgressText').textContent = `本週進度：${doneCnt} / ${wk.workouts.length} 堂`;
+
+      const zones = getZones(state.vdot);
+      const list = document.getElementById('workoutList');
+      list.innerHTML = wk.workouts.map(w => {
+        const z = zones.find(item => item.code === w.type) || zones[0];
+        const tagCls = w.type === 'T' ? 'tag-red' : w.type === 'M' ? 'tag-amber' : 'tag-green';
+        const primaryLabel = state.displayMode === 'speed' ? '跑步機時速' : '目標配速';
+        const primaryVal = state.displayMode === 'speed' ? z.speedStr.split(' ')[0] : z.paceStr;
+        const secondaryVal = state.displayMode === 'speed' ? `配速 ${z.paceStr}/km` : `跑步機 ${z.speedStr}`;
+        return `
+          <div class="card workout-card ${w.done ? 'done' : ''}" onclick="openWorkout('${w.id}')">
+            <div class="w-meta">
+              <span>週${DAY_NAMES[w.day]} ${w.priority ? '· PRIORITY' : ''}</span>
+              <span class="tag ${w.done ? 'tag-green' : tagCls}">${w.done ? '已完成 ✓' : z.name}</span>
+            </div>
+            <div class="w-title">${w.title}</div>
+            <div class="w-stats">
+              <div><span>時間</span><strong>${w.dur}</strong></div>
+              <div><span>距離</span><strong>${w.dist} km</strong></div>
+              <div><span>${primaryLabel}</span><strong>${primaryVal}</strong></div>
+            </div>
+            <div class="w-sub">${secondaryVal} · ${z.hrStr}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function selectWeek(w) { currentWeek = w; renderRun(); }
+
+    function findWorkout(id) {
+      for (const wk of state.weeks) {
+        const found = wk.workouts.find(x => x.id === id);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function openWorkout(id) {
+      const w = findWorkout(id);
+      if (!w) return;
+      activeWorkoutId = id;
+      const z = getZones(state.vdot).find(item => item.code === w.type);
+      document.getElementById('mTitle').textContent = w.title;
+      document.getElementById('mDetail').innerHTML =
+        `<div>${w.detail}</div><div style="margin-top:6px;color:var(--green)">配速：${z.paceStr}/km ｜ 跑步機：${z.speedStr} ｜ 心率：${z.hrStr}</div>`;
+      document.getElementById('mEnv').value = w.env || '跑步機';
+      document.getElementById('mRpe').value = w.rpe || '';
+      document.getElementById('mNotes').value = w.notes || '';
+      document.getElementById('workoutModal').classList.add('open');
+    }
+
+    function closeModal() { document.getElementById('workoutModal').classList.remove('open'); }
+
+    function toggleDoneCurrent() {
+      const w = findWorkout(activeWorkoutId);
+      if (!w) return;
+      w.done = true;
+      w.env = document.getElementById('mEnv').value;
+      w.rpe = document.getElementById('mRpe').value;
+      w.notes = document.getElementById('mNotes').value;
+      saveState(); closeModal(); renderRun();
+      showToast('已標記完成並儲存紀錄');
+    }
+
+    function copyIntervals() {
+      const w = findWorkout(activeWorkoutId);
+      if (!w) return;
+      const z = getZones(state.vdot).find(item => item.code === w.type);
+      const text = `${w.title}\n- 15m 65-75% HR Warmup\n- Main ${w.dist}km ${z.paceStr}/km\n- 10m Easy Cooldown`;
+      navigator.clipboard?.writeText(text).then(() => showToast('已複製 Intervals.icu 語法'));
+    }
+
+    function downloadZwo() {
+      const w = findWorkout(activeWorkoutId);
+      if (!w) return;
+      const zwo = `<?xml version="1.0" encoding="UTF-8"?><workout_file><name>${w.title}</name><sportType>run</sportType><workout><Warmup Duration="900" PowerLow="0.65" PowerHigh="0.75"/><SteadyState Duration="1800" Power="0.85"/><Cooldown Duration="600" PowerLow="0.70" PowerHigh="0.60"/></workout></workout_file>`;
+      const blob = new Blob([zwo], { type: 'application/octet-stream' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${w.id}.zwo`;
+      a.click();
+      showToast('已下載 .zwo 訓練檔');
+    }
+
+    function renderProgress() {
+      document.getElementById('progTargetTime').textContent = '4:21:00';
+      document.getElementById('progEstTime').textContent = estMarathonStr(state.vdot);
+      document.getElementById('progVo2').textContent = state.vdot.toFixed(1);
+      document.getElementById('metricLabel').textContent = state.metricMode === 'p2hr' ? 'Power/HR' : 'EF';
+      document.getElementById('metricValue').textContent = state.metricMode === 'p2hr' ? '1.18' : '1.08';
+
+      const matrix = document.getElementById('dotMatrix');
+      matrix.innerHTML = state.weeks.map(wk => {
+        const total = wk.workouts.reduce((s, x) => s + x.dist, 0);
+        const cols = [1,2,3,4,5,6,0].map(d => {
+          const hit = wk.workouts.find(x => x.day === d);
+          if (!hit) return `<div class="dot-empty"></div>`;
+          const size = Math.min(20, Math.max(10, Math.round(hit.dist * 1.1)));
+          return `<div class="dot" style="width:${size}px;height:${size}px;opacity:${hit.done ? 1 : 0.35}"></div>`;
+        }).join('');
+        return `<div class="dot-grid" style="margin-bottom:8px;"><span>W${wk.week}</span>${cols}<span>${Math.round(total)}</span></div>`;
+      }).join('');
+    }
+
+    function setMetricMode(mode) { state.metricMode = mode; saveState(); renderProgress(); }
+
+    function handleCsvUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const lines = String(reader.result || '').trim().split('\n');
+        lastCsvSummary = `已讀取 ${file.name}（共 ${Math.max(0, lines.length - 1)} 筆紀錄）`;
+        document.getElementById('csvStatus').textContent = lastCsvSummary;
+        showToast('CSV 匯入成功');
+      };
+      reader.readAsText(file);
+    }
+
+    async function runAiAnalysis() {
+      const box = document.getElementById('aiReportBox');
+      box.style.display = 'block';
+      const prompt = `請以繁體中文（台灣）馬拉松教練口吻，針對目前 VDOT ${state.vdot.toFixed(1)}、重訓腿日 ${state.legDays.map(d=>'週'+DAY_NAMES[d]).join('/')}、近期資料 ${lastCsvSummary || '範例：4×6分節奏跑 6:34/km、均心率156bpm、溫度24°C'}，給出與近期相近課表的比較、溫濕度與腿酸變因影響，以及下週調整建議。`;
+      if (!state.apiKey) {
+        box.textContent =
+          `【內建範例對比分析｜VDOT ${state.vdot.toFixed(1)}】\n` +
+          `1. 與近期相近課表對比：同樣是節奏/門檻強度，平均心率與配速穩定度維持在合理區間。\n` +
+          `2. 變因解讀：若前 1–2 天有重訓腿日或氣溫偏高，心率多出 3–5 bpm 屬正常疲勞反應，不代表體能退步。\n` +
+          `3. 下週建議：維持 VDOT ${state.vdot.toFixed(1)}，優先確保週末長距離補水與配速收尾。\n\n` +
+          `（提示：在「設定」填入你的 Gemini API Key 後，這裡就會自動呼叫 AI 產生即時個人化報告。）`;
+        return;
+      }
+      box.textContent = 'AI 教練分析中...';
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const data = await res.json();
+        box.textContent = data?.candidates?.[0]?.content?.parts?.[0]?.text || '未取得回應，請檢查 API Key 或額度。';
+      } catch (err) {
+        box.textContent = '連線失敗，請確認網路狀態與 API Key 是否正確。';
+      }
+    }
+
+    function renderVdot() {
+      document.getElementById('topVdotBadge').textContent = `VDOT ${state.vdot.toFixed(1)}`;
+      document.getElementById('vdotMainValue').textContent = state.vdot.toFixed(1);
+      document.getElementById('vdotSlider').value = state.vdot;
+      document.getElementById('vdotModeTag').textContent = state.vdotAuto ? '自動基準' : '手動微調';
+      const body = document.getElementById('paceTableBody');
+      body.innerHTML = getZones(state.vdot).map(z =>
+        `<tr><td><strong>${z.code}</strong> <span style="color:var(--muted);font-size:11px">${z.name}</span></td><td>${z.paceStr}</td><td>${z.speedStr}</td><td>${z.hrStr}</td></tr>`
+      ).join('');
+    }
+
+    function manualSetVdot(val) {
+      state.vdot = Math.max(25, Math.min(55, parseFloat(val) || 35));
+      state.vdotAuto = false;
+      saveState(); renderVdot();
+    }
+    function nudgeVdot(delta) { manualSetVdot((state.vdot + delta).toFixed(1)); }
+    function resetVdotAuto() { state.vdot = 35.0; state.vdotAuto = true; saveState(); renderVdot(); showToast('已恢復自動基準 35.0'); }
+
+    function renderSettings() {
+      document.getElementById('setRaceName').value = state.raceName;
+      document.getElementById('setRaceDate').value = state.raceDate;
+      document.getElementById('setDaysPerWeek').value = String(state.daysPerWeek);
+      document.getElementById('setMhr').value = state.mhr;
+      document.getElementById('setRhr').value = state.rhr;
+      document.getElementById('setDisplayMode').value = state.displayMode;
+      document.getElementById('setApiKey').value = state.apiKey || '';
+      document.getElementById('legDayPills').innerHTML = [1,2,3,4,5,6,0].map(d =>
+        `<button type="button" class="pill-btn ${state.legDays.includes(d) ? 'active' : ''}" onclick="toggleLegDay(${d})">${DAY_NAMES[d]}</button>`
+      ).join('');
+    }
+
+    function toggleLegDay(d) {
+      if (state.legDays.includes(d)) state.legDays = state.legDays.filter(x => x !== d);
+      else state.legDays.push(d);
+      renderSettings();
+    }
+
+    function applyPlanSettings() {
+      prevBackup = JSON.stringify(state);
+      state.raceName = document.getElementById('setRaceName').value.trim() || '高雄富邦馬拉松';
+      state.raceDate = document.getElementById('setRaceDate').value || '2027-01-10';
+      state.daysPerWeek = parseInt(document.getElementById('setDaysPerWeek').value, 10) || 4;
+      const newWeeks = generateWeeks(state.daysPerWeek, state.legDays, state.weeks.length);
+      // Preserve completed workouts
+      state.weeks = newWeeks.map((nw, i) => {
+        const oldW = state.weeks[i];
+        if (oldW && oldW.workouts.some(x => x.done)) return oldW;
+        return nw;
+      });
+      saveState(); renderRun();
+      showToast('已重排未來尚未完成的課表');
+    }
+
+    function undoLastPlan() {
+      if (!prevBackup) { showToast('沒有可還原的紀錄'); return; }
+      state = JSON.parse(prevBackup);
+      saveState(); renderSettings(); renderRun();
+      showToast('已還原上一次課表');
+    }
+
+    function saveDisplaySettings() {
+      state.mhr = parseInt(document.getElementById('setMhr').value, 10) || 175;
+      state.rhr = parseInt(document.getElementById('setRhr').value, 10) || 59;
+      state.displayMode = document.getElementById('setDisplayMode').value;
+      saveState(); renderRun(); renderVdot();
+      showToast('已儲存顯示設定');
+    }
+
+    function saveApiKey() {
+      state.apiKey = document.getElementById('setApiKey').value.trim();
+      saveState(); showToast('API Key 已存於本機');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'run-coach-backup.json';
+      a.click();
+    }
+
+    function importBackup(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          state = Object.assign(defaultState(), JSON.parse(r.result));
+          saveState(); renderRun(); renderSettings(); renderVdot();
+          showToast('已匯入 JSON 備份');
+        } catch (err) { showToast('備份檔格式錯誤'); }
+      };
+      r.readAsText(f);
+    }
+
+    renderRun();
+  </script>
+</body>
+</html>
