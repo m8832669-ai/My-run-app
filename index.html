@@ -5,27 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>RunCoach</title>
   <meta name="apple-mobile-web-app-title" content="RunCoach" />
-  <link rel="icon" type="image/jpeg" href="Icon.JPEG?v=2" />
-  <link rel="apple-touch-icon" href="Icon.JPEG?v=2" />
+  <link rel="icon" type="image/jpeg" href="Icon.JPEG" />
+  <link rel="apple-touch-icon" href="Icon.JPEG" />
   <style>
     :root {
-      --bg: #0b0f17;
-      --card: #131926;
-      --card-2: #192132;
-      --border: #222c40;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --dim: #64748b;
-      --green: #10b981;
-      --green-dim: rgba(16, 185, 129, 0.16);
+      --bg: #07090d;
+      --card: #141821;
+      --card-2: #1c222e;
+      --border: #232a38;
+      --text: #f8fafc;
+      --muted: #8b95a7;
+      --dim: #556070;
+      --green: #22c55e;
+      --green-dim: rgba(34, 197, 94, 0.14);
       --red: #f43f5e;
-      --red-dim: rgba(244, 63, 94, 0.16);
+      --red-dim: rgba(244, 63, 94, 0.14);
       --amber: #f59e0b;
-      --amber-dim: rgba(245, 158, 11, 0.16);
+      --amber-dim: rgba(245, 158, 11, 0.14);
       --blue: #3b82f6;
-      --blue-dim: rgba(59, 130, 246, 0.16);
+      --blue-dim: rgba(59, 130, 246, 0.14);
       --purple: #a855f7;
-      --radius: 16px;
+      --radius: 18px;
       --safe-bottom: env(safe-area-inset-bottom, 16px);
     }
 
@@ -343,6 +343,86 @@
     }
     table.pace-tbl th { color: var(--muted); font-size: 12px; }
     table.pace-tbl td:last-child, table.pace-tbl th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+
+    /* Week Strip Selector (Kotcha style) */
+    .week-strip {
+      display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 10px;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      margin-bottom: 6px;
+    }
+    .week-strip::-webkit-scrollbar { display: none; }
+    .week-pill {
+      flex: 0 0 auto; min-width: 62px; text-align: center;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px 10px; cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .week-pill .wk-lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .week-pill .wk-num { font-size: 18px; font-weight: 800; color: var(--text); margin-top: 2px; }
+    .week-pill.active {
+      background: var(--card-2); border-color: var(--green);
+      box-shadow: 0 0 0 1px rgba(16,185,129,0.45);
+    }
+    .week-pill.active .wk-lbl { color: var(--green); }
+    .week-pill.past { opacity: 0.78; }
+    .week-pill.future { border-style: dashed; opacity: 0.85; }
+    .preview-wk-head {
+      display: flex; align-items: baseline; justify-content: space-between;
+      margin: 16px 2px 8px; padding-bottom: 4px;
+      border-bottom: 1px solid rgba(34,44,64,0.6);
+    }
+    .preview-wk-head h3 { margin: 0; font-size: 16px; font-weight: 800; }
+    .csv-file-list {
+      margin-top: 8px; font-size: 12px; color: #cbd5e1;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px; display: none;
+    }
+    .csv-file-list.show { display: block; }
+
+
+    /* Kotcha Style Overrides & Components */
+    .btn-primary { background: #ffffff; border-color: #ffffff; color: #07090d; font-weight: 800; }
+    .vdot-pill {
+      background: var(--card); color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 700; letter-spacing: 0.02em;
+    }
+    .kotcha-plan-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: linear-gradient(145deg, #171c26, #10131a);
+      border: 1px solid var(--border); border-radius: 18px; padding: 18px;
+      margin-bottom: 12px;
+    }
+    .kotcha-pred-time { font-size: 30px; font-weight: 800; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; line-height: 1.1; margin: 4px 0 6px; }
+    .hex-badge {
+      width: 58px; height: 64px; flex-shrink: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: #0d1016; border: 2px solid #eab308;
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    }
+    .hex-badge .hex-num { font-size: 18px; font-weight: 900; line-height: 1; color: #fff; }
+    .hex-badge .hex-unit { font-size: 9px; font-weight: 800; color: #eab308; letter-spacing: 0.06em; margin-top: 2px; }
+    .my-paces-card {
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      background: linear-gradient(145deg, #161b24, #10131a);
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px 8px; text-align: center;
+    }
+    .pace-col { padding: 0 6px; }
+    .pace-col + .pace-col { border-left: 1px solid var(--border); }
+    .pace-col .p-lbl { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+    .pace-col .p-val { font-size: 18px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+    .pace-col .p-delta { font-size: 11px; margin-top: 4px; font-weight: 700; }
+    .section-caps {
+      font-size: 13px; font-weight: 800; letter-spacing: 0.08em; color: #fff;
+      text-transform: uppercase; margin: 14px 2px 8px;
+    }
+    .bottom-nav .nav-bar {
+      background: rgba(18, 22, 30, 0.94); border: 1px solid #262e3e;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.65);
+    }
+    .nav-btn.active { background: #262d3c; color: #fff; }
+
   </style>
 </head>
 <body>
@@ -352,7 +432,7 @@
     <!-- Top Header -->
     <div class="topbar">
       <div class="brand"><span class="brand-dot"></span>RunCoach</div>
-      <button class="vdot-pill" id="vdotPill" onclick="switchTab('vdot')">VDOT 30.2</button>
+      <button class="vdot-pill" id="vdotPill" onclick="switchTab('vdot')">T 5:38 /km</button>
     </div>
 
     <!-- TAB 1: PLAN -->
@@ -367,8 +447,9 @@
         </div>
         <div class="grid-3 mt-12">
           <div>
-            <div class="small">本週目標</div>
+            <div class="small" id="weekTargetLabel">本週目標</div>
             <div style="font-size:18px;font-weight:800" id="weekTargetKm">-- km</div>
+            <div class="small" id="weekTargetDur"></div>
           </div>
           <div>
             <div class="small">已完成</div>
@@ -380,17 +461,20 @@
           </div>
         </div>
         <div class="row mt-12">
-          <button class="btn-sm btn-ghost" onclick="openReorderModal()">⇅ 調換課表 (REORDER)</button>
+          <button class="btn-sm btn-ghost" id="btnReorder" onclick="openReorderModal()">⇅ 調換課表 (REORDER)</button>
           <button class="btn-sm btn-ghost" onclick="openPreviewModal()">預覽未來週次 →</button>
         </div>
       </div>
+
+      <!-- Horizontal Week Selector (Kotcha style) -->
+      <div class="week-strip" id="weekStrip"></div>
 
       <!-- Next week unlock / countdown card -->
       <div class="card" id="nextWeekCard"></div>
 
       <!-- Week schedule list -->
       <div class="card-title" style="padding: 0 4px;">
-        <span>週一 ～ 週日排程</span>
+        <span id="scheduleHeaderLabel">週一 ～ 週日排程</span>
         <span id="weekRangeText"></span>
       </div>
       <div id="scheduleList"></div>
@@ -469,6 +553,10 @@
             <button class="btn-sm btn-pill" data-rv="yearly" onclick="switchReviewType('yearly')">年</button>
           </div>
         </div>
+        <div class="row" style="margin-bottom:10px">
+          <span class="small" id="reviewActionHint">依目前同步的跑步紀錄產生分析報告</span>
+          <button class="btn-sm btn-green" id="btnGenReview" onclick="generateCurrentPeriodReview()">生成分析回顧</button>
+        </div>
         <div id="reviewsContainer"></div>
       </div>
 
@@ -481,67 +569,93 @@
           <option value="overwrite">強制覆蓋（未鎖定筆數以新 CSV 覆蓋）</option>
           <option value="skip">僅新增不覆蓋（略過既有紀錄）</option>
         </select>
-        <label class="field-label">選擇 .csv 檔案</label>
-        <input type="file" id="csvFileInput" accept=".csv" onchange="handleCsvUpload(event)" />
+        <label class="field-label">選擇一個或多個 .csv 檔案</label>
+        <input type="file" id="csvFileInput" accept=".csv" multiple onchange="onCsvFilesSelected(event)" />
+        <div class="csv-file-list" id="csvSelectedList"></div>
+        <button class="btn-green mt-12" style="width:100%" id="btnRunCsvImport" onclick="runBatchCsvImport()" disabled>開始匯入 CSV</button>
         <div class="small mt-8" id="csvStatus">未選擇檔案。已鎖定 (🔒) 的紀錄一律受保護不被覆蓋。</div>
       </div>
     </section>
 
-    <!-- TAB 3: VDOT -->
+    <!-- TAB 3: MY PACES (Kotcha style) -->
     <section id="tab-vdot" class="tab-panel">
-      <div class="card">
-        <div class="card-title"><span>目前跑力與科學成長限制器</span></div>
-        <div class="row">
-          <div>
-            <div class="small">目前實際 VDOT（鎖定配速基準）</div>
-            <div style="font-size:34px;font-weight:800;color:var(--green)" id="vdotBig">30.2</div>
-          </div>
-          <div style="text-align:right">
-            <div class="small">賽前最大可達 VDOT</div>
-            <div style="font-size:22px;font-weight:800" id="vdotCapBig">--</div>
-            <div class="small" id="vdotCapNote">扣除 2 週減量期</div>
-          </div>
+      <div class="section-caps">CURRENT PLAN</div>
+      <div class="kotcha-plan-card">
+        <div>
+          <div class="small">Predicted time</div>
+          <div class="kotcha-pred-time" id="kotchaPredTime">4:22:19</div>
+          <div class="small" id="kotchaRaceDate">📅 2027-01-10</div>
         </div>
-        <div class="grid-2 mt-12">
-          <div>
-            <label class="field-label">直接設定 VDOT</label>
-            <input type="number" step="0.1" id="vdotInput" />
-          </div>
-          <div style="display:flex;align-items:flex-end">
-            <button class="btn-green" style="width:100%" onclick="updateVdotDirect()">套用新 VDOT</button>
-          </div>
+        <div class="hex-badge">
+          <div class="hex-num">42</div>
+          <div class="hex-unit">KM</div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-title"><span>Daniels 五檔訓練配速表</span></div>
-        <table class="pace-tbl" id="paceTable">
-          <thead>
-            <tr><th>配速區間</th><th>用途說明</th><th>目標配速 (/km)</th></tr>
-          </thead>
-          <tbody></tbody>
-        </table>
+      <div class="section-caps">MY PACES</div>
+      <div class="my-paces-card">
+        <div class="pace-col">
+          <div class="p-lbl">Zone 2</div>
+          <div class="p-val" id="kpZone2">6:57 /km</div>
+          <div class="p-delta" id="kpZone2Delta"></div>
+        </div>
+        <div class="pace-col">
+          <div class="p-lbl">Threshold</div>
+          <div class="p-val" id="kpThreshold">5:38 /km</div>
+          <div class="p-delta" id="kpThresholdDelta"></div>
+        </div>
+        <div class="pace-col">
+          <div class="p-lbl">VO2Max</div>
+          <div class="p-val" id="kpVo2">5:06 /km</div>
+          <div class="p-delta" id="kpVo2Delta"></div>
+        </div>
+      </div>
+      <div class="small mt-8" style="padding:0 4px" id="paceSourceMeta">來源：Kotcha 基準配速</div>
+
+      <!-- Weekly Completed Workouts Auto-Adjust Panel -->
+      <div class="card mt-12">
+        <div class="card-title">
+          <span>每週課表趨勢自動調整</span>
+          <span class="badge" id="paceTrendBadge">分析中</span>
+        </div>
+        <div class="small" id="paceTrendDesc">系統將比對「上週完成紀錄 vs. 近 4 週移動平均」的 EF 效率指標，建議是否微調這三個配速。</div>
+        <div id="paceProposalBox" class="mt-12" style="display:none;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px">
+          <div class="small" style="font-weight:700;color:#fff" id="paceProposalTitle">建議配速更新</div>
+          <div class="grid-3 mt-8" style="text-align:center;font-size:13px">
+            <div><div class="small">Zone 2</div><b id="propZ2">--</b></div>
+            <div><div class="small">Threshold</div><b id="propT">--</b></div>
+            <div><div class="small">VO2Max</div><b id="propV">--</b></div>
+          </div>
+          <label class="row mt-12" style="justify-content:flex-start;gap:8px;font-size:12px;color:#cbd5e1;cursor:pointer">
+            <input type="checkbox" id="chkReplanCurrentWeek" style="width:auto" />
+            同時重算本週尚未完成的課表（已完成與鎖定不動）
+          </label>
+          <button class="btn-primary mt-12" onclick="applySuggestedPaces()">確認套用新配速</button>
+        </div>
       </div>
 
+      <!-- Manual Direct Edit of the 3 Paces -->
       <div class="card">
-        <div class="card-title"><span>用近期成績反推 VDOT</span></div>
-        <div class="grid-2">
+        <div class="card-title"><span>手動微調三個配速（MM:SS /km）</span></div>
+        <div class="grid-3">
           <div>
-            <label class="field-label">測驗距離</label>
-            <select id="calcDist">
-              <option value="5">5 km</option>
-              <option value="10">10 km</option>
-              <option value="21.0975" selected>半馬 (21.1 km)</option>
-              <option value="42.195">全馬 (42.2 km)</option>
-            </select>
+            <label class="field-label">Zone 2</label>
+            <input type="text" id="inPaceZ2" placeholder="6:57" />
           </div>
           <div>
-            <label class="field-label">完賽時間 (H:MM:SS 或 MM:SS)</label>
-            <input type="text" id="calcTime" placeholder="2:21:15" />
+            <label class="field-label">Threshold</label>
+            <input type="text" id="inPaceT" placeholder="5:38" />
+          </div>
+          <div>
+            <label class="field-label">VO2Max</label>
+            <input type="text" id="inPaceV" placeholder="5:06" />
           </div>
         </div>
-        <button class="btn mt-12" style="width:100%" onclick="calcVdotFromRace()">計算並更新 VDOT</button>
-        <div class="small mt-8" id="calcMsg"></div>
+        <label class="row mt-12" style="justify-content:flex-start;gap:8px;font-size:12px;color:#cbd5e1;cursor:pointer">
+          <input type="checkbox" id="chkManualReplanWeek" style="width:auto" />
+          同時重算本週尚未完成的課表（已完成與鎖定不動）
+        </label>
+        <button class="btn mt-12" style="width:100%" onclick="saveManualPaces()">儲存手動配速</button>
       </div>
     </section>
 
@@ -668,7 +782,7 @@
         <span class="ico">📊</span><span>進度</span>
       </button>
       <button class="nav-btn" data-tab="vdot" onclick="switchTab('vdot')">
-        <span class="ico">⚡</span><span>跑力</span>
+        <span class="ico">⚡</span><span>配速</span>
       </button>
       <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
         <span class="ico">⚙️</span><span>設定</span>
@@ -774,6 +888,10 @@ const DEFAULT_SETTINGS = {
   raceDate: '2027-01-10',
   targetTime: '4:21:00',
   vdot: 30.2,
+  paceZone2Sec: 417,     // 6:57 /km
+  paceThresholdSec: 338, // 5:38 /km
+  paceVo2Sec: 306,       // 5:06 /km
+  paceUpdatedAt: '初始設定',
   baseWeeklyKm: 45,
   maxLongKm: 16,
   runDays: 4,
@@ -798,7 +916,10 @@ let state = {
   matrixWeeks: 8,
   reviewType: 'weekly',
   activeDetail: null,
-  reorderDraft: null
+  reorderDraft: null,
+  selectedWeekOffset: 0,
+  selectedCsvFiles: [],
+  autoVdotSuggestion: null
 };
 
 /* ========================
@@ -875,24 +996,29 @@ function parseTimeToSec(str) {
 /* ========================
    3. DANIELS VDOT MATH
    ======================== */
-function getVdotPaces(vdot) {
-  // Approximate velocity (m/min) from Daniels formula inversion
-  const vo2At = (pct) => vdot * pct;
-  const velFromVo2 = (vo2) => {
-    // 0.000104 v^2 + 0.182258 v - (4.60 + vo2) = 0
-    const a = 0.000104, b = 0.182258, c = -(4.60 + vo2);
-    return (-b + Math.sqrt(b*b - 4*a*c)) / (2*a);
-  };
-  const secPerKm = (pct) => 60000 / velFromVo2(vo2At(pct));
+function getVdotPaces() {
+  const z2 = Number(state.settings.paceZone2Sec) || 417;
+  const th = Number(state.settings.paceThresholdSec) || 338;
+  const v2 = Number(state.settings.paceVo2Sec) || 306;
+  const mp = Math.round(th * 1.07); // Marathon pace ~7% slower than Threshold
   return {
-    easyFast: secPerKm(0.74),
-    easyMid: secPerKm(0.70),
-    easySlow: secPerKm(0.65),
-    marathon: secPerKm(0.82),
-    threshold: secPerKm(0.88),
-    interval: secPerKm(0.98),
-    rep: secPerKm(1.05)
+    easyFast: z2 - 12,
+    easyMid: z2,
+    easySlow: z2 + 25,
+    marathon: mp,
+    threshold: th,
+    interval: v2,
+    rep: Math.max(200, v2 - 16)
   };
+}
+
+function getPredictedMarathonStr() {
+  const p = getVdotPaces();
+  const estSec = Math.round(p.marathon * 42.195);
+  const h = Math.floor(estSec / 3600);
+  const m = Math.floor((estSec % 3600) / 60);
+  const sec = estSec % 60;
+  return `${h}:${pad2(m)}:${pad2(sec)}`;
 }
 
 function estimateVdotFromRace(distKm, timeSec) {
@@ -1190,29 +1316,117 @@ function checkDayWarning(slots, idx) {
   return msgs.join('；');
 }
 
+function getWeekSlotsForOffset(offset) {
+  const curMon = getMonday(new Date());
+  const targetMon = addDays(curMon, offset * 7);
+  const weekId = getISOWeekId(targetMon);
+  if (state.confirmedWeeks[weekId]) {
+    return { weekId, mon: targetMon, slots: state.confirmedWeeks[weekId], source: offset < 0 ? 'past' : (offset === 0 ? 'current' : 'confirmed_future') };
+  }
+  if (offset > 0) {
+    const bp = state.blueprintWeeks[offset];
+    if (bp) {
+      return { weekId: bp.weekId, mon: targetMon, slots: bp.slots, source: 'blueprint', phaseName: bp.phaseName, isDeload: bp.isDeload };
+    }
+  }
+  // Past week with no confirmed plan: synthesize read-only slots from runRecords
+  const recsByDate = {};
+  Object.values(state.runRecords).forEach(r => {
+    if (!recsByDate[r.date]) recsByDate[r.date] = [];
+    recsByDate[r.date].push(r);
+  });
+  const slots = DAYS_ZH.map((dow, i) => {
+    const ds = toDateStr(addDays(targetMon, i));
+    const arr = recsByDate[ds];
+    if (!arr || !arr.length) return { dayIdx: i, date: ds, workout: null };
+    const r = arr[0];
+    const totalKm = +arr.reduce((sum, x) => sum + (x.distanceKm || 0), 0).toFixed(2);
+    const totalSec = arr.reduce((sum, x) => sum + (x.movingTimeSec || 0), 0);
+    const avgPaceSec = totalKm > 0 && totalSec > 0 ? Math.round(totalSec / totalKm) : Math.round(getVdotPaces(state.settings.vdot).easyMid);
+    const isLong = totalKm >= 13;
+    const isHard = (r.avgHr && r.avgHr >= 158);
+    return {
+      dayIdx: i, date: ds,
+      workout: {
+        id: r.id || `hist_${ds}`,
+        workoutId: isLong ? 'long_easy' : (isHard ? 'sub_threshold' : 'easy'),
+        title: r.name || (isLong ? '長跑紀錄' : '跑步紀錄'),
+        type: isLong ? 'long' : (isHard ? 'quality' : 'easy'),
+        intensity: isHard ? 'hard' : (isLong ? 'mp' : 'easy'),
+        distanceKm: totalKm,
+        durationMin: totalSec > 0 ? Math.round(totalSec / 60) : Math.round((totalKm * avgPaceSec) / 60),
+        avgPaceSec,
+        goal: `歷史同步紀錄${r.avgHr ? ` · 平均心率 ${Math.round(r.avgHr)} bpm` : ''}${r.load ? ` · 負荷 ${Math.round(r.load)}` : ''}${r.ef ? ` · EF ${r.ef.toFixed(2)}` : ''}`,
+        steps: [{ kind: 'single', label: r.name || '實際完成跑步', dur: totalSec > 0 ? Math.round(totalSec / 60) : Math.round((totalKm * avgPaceSec) / 60), pace: avgPaceSec }],
+        status: 'done', source: r.source || 'history', indoor: false, locked: !!r.locked, feedback: r.feedback || '', fatigue: null, rawRecord: r
+      }
+    };
+  });
+  return { weekId, mon: targetMon, slots, source: 'past' };
+}
+
+function selectWeekOffset(offset) {
+  state.selectedWeekOffset = offset;
+  renderPlanTab();
+}
+
+function renderWeekStrip() {
+  const strip = document.getElementById('weekStrip');
+  if (!strip) return;
+  const maxFuture = Math.max(0, state.blueprintWeeks.length - 1);
+  const items = [];
+  for (let off = -6; off <= maxFuture; off++) {
+    const label = off === 0 ? '本週' : (off < 0 ? `前${-off}週` : `下${off}週`);
+    const numTxt = off === 0 ? 'Now' : (off < 0 ? `${off}W` : `+${off}W`);
+    const cls = off === state.selectedWeekOffset ? 'active' : (off < 0 ? 'past' : 'future');
+    items.push(`<div class="week-pill ${cls}" onclick="selectWeekOffset(${off})">
+      <div class="wk-lbl">${label}</div>
+      <div class="wk-num">${numTxt}</div>
+    </div>`);
+  }
+  strip.innerHTML = items.join('');
+}
+
 function renderPlanTab() {
   const info = getGrowthLimiterInfo();
-  const curMon = getMonday(new Date());
-  const curId = getISOWeekId(curMon);
-  const slots = state.confirmedWeeks[curId] || [];
-  const bpCur = state.blueprintWeeks[0] || { targetKm: state.settings.baseWeeklyKm, phaseName: '建構期' };
+  const offset = state.selectedWeekOffset || 0;
+  const wkData = getWeekSlotsForOffset(offset);
+  const { weekId, mon, slots, source } = wkData;
+  const bpObj = offset >= 0 ? (state.blueprintWeeks[offset] || state.blueprintWeeks[0]) : null;
+  const phaseLabel = wkData.phaseName || (bpObj ? bpObj.phaseName : '歷史紀錄');
 
-  document.getElementById('vdotPill').textContent = `VDOT ${Number(state.settings.vdot).toFixed(1)}`;
+  document.getElementById('vdotPill').textContent = `T ${formatPace(state.settings.paceThresholdSec)} /km`;
   document.getElementById('raceCountdownLabel').textContent = `距離 ${state.settings.raceDate} ${state.settings.raceName} 還有 ${info.weeksLeft} 週（${info.daysLeft} 天）`;
-  document.getElementById('currentWeekTitle').textContent = `本週課表 (${curId})`;
-  document.getElementById('phaseBadge').textContent = bpCur.phaseName;
-  document.getElementById('weekRangeText').textContent = `${toDateStr(curMon).slice(5)} ～ ${toDateStr(addDays(curMon,6)).slice(5)}`;
+  document.getElementById('currentWeekTitle').textContent = offset === 0 ? `本週課表 (${weekId})` : (offset < 0 ? `歷史課表 (${weekId})` : `預覽課表 (${weekId})`);
+  document.getElementById('phaseBadge').textContent = phaseLabel;
+  document.getElementById('weekRangeText').textContent = `${toDateStr(mon).slice(5)} ～ ${toDateStr(addDays(mon,6)).slice(5)}`;
+  document.getElementById('weekTargetLabel').textContent = offset < 0 ? '當週總跑量' : '當週預計';
 
   const plannedKm = slots.reduce((sum, sl) => sum + (sl.workout ? sl.workout.distanceKm : 0), 0);
+  const plannedDur = slots.reduce((sum, sl) => sum + (sl.workout ? (sl.workout.durationMin || 0) : 0), 0);
   const doneKm = slots.reduce((sum, sl) => sum + (sl.workout && sl.workout.status === 'done' ? sl.workout.distanceKm : 0), 0);
   const qCount = slots.filter(sl => sl.workout && sl.workout.type === 'quality').length;
 
   document.getElementById('weekTargetKm').textContent = `${plannedKm.toFixed(1)} km`;
+  document.getElementById('weekTargetDur').textContent = plannedDur > 0 ? `約 ${formatDur(plannedDur)}` : '';
   document.getElementById('weekDoneKm').textContent = `${doneKm.toFixed(1)} km`;
   document.getElementById('weekModeLabel').textContent = qCount >= 2 ? '雙品質模式' : '單品質模式';
 
-  // Render Double-Condition Next Week Card
-  renderNextWeekCard(slots);
+  const btnReorder = document.getElementById('btnReorder');
+  if (btnReorder) btnReorder.style.display = offset === 0 ? '' : 'none';
+
+  renderWeekStrip();
+
+  // Only show Next Week unlock card on current week
+  const nextCard = document.getElementById('nextWeekCard');
+  if (offset === 0) {
+    nextCard.style.display = '';
+    renderNextWeekCard(slots);
+  } else {
+    nextCard.style.display = 'none';
+  }
+
+  document.getElementById('scheduleHeaderLabel').textContent = offset < 0 ? '歷史週一 ～ 週日紀錄（唯讀）' : (offset > 0 ? '未來預排週一 ～ 週日（點擊檢視配速）' : '週一 ～ 週日排程');
 
   // Render 7-day cards
   const todayStr = toDateStr(new Date());
@@ -1226,15 +1440,15 @@ function renderPlanTab() {
           <span class="day-meta">${DAYS_ZH[idx]} · ${sl.date.slice(5)} ${isToday?'<span class="badge green">今天</span>':''}</span>
           <span class="badge">休息日</span>
         </div>
-        <div class="small">主動恢復／伸展與重訓日安排</div>
+        <div class="small">${offset < 0 ? '無跑步紀錄' : '主動恢復／伸展與重訓日安排'}</div>
       </div>`;
     }
-    const warn = checkDayWarning(slots, idx);
+    const warn = offset === 0 ? checkDayWarning(slots, idx) : '';
     const badgeCls = w.type === 'quality' ? 'red' : (w.type === 'long' ? 'blue' : 'green');
     const statusBadge = w.status === 'done'
       ? '<span class="badge green">✓ 已完成</span>'
       : (w.status === 'skipped' ? '<span class="badge">略過</span>' : (w.indoor ? '<span class="badge amber">室內跑步機</span>' : '<span class="badge">預排</span>'));
-    return `<div class="day-card ${w.type} ${isToday?'today':''}" onclick="openDetailModal('${curId}', ${idx})">
+    return `<div class="day-card ${w.type} ${isToday?'today':''}" onclick="openDetailByOffset(${offset}, ${idx})">
       <div class="day-head">
         <span class="day-meta">${DAYS_ZH[idx]} · ${sl.date.slice(5)} ${isToday?'<span class="badge green">今天</span>':''}</span>
         <div class="row" style="gap:4px">${w.locked?'<span class="badge amber">🔒</span>':''}${statusBadge}</div>
@@ -1354,10 +1568,22 @@ function confirmPlanNextWeek(nextId) {
 /* ========================
    6. WORKOUT DETAIL + WEATHER/AQ
    ======================== */
+function openDetailByOffset(offset, dayIdx) {
+  const wkData = getWeekSlotsForOffset(offset);
+  const slot = wkData.slots?.[dayIdx];
+  if (!slot || !slot.workout) return;
+  const readOnly = (offset !== 0 && !state.confirmedWeeks[wkData.weekId]);
+  openDetailWithSlot(wkData.weekId, dayIdx, slot, readOnly);
+}
+
 function openDetailModal(weekId, dayIdx) {
   const slot = state.confirmedWeeks[weekId]?.[dayIdx];
   if (!slot || !slot.workout) return;
-  state.activeDetail = { weekId, dayIdx, date: slot.date };
+  openDetailWithSlot(weekId, dayIdx, slot, false);
+}
+
+function openDetailWithSlot(weekId, dayIdx, slot, readOnly = false) {
+  state.activeDetail = { weekId, dayIdx, date: slot.date, readOnly };
   const w = slot.workout;
 
   document.getElementById('detailDateLabel').textContent = `${DAYS_ZH[dayIdx]} · ${slot.date}`;
@@ -1536,7 +1762,7 @@ function rejectEnvProposal() {
 
 function setDetailStatus(status) {
   const ad = state.activeDetail;
-  if (!ad) return;
+  if (!ad || ad.readOnly) return toast('此週期為唯讀預覽/歷史紀錄');
   const w = state.confirmedWeeks[ad.weekId][ad.dayIdx].workout;
   w.status = w.status === status ? 'planned' : status;
   saveStore();
@@ -1547,7 +1773,7 @@ function setDetailStatus(status) {
 
 function toggleDetailLock() {
   const ad = state.activeDetail;
-  if (!ad) return;
+  if (!ad || ad.readOnly) return toast('此週期為唯讀預覽/歷史紀錄');
   const w = state.confirmedWeeks[ad.weekId][ad.dayIdx].workout;
   w.locked = !w.locked;
   saveStore();
@@ -1557,7 +1783,7 @@ function toggleDetailLock() {
 
 function saveDetailFeedback() {
   const ad = state.activeDetail;
-  if (!ad) return;
+  if (!ad || ad.readOnly) return toast('此週期為唯讀預覽/歷史紀錄');
   const text = document.getElementById('detailFeedback').value.trim();
   const w = state.confirmedWeeks[ad.weekId][ad.dayIdx].workout;
   w.feedback = text;
@@ -1665,23 +1891,33 @@ function saveReorder() {
    ======================== */
 function openPreviewModal() {
   const list = document.getElementById('previewList');
-  list.innerHTML = state.blueprintWeeks.map(w => `
-    <div class="card">
-      <div class="row">
-        <div><b>Week ${w.weekNo}</b> · ${w.phaseName} ${w.isDeload?'<span class="badge amber">減量週</span>':''}</div>
-        <span class="badge green">${w.targetKm} km</span>
+  list.innerHTML = state.blueprintWeeks.map((w, wIdx) => {
+    const totalDur = w.slots.reduce((s, x) => s + (x.workout ? (x.workout.durationMin || 0) : 0), 0);
+    const totalKm = w.slots.reduce((s, x) => s + (x.workout ? (x.workout.distanceKm || 0) : 0), 0);
+    const cardsHtml = w.slots.filter(s => s.workout).map(s => {
+      const wo = s.workout;
+      const badgeCls = wo.type === 'quality' ? 'red' : (wo.type === 'long' ? 'blue' : 'green');
+      return `<div class="day-card ${wo.type}" onclick="openDetailByOffset(${wIdx}, ${s.dayIdx})">
+        <div class="day-head">
+          <span class="day-meta">${DAYS_ZH[s.dayIdx]} · ${s.date.slice(5)}</span>
+          <span class="badge ${badgeCls}">${wo.type==='quality'?'PRIORITY':(wo.type==='long'?'長跑':'有氧')}</span>
+        </div>
+        <div class="day-title">${wo.title}</div>
+        <div class="day-stats">
+          <span>⏱ ${formatDur(wo.durationMin)}</span>
+          <span>📏 ${wo.distanceKm} km</span>
+          <span>⚡ ${formatPace(wo.avgPaceSec)} /km</span>
+        </div>
+      </div>`;
+    }).join('');
+    return `<div class="preview-wk-head">
+      <div>
+        <h3>Week ${w.weekNo} · ${w.phaseName} ${w.isDeload?'<span class="badge amber">減量週</span>':''}</h3>
+        <div class="small">${formatDur(totalDur)} – ${totalKm.toFixed(1)} km（起始 ${w.startDate}）</div>
       </div>
-      <div class="small mt-8">起始 ${w.startDate}</div>
-      <div class="mt-8">
-        ${w.slots.filter(s => s.workout).map(s => `
-          <div class="row" style="padding:5px 0;border-bottom:1px solid rgba(34,44,64,0.45);font-size:13px">
-            <span>${DAYS_ZH[s.dayIdx]} · ${s.workout.title}</span>
-            <span class="small">${s.workout.distanceKm} km</span>
-          </div>
-        `).join('')}
-      </div>
-    </div>
-  `).join('');
+      <span class="badge green">${totalKm.toFixed(0)} km</span>
+    </div>${cardsHtml}`;
+  }).join('');
   document.getElementById('previewModal').classList.add('open');
 }
 
@@ -1776,12 +2012,62 @@ function switchReviewType(t) {
   renderReviews();
 }
 
+function generateCurrentPeriodReview() {
+  const now = new Date();
+  const t = state.reviewType;
+  let periodKey = '';
+  let recs = [];
+  const allRecs = Object.values(state.runRecords);
+
+  if (t === 'weekly') {
+    const mon = getMonday(now);
+    const monStr = toDateStr(mon);
+    const sunStr = toDateStr(addDays(mon, 6));
+    periodKey = getISOWeekId(mon);
+    recs = allRecs.filter(r => r.date >= monStr && r.date <= sunStr);
+  } else if (t === 'monthly') {
+    periodKey = `${now.getFullYear()}-${pad2(now.getMonth()+1)}`;
+    recs = allRecs.filter(r => (r.date || '').startsWith(periodKey));
+  } else {
+    periodKey = `${now.getFullYear()}`;
+    recs = allRecs.filter(r => (r.date || '').startsWith(periodKey));
+  }
+
+  const totalKm = recs.reduce((s, r) => s + (r.distanceKm || 0), 0);
+  const totalMin = recs.reduce((s, r) => s + ((r.movingTimeSec || 0) / 60), 0);
+  const hrList = recs.filter(r => r.avgHr).map(r => r.avgHr);
+  const avgHr = hrList.length ? Math.round(hrList.reduce((a,b)=>a+b,0)/hrList.length) : null;
+  const efList = recs.filter(r => r.ef).map(r => r.ef);
+  const avgEf = efList.length ? (efList.reduce((a,b)=>a+b,0)/efList.length).toFixed(2) : null;
+
+  const lbl = t === 'weekly' ? '本週' : (t === 'monthly' ? '本月' : '今年');
+  const summary = recs.length
+    ? `${lbl}（${periodKey}）共完成 ${recs.length} 筆跑步，累積里程 ${totalKm.toFixed(1)} km（約 ${formatDur(totalMin)}）。${avgHr ? `平均心率 ${avgHr} bpm。` : ''}${avgEf ? `平均效率指標 EF ${avgEf}。` : ''}建議維持循序漸進節奏，留意重訓腿日與長跑之間的恢復。`
+    : `${lbl}（${periodKey}）目前尚無同步到跑步紀錄，請先同步 Intervals.icu 或匯入 HealthFit CSV 後再重新生成。`;
+
+  state.reviews[t][periodKey] = {
+    periodKey,
+    createdAt: new Date().toISOString(),
+    stats: { runs: recs.length, totalKm: +totalKm.toFixed(1), avgHr, avgEf },
+    aiSummary: summary
+  };
+  saveStore();
+  renderReviews();
+  toast(`已生成 ${periodKey} ${lbl}回顧快照`);
+}
+
 function renderReviews() {
   const store = state.reviews[state.reviewType] || {};
   const keys = Object.keys(store).sort().reverse();
   const el = document.getElementById('reviewsContainer');
+  const btn = document.getElementById('btnGenReview');
+  const hint = document.getElementById('reviewActionHint');
+  const lbl = state.reviewType === 'weekly' ? '週' : (state.reviewType === 'monthly' ? '月' : '年');
+  if (hint) hint.textContent = `依目前同步數據產出「${lbl}」分析回顧`;
+  if (btn) btn.textContent = keys.length ? `重新生成${lbl}回顧` : `生成${lbl}回顧`;
+
   if (!keys.length) {
-    el.innerHTML = `<div class="small" style="text-align:center;padding:12px 0">尚無已封存的${state.reviewType==='weekly'?'週':(state.reviewType==='monthly'?'月':'年')}回顧快照。</div>`;
+    el.innerHTML = `<div class="small" style="text-align:center;padding:12px 0">尚無已封存的${lbl}回顧快照，點上方按鈕即可立即生成。</div>`;
     return;
   }
   el.innerHTML = keys.map(k => {
@@ -1796,13 +2082,13 @@ function renderReviews() {
 function renderProgressTab() {
   const info = getGrowthLimiterInfo();
   document.getElementById('progTargetTime').textContent = state.settings.targetTime;
-  document.getElementById('progEstTime').textContent = `上限 VDOT ${info.capVdot} (${info.estFinishStr})`;
+  document.getElementById('progEstTime').textContent = `預估 ${getPredictedMarathonStr()}`;
 
   const recs = Object.values(state.runRecords);
   document.getElementById('syncBadge').textContent = recs.length ? `已收錄 ${recs.length} 筆` : '尚未同步';
 
   if (recs.length) {
-    const efVals = recs.filter(r => r.ef).map(r => r.ef);
+    const efVals = recs.map(r => r.ef || computeLocalEf(r.distanceKm, r.movingTimeSec, r.avgHr)).filter(Boolean);
     const decVals = recs.filter(r => typeof r.decoupling === 'number').map(r => r.decoupling);
     const loadVals = recs.filter(r => r.load).map(r => r.load);
     document.getElementById('metricEf').textContent = efVals.length ? (efVals.reduce((a,b)=>a+b,0)/efVals.length).toFixed(2) : '--';
@@ -1820,48 +2106,122 @@ function renderProgressTab() {
 /* ========================
    10. VDOT TAB
    ======================== */
+let suggestedPaceDeltaSec = 0;
+
+function computeWeeklyEfTrend() {
+  const now = new Date();
+  const d7 = toDateStr(addDays(now, -7));
+  const d28 = toDateStr(addDays(now, -28));
+  const recs = Object.values(state.runRecords).filter(r =>
+    r.date && r.date >= d28 && r.distanceKm >= 5 && r.movingTimeSec >= 1200 && r.avgHr >= 100
+  );
+  const withEf = recs.map(r => ({
+    date: r.date,
+    ef: r.ef || computeLocalEf(r.distanceKm, r.movingTimeSec, r.avgHr)
+  })).filter(x => x.ef && isFinite(x.ef));
+
+  const lastWk = withEf.filter(x => x.date >= d7);
+  const base4Wk = withEf.filter(x => x.date < d7);
+
+  if (lastWk.length < 1 || base4Wk.length < 2) {
+    return { ready: false, msg: `近 4 週合格穩態跑步（≥ 5 km 含心率）筆數不足（上週 ${lastWk.length} 筆 / 前 3 週 ${base4Wk.length} 筆），暫維持目前配速。`, deltaSec: 0, badge: '數據累積中' };
+  }
+  const avgLast = lastWk.reduce((a, b) => a + b.ef, 0) / lastWk.length;
+  const avgBase = base4Wk.reduce((a, b) => a + b.ef, 0) / base4Wk.length;
+  const pct = ((avgLast - avgBase) / avgBase) * 100;
+
+  if (pct >= 3.0) {
+    return { ready: true, pct, avgLast, avgBase, deltaSec: -6, badge: '建議加速 -6s', msg: `上週 EF (${avgLast.toFixed(2)}) 較近 4 週平均 (${avgBase.toFixed(2)}) 提升 +${pct.toFixed(1)}%，表現明顯進步，建議三個配速各快 6 秒/km。` };
+  }
+  if (pct >= 1.5) {
+    return { ready: true, pct, avgLast, avgBase, deltaSec: -3, badge: '建議微調 -3s', msg: `上週 EF (${avgLast.toFixed(2)}) 較近 4 週平均 (${avgBase.toFixed(2)}) 提升 +${pct.toFixed(1)}%，建議三個配速各微快 3 秒/km。` };
+  }
+  if (pct <= -3.5) {
+    return { ready: true, pct, avgLast, avgBase, deltaSec: 4, badge: '留意疲勞 +4s', msg: `上週 EF (${avgLast.toFixed(2)}) 較近 4 週平均 (${avgBase.toFixed(2)}) 下滑 ${pct.toFixed(1)}%，若排除高溫悶熱，建議放慢 4 秒/km 利於恢復。` };
+  }
+  return { ready: false, pct, avgLast, avgBase, deltaSec: 0, badge: '維持目前配速', msg: `上週 EF (${avgLast.toFixed(2)}) 與近 4 週平均 (${avgBase.toFixed(2)}) 差距 ${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%，吸收穩定，建議維持目前配速。` };
+}
+
+function replanAfterPaceChange(replanCurrentWeek) {
+  generateBlueprint(state.lastFeel);
+  if (replanCurrentWeek) {
+    const curId = getISOWeekId(getMonday(new Date()));
+    const curSlots = state.confirmedWeeks[curId] || [];
+    const bpSlots = state.blueprintWeeks[0]?.slots || [];
+    curSlots.forEach((sl, idx) => {
+      if (sl.workout && sl.workout.status === 'planned' && !sl.workout.locked && bpSlots[idx]?.workout) {
+        sl.workout = bpSlots[idx].workout;
+      }
+    });
+    state.confirmedWeeks[curId] = curSlots;
+  }
+  saveStore();
+  renderAll();
+}
+
+function applySuggestedPaces() {
+  if (!suggestedPaceDeltaSec) return toast('目前沒有待套用的配速建議');
+  state.settings.paceZone2Sec = Math.max(240, state.settings.paceZone2Sec + suggestedPaceDeltaSec);
+  state.settings.paceThresholdSec = Math.max(200, state.settings.paceThresholdSec + suggestedPaceDeltaSec);
+  state.settings.paceVo2Sec = Math.max(180, state.settings.paceVo2Sec + suggestedPaceDeltaSec);
+  state.settings.paceUpdatedAt = `每週趨勢更新（${toDateStr(new Date())}）`;
+  const replan = document.getElementById('chkReplanCurrentWeek')?.checked;
+  replanAfterPaceChange(!!replan);
+  toast(`已更新三個配速（${suggestedPaceDeltaSec > 0 ? '+' : ''}${suggestedPaceDeltaSec} 秒/km）`);
+}
+
+function saveManualPaces() {
+  const z2 = parseTimeToSec(document.getElementById('inPaceZ2').value);
+  const th = parseTimeToSec(document.getElementById('inPaceT').value);
+  const v2 = parseTimeToSec(document.getElementById('inPaceV').value);
+  if (z2 < 240 || th < 180 || v2 < 160) return toast('請輸入有效配速格式（例如 6:57、5:38、5:06）');
+  state.settings.paceZone2Sec = z2;
+  state.settings.paceThresholdSec = th;
+  state.settings.paceVo2Sec = v2;
+  state.settings.paceUpdatedAt = `手動調整（${toDateStr(new Date())}）`;
+  const replan = document.getElementById('chkManualReplanWeek')?.checked;
+  replanAfterPaceChange(!!replan);
+  toast('已儲存新的三個配速');
+}
+
 function renderVdotTab() {
-  const v = Number(state.settings.vdot);
-  const info = getGrowthLimiterInfo();
-  document.getElementById('vdotBig').textContent = v.toFixed(1);
-  document.getElementById('vdotCapBig').textContent = info.capVdot.toFixed(1);
-  document.getElementById('vdotCapNote').textContent = `剩 ${info.weeksLeft} 週 − 2 週減量 = ${info.effectiveBuildWeeks} 週有效建構`;
-  document.getElementById('vdotInput').value = v;
+  const z2 = Number(state.settings.paceZone2Sec) || 417;
+  const th = Number(state.settings.paceThresholdSec) || 338;
+  const v2 = Number(state.settings.paceVo2Sec) || 306;
 
-  const p = getVdotPaces(v);
-  const rows = [
-    ['E 輕鬆 / 恢復', 'Zone 1–2 有氧基礎與長跑', `${formatPace(p.easyFast)} – ${formatPace(p.easySlow)}`],
-    ['M 馬拉松配速', '目標賽速與長跑收尾', formatPace(p.marathon)],
-    ['T 乳酸門檻', '巡航間歇 / 次門檻基準', formatPace(p.threshold)],
-    ['I 最大攝氧量', '3–5 分鐘高強度間歇', formatPace(p.interval)],
-    ['R 速度 / 步頻', '短距離加速跑 Strides', formatPace(p.rep)]
-  ];
-  document.querySelector('#paceTable tbody').innerHTML = rows.map(r => `
-    <tr><td><b>${r[0]}</b></td><td class="small">${r[1]}</td><td><b style="color:var(--green)">${r[2]}</b></td></tr>
-  `).join('');
-}
+  document.getElementById('kotchaPredTime').textContent = getPredictedMarathonStr();
+  document.getElementById('kotchaRaceDate').textContent = `📅 ${state.settings.raceDate} · ${state.settings.raceName}`;
+  document.getElementById('kpZone2').textContent = `${formatPace(z2)} /km`;
+  document.getElementById('kpThreshold').textContent = `${formatPace(th)} /km`;
+  document.getElementById('kpVo2').textContent = `${formatPace(v2)} /km`;
+  document.getElementById('paceSourceMeta').textContent = `目前來源：${state.settings.paceUpdatedAt || '初始設定'}`;
 
-function updateVdotDirect() {
-  const val = parseFloat(document.getElementById('vdotInput').value);
-  if (!val || val < 20 || val > 85) return toast('請輸入 20–85 之間的 VDOT');
-  state.settings.vdot = +val.toFixed(1);
-  generateBlueprint(state.lastFeel);
-  saveStore();
-  renderAll();
-  toast(`已更新 VDOT 至 ${state.settings.vdot}`);
-}
+  document.getElementById('inPaceZ2').value = formatPace(z2);
+  document.getElementById('inPaceT').value = formatPace(th);
+  document.getElementById('inPaceV').value = formatPace(v2);
 
-function calcVdotFromRace() {
-  const d = parseFloat(document.getElementById('calcDist').value);
-  const t = parseTimeToSec(document.getElementById('calcTime').value);
-  if (!t) return document.getElementById('calcMsg').textContent = '請輸入有效時間（例：2:21:15）';
-  const v = estimateVdotFromRace(d, t);
-  state.settings.vdot = v;
-  generateBlueprint(state.lastFeel);
-  saveStore();
-  renderAll();
-  document.getElementById('calcMsg').textContent = `已反推並套用 VDOT ${v}`;
-  toast(`VDOT 更新為 ${v}`);
+  const trend = computeWeeklyEfTrend();
+  suggestedPaceDeltaSec = trend.deltaSec || 0;
+  const badge = document.getElementById('paceTrendBadge');
+  badge.textContent = trend.badge;
+  badge.className = 'badge ' + (trend.deltaSec < 0 ? 'green' : (trend.deltaSec > 0 ? 'amber' : ''));
+  document.getElementById('paceTrendDesc').textContent = trend.msg;
+
+  const propBox = document.getElementById('paceProposalBox');
+  if (trend.ready && trend.deltaSec !== 0) {
+    propBox.style.display = 'block';
+    document.getElementById('propZ2').textContent = `${formatPace(z2 + trend.deltaSec)} /km`;
+    document.getElementById('propT').textContent = `${formatPace(th + trend.deltaSec)} /km`;
+    document.getElementById('propV').textContent = `${formatPace(v2 + trend.deltaSec)} /km`;
+    document.getElementById('kpZone2Delta').innerHTML = `<span style="color:${trend.deltaSec<0?'var(--green)':'var(--amber)'}">${trend.deltaSec>0?'+':''}${trend.deltaSec}s</span>`;
+    document.getElementById('kpThresholdDelta').innerHTML = `<span style="color:${trend.deltaSec<0?'var(--green)':'var(--amber)'}">${trend.deltaSec>0?'+':''}${trend.deltaSec}s</span>`;
+    document.getElementById('kpVo2Delta').innerHTML = `<span style="color:${trend.deltaSec<0?'var(--green)':'var(--amber)'}">${trend.deltaSec>0?'+':''}${trend.deltaSec}s</span>`;
+  } else {
+    propBox.style.display = 'none';
+    document.getElementById('kpZone2Delta').textContent = '';
+    document.getElementById('kpThresholdDelta').textContent = '';
+    document.getElementById('kpVo2Delta').textContent = '';
+  }
 }
 
 /* ========================
@@ -1915,56 +2275,162 @@ async function syncIntervalsActivities(daysBack = 84) {
         movingTimeSec: a.moving_time || 0,
         avgHr: a.average_heartrate || null,
         load: a.icu_training_load ?? null,
-        ef: a.icu_efficiency_factor ?? null,
+        ef: a.icu_efficiency_factor ?? computeLocalEf((a.distance||0)/1000, a.moving_time||0, a.average_heartrate||null),
         decoupling: a.decoupling ?? null
       };
     });
     saveStore();
+    // Replaced by Kotcha 3-pace weekly EF trend
     statusEl.textContent = `已同步 ${runs.length} 筆跑步紀錄（${new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}）`;
     renderProgressTab();
+    renderVdotTab();
     toast(`已同步 ${runs.length} 筆紀錄`);
   } catch (err) {
     statusEl.textContent = `同步失敗：${err.message}`;
   }
 }
 
-function handleCsvUpload(e) {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  const mode = document.getElementById('overrideMode').value;
-  const reader = new FileReader();
-  reader.onload = () => {
-    const lines = String(reader.result || '').split(/\r?\n/).filter(Boolean);
-    if (lines.length < 2) return;
-    const headers = lines[0].split(',').map(h => h.replace(/"/g,'').trim().toLowerCase());
-    const idxDate = headers.findIndex(h => h.includes('date'));
-    const idxDist = headers.findIndex(h => h.includes('distance'));
-    const idxHr = headers.findIndex(h => h.includes('heart') || h.includes('hr'));
-    let added = 0;
+function computeLocalEf(distKm, movingTimeSec, avgHr) {
+  if (!distKm || !movingTimeSec || !avgHr || avgHr <= 40) return null;
+  const speedMPerMin = (distKm * 1000) / (movingTimeSec / 60);
+  return +(speedMPerMin / avgHr).toFixed(3);
+}
 
+function updateAutoVdotSuggestion() {
+  const cutoff = toDateStr(addDays(new Date(), -56)); // last 8 weeks
+  let best = null;
+  Object.values(state.runRecords).forEach(r => {
+    if (!r.date || r.date < cutoff) return;
+    if (!r.distanceKm || r.distanceKm < 3 || !r.movingTimeSec || r.movingTimeSec < 600) return;
+    const paceSec = r.movingTimeSec / r.distanceKm;
+    if (paceSec < 180 || paceSec > 720) return; // filter glitches
+    const v = estimateVdotFromRace(r.distanceKm, r.movingTimeSec);
+    if (!best || v > best.vdot) {
+      best = { vdot: v, date: r.date, distanceKm: r.distanceKm, movingTimeSec: r.movingTimeSec, name: r.name || '跑步紀錄' };
+    }
+  });
+  state.autoVdotSuggestion = best;
+}
+
+function applyAutoVdot() {
+  if (!state.autoVdotSuggestion) return toast('目前沒有可套用的近期建議值');
+  state.settings.vdot = state.autoVdotSuggestion.vdot;
+  generateBlueprint(state.lastFeel);
+  saveStore();
+  renderAll();
+  toast(`已套用近期建議 VDOT ${state.settings.vdot}`);
+}
+
+function onCsvFilesSelected(e) {
+  const files = Array.from(e.target.files || []);
+  state.selectedCsvFiles = files;
+  const listEl = document.getElementById('csvSelectedList');
+  const btn = document.getElementById('btnRunCsvImport');
+  if (!files.length) {
+    listEl.classList.remove('show');
+    listEl.innerHTML = '';
+    btn.disabled = true;
+    return;
+  }
+  listEl.innerHTML = `<b>已選取 ${files.length} 個檔案：</b><br>` + files.map(f => `• ${f.name}`).join('<br>');
+  listEl.classList.add('show');
+  btn.disabled = false;
+  document.getElementById('csvStatus').textContent = '請點擊上方「開始匯入 CSV」按鈕執行批次匯入。';
+}
+
+function parseSingleCsvText(text, fileName) {
+  const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (lines.length < 2) return [];
+  const headers = lines[0].split(',').map(h => h.replace(/"/g,'').trim().toLowerCase());
+  const idxDate = headers.findIndex(h => h.includes('date'));
+  const idxDist = headers.findIndex(h => h.includes('distance'));
+  const idxHr = headers.findIndex(h => h.includes('heart') || h.includes('hr') || h.includes('bpm'));
+  const idxTime = headers.findIndex(h => h.includes('time') || h.includes('duration') || h.includes('elapsed') || h.includes('moving'));
+
+  const out = [];
+  if (idxDate >= 0 && idxDist >= 0) {
+    // Summary CSV with explicit date column
     lines.slice(1).forEach(line => {
       const cols = line.split(',').map(c => c.replace(/"/g,'').trim());
       const dateStr = (cols[idxDate] || '').slice(0, 10);
       const dist = parseFloat(cols[idxDist] || '0');
       if (!dateStr || isNaN(dist) || dist <= 0) return;
       const distKm = dist > 100 ? +(dist/1000).toFixed(2) : +dist.toFixed(2);
-      const key = `${dateStr}_${distKm.toFixed(1)}`;
+      const avgHr = idxHr >= 0 ? (parseFloat(cols[idxHr]) || null) : null;
+      const tRaw = idxTime >= 0 ? (cols[idxTime] || '') : '';
+      const movingTimeSec = tRaw.includes(':') ? parseTimeToSec(tRaw) : (parseFloat(tRaw) || 0);
+      out.push({ date: dateStr, distanceKm: distKm, avgHr, movingTimeSec, name: fileName.replace(/\.csv$/i,'') });
+    });
+  } else {
+    // HealthFit single-workout CSV (extract date from filename like 2026-12-19-...)
+    const m = fileName.match(/(\d{4}-\d{2}-\d{2})/);
+    const dateStr = m ? m[1] : toDateStr(new Date());
+    let maxDist = 0, hrSum = 0, hrCnt = 0, maxSec = 0;
+    lines.slice(1).forEach(line => {
+      const cols = line.split(',').map(c => c.replace(/"/g,'').trim());
+      if (idxDist >= 0) {
+        const d = parseFloat(cols[idxDist] || '0');
+        if (!isNaN(d) && d > maxDist) maxDist = d;
+      }
+      if (idxHr >= 0) {
+        const hr = parseFloat(cols[idxHr] || '0');
+        if (!isNaN(hr) && hr > 40 && hr < 230) { hrSum += hr; hrCnt++; }
+      }
+      if (idxTime >= 0) {
+        const tv = cols[idxTime] || '';
+        const sec = tv.includes(':') ? parseTimeToSec(tv) : (parseFloat(tv) || 0);
+        if (!isNaN(sec) && sec > maxSec) maxSec = sec;
+      }
+    });
+    if (maxDist > 0) {
+      const distKm = maxDist > 100 ? +(maxDist/1000).toFixed(2) : +maxDist.toFixed(2);
+      const avgHr = hrCnt > 0 ? Math.round(hrSum / hrCnt) : null;
+      out.push({ date: dateStr, distanceKm: distKm, avgHr, movingTimeSec: maxSec || lines.length - 1, name: fileName.replace(/\.csv$/i,'') });
+    }
+  }
+  return out;
+}
+
+async function runBatchCsvImport() {
+  const files = state.selectedCsvFiles || [];
+  if (!files.length) return toast('請先選擇 .csv 檔案');
+  const mode = document.getElementById('overrideMode').value;
+  let added = 0, skipped = 0;
+
+  for (const file of files) {
+    const text = await file.text();
+    const parsed = parseSingleCsvText(text, file.name);
+    if (!parsed.length) { skipped++; continue; }
+    parsed.forEach(item => {
+      const key = `${item.date}_${item.distanceKm.toFixed(1)}`;
       const existing = state.runRecords[key];
-      if (existing?.locked) return;
-      if (existing && mode === 'skip') return;
+      if (existing?.locked) { skipped++; return; }
+      if (existing && mode === 'skip') { skipped++; return; }
+      const ef = computeLocalEf(item.distanceKm, item.movingTimeSec, item.avgHr);
       if (existing && mode === 'merge') {
-        state.runRecords[key] = { ...existing, distanceKm: existing.distanceKm || distKm, avgHr: existing.avgHr || (parseFloat(cols[idxHr])||null) };
+        state.runRecords[key] = {
+          ...existing,
+          distanceKm: existing.distanceKm || item.distanceKm,
+          movingTimeSec: existing.movingTimeSec || item.movingTimeSec,
+          avgHr: existing.avgHr || item.avgHr,
+          ef: existing.ef || ef
+        };
       } else {
-        state.runRecords[key] = { id: key, source: 'csv', date: dateStr, distanceKm: distKm, avgHr: parseFloat(cols[idxHr]) || null };
+        state.runRecords[key] = {
+          id: key, source: 'csv', date: item.date, name: item.name,
+          distanceKm: item.distanceKm, movingTimeSec: item.movingTimeSec,
+          avgHr: item.avgHr, ef
+        };
       }
       added++;
     });
-    saveStore();
-    document.getElementById('csvStatus').textContent = `已匯入 ${added} 筆紀錄（策略：${mode}）。`;
-    renderProgressTab();
-    toast(`CSV 匯入完成（${added} 筆）`);
-  };
-  reader.readAsText(file);
+  }
+  saveStore();
+  // Replaced by Kotcha 3-pace weekly EF trend
+  document.getElementById('csvStatus').textContent = `已完成批次匯入：新增／更新 ${added} 筆，略過 ${skipped} 筆（策略：${mode}）。`;
+  renderProgressTab();
+  renderVdotTab();
+  toast(`批次匯入完成（${added} 筆）`);
 }
 
 /* ========================
