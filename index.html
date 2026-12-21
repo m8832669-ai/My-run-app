@@ -130,6 +130,13 @@
   .week-chip.active { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); }
   .week-chip.active strong { opacity: 1; color: #fff; }
   .week-chip.race-chip.active { border-color: rgba(234,179,8,0.65); }
+  .week-chip.locked { opacity: 0.35; pointer-events: none; cursor: not-allowed; }
+  .settle-banner { background: var(--green-soft); border: 1px solid var(--green-border); border-radius: 12px; padding: 9px 12px; font-size: 12px; color: var(--text); margin-bottom: 12px; line-height: 1.5; }
+  .settle-banner strong { color: var(--green); }
+  .qp-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+  .qp-tab { flex: 1; text-align: center; padding: 6px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); }
+  .qp-tab.active { background: var(--green-soft); border-color: var(--green-border); color: var(--green); }
+  .inline-err { color: #fda4af; font-size: 12px; font-weight: 700; margin-top: 6px; }
 
   .proposal-card {
     background: linear-gradient(135deg, rgba(245,158,11,0.12), rgba(17,22,30,0.98));
@@ -362,6 +369,7 @@
     </div>
 
     <div class="week-strip" id="weekStrip"></div>
+    <div id="settlementBanner"></div>
     <div id="proposalContainer"></div>
     <div class="week-header" id="weekHeader"></div>
     <div id="weekBody"></div>
@@ -440,9 +448,6 @@
       </div>
     </div>
 
-    <div class="sec-title">跑者能力卡</div>
-    <div class="card" id="meRadarCard"></div>
-
     <div class="sec-title">目前計畫</div>
     <div class="card" id="mePlanCard"></div>
 
@@ -507,59 +512,7 @@
       </div>
     </div>
 
-    <div class="sec-title"><span class="step-badge">步驟 3</span> 主要賽事與次要賽事 (B 級賽事)</div>
-    <div class="card">
-      <div class="row-between" style="margin-bottom:12px">
-        <div>
-          <div style="font-size:20px;font-weight:900" id="setPredTime">尚未設定目標</div>
-          <div style="font-size:12px;color:var(--muted);font-weight:700" id="setPredSub">填入賽事日期後即可倒推週期</div>
-        </div>
-        <div class="hex-badge gold" style="width:48px;height:48px;margin:0;font-size:14px">42<span style="font-size:9px">KM</span></div>
-      </div>
-      <button class="btn btn-ghost" style="width:100%;margin-bottom:12px" id="btnSeeFullPlan">查看完整計畫</button>
-      <div class="field-group">
-        <label>跑者名稱</label>
-        <input class="field-input" id="inUserName" type="text" placeholder="請輸入您的名稱">
-      </div>
-      <div class="field-group">
-        <label>主要賽事名稱</label>
-        <input class="field-input" id="inRaceName" type="text" placeholder="例如：2027 高雄富邦馬拉松">
-      </div>
-      <div class="grid-2">
-        <div class="field-group">
-          <label>比賽日期</label>
-          <input class="field-input" id="inRaceDate" type="date">
-        </div>
-        <div class="field-group">
-          <label>目標時間 (時:分)</label>
-          <input class="field-input" id="inGoalTime" type="text" placeholder="例：4:22">
-        </div>
-      </div>
-
-      <div style="border-top:1px solid var(--border);margin:14px 0 12px;padding-top:12px">
-        <div style="font-size:12px;font-weight:800;color:var(--blue);margin-bottom:8px">次要賽事 / B 級賽事（選填，可作為前哨戰）</div>
-        <div class="field-group">
-          <label>B 級賽事名稱</label>
-          <input class="field-input" id="inBRace" type="text" placeholder="例如：2027 台南古都半馬">
-        </div>
-        <div class="grid-2">
-          <div class="field-group" style="margin-bottom:0">
-            <label>B 級賽事日期</label>
-            <input class="field-input" id="inBRaceDate" type="date">
-          </div>
-          <div class="field-group" style="margin-bottom:0">
-            <label>距離</label>
-            <select class="field-select" id="inBRaceDist">
-              <option value="21.1">半程馬拉松 (21.1 km)</option>
-              <option value="42.2">全程馬拉松 (42.2 km)</option>
-              <option value="10">10 公里 (10 km)</option>
-            </select>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="sec-title"><span class="step-badge">步驟 4</span> 跑量排程與生成新計畫</div>
+    <div class="sec-title"><span class="step-badge">步驟 3</span> 跑量排程與品質課偏好</div>
     <div class="card">
       <div class="grid-2">
         <div class="field-group">
@@ -602,7 +555,7 @@
         </div>
       </div>
       <div class="field-group">
-        <label>週間品質課偏好（勾選 1 個單品質／2 個雙品質，避開腿日重訓）</label>
+        <label>週間品質課日偏好（勾選 1 個單品質／2 個雙品質，避開腿日重訓）</label>
         <div class="q-chips" id="qualityPrefs">
           <button type="button" class="q-chip" data-day="週二">週二</button>
           <button type="button" class="q-chip" data-day="週三">週三</button>
@@ -610,9 +563,71 @@
           <button type="button" class="q-chip" data-day="週五">週五</button>
         </div>
       </div>
-      <div style="font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.45" id="planGateHint"></div>
-      <button class="btn btn-white" style="width:100%;margin-bottom:8px" id="btnRebuildPlan">儲存設定並生成新計畫</button>
-      <button class="btn btn-ghost" style="width:100%;font-size:12px" id="btnCascadeAdjust">套用調整至後續所有週次（至全馬比賽週）</button>
+      <div class="field-group" style="margin-bottom:0">
+        <label>各階段候選品質課池（依運動科學順序分組，可微調偏好）</label>
+        <div class="qp-tabs" id="qualityPoolTabs">
+          <button type="button" class="qp-tab active" data-phase="base">打底期</button>
+          <button type="button" class="qp-tab" data-phase="build">建構期</button>
+          <button type="button" class="qp-tab" data-phase="specific">專項期</button>
+        </div>
+        <div class="q-chips" id="qualityPoolChips"></div>
+      </div>
+    </div>
+
+    <div class="sec-title"><span class="step-badge">步驟 4</span> 主要賽事、B 級賽事與生成計畫</div>
+    <div class="card">
+      <div class="row-between" style="margin-bottom:12px">
+        <div>
+          <div style="font-size:20px;font-weight:900" id="setPredTime">尚未設定目標</div>
+          <div style="font-size:12px;color:var(--muted);font-weight:700" id="setPredSub">填入賽事日期後即可倒推週期</div>
+        </div>
+        <div class="hex-badge gold" style="width:48px;height:48px;margin:0;font-size:14px">42<span style="font-size:9px">KM</span></div>
+      </div>
+      <button class="btn btn-ghost" style="width:100%;margin-bottom:12px" id="btnSeeFullPlan">查看完整計畫</button>
+      <div class="field-group">
+        <label>跑者名稱</label>
+        <input class="field-input" id="inUserName" type="text" placeholder="請輸入您的名稱">
+      </div>
+      <div class="field-group">
+        <label>主要賽事名稱</label>
+        <input class="field-input" id="inRaceName" type="text" placeholder="例如：2027 高雄富邦馬拉松">
+      </div>
+      <div class="grid-2">
+        <div class="field-group">
+          <label>比賽日期</label>
+          <input class="field-input" id="inRaceDate" type="date">
+          <div class="inline-err" id="raceDateErr" style="display:none">請先選擇比賽日期</div>
+        </div>
+        <div class="field-group">
+          <label>目標時間 (時:分)</label>
+          <input class="field-input" id="inGoalTime" type="text" placeholder="例：4:22">
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--border);margin:14px 0 12px;padding-top:12px">
+        <div style="font-size:12px;font-weight:800;color:var(--blue);margin-bottom:8px">次要賽事 / B 級賽事（選填，可作為前哨戰）</div>
+        <div class="field-group">
+          <label>B 級賽事名稱</label>
+          <input class="field-input" id="inBRace" type="text" placeholder="例如：2027 台南古都半馬">
+        </div>
+        <div class="grid-2">
+          <div class="field-group" style="margin-bottom:0">
+            <label>B 級賽事日期</label>
+            <input class="field-input" id="inBRaceDate" type="date">
+          </div>
+          <div class="field-group" style="margin-bottom:0">
+            <label>距離</label>
+            <select class="field-select" id="inBRaceDist">
+              <option value="21.1">半程馬拉松 (21.1 km)</option>
+              <option value="42.2">全程馬拉松 (42.2 km)</option>
+              <option value="10">10 公里 (10 km)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size:11px;color:var(--muted);margin:12px 0 10px;line-height:1.45" id="planGateHint"></div>
+      <button class="btn btn-white" style="width:100%" id="btnRebuildPlan">儲存設定並生成計畫</button>
     </div>
 
     <div class="sec-title">AI 教練金鑰與連線測試</div>
@@ -758,6 +773,12 @@ function emptyState() {
     deloadCycle: 3,
     longCapMin: 170,
     qualityDays: ['週二', '週四'],
+    qualityPools: {
+      base: ['有氧加速跑', '漸進加速跑', '短坡衝刺'],
+      build: ['乳酸門檻節奏跑', '巡航間歇', 'VO2max 間歇跑'],
+      specific: ['馬拉松配速適應', '乳酸清除間歇', '長距離混合馬配']
+    },
+    lastSettlementLog: '',
     paces: { z2: '', t: '', v: '', source: '' },
     hrz: { z1: null, z2: null, z3: null, z4: null, z5: null, method: '尚未設定（待同步或手動填寫）' },
     wellness: {
@@ -923,18 +944,23 @@ function computeHRZones(lthr, maxHR, rhr) {
 }
 
 /* ==================== 3 PACES & EF ==================== */
-function computePacesFromActivities(runs, athleteThresholdMs) {
+function computePacesFromActivities(runs, athleteThresholdMs, lthr) {
   if (athleteThresholdMs && athleteThresholdMs > 1.5 && athleteThresholdMs < 7.0) {
     const tSec = 1000 / athleteThresholdMs;
-    return { z2: fmtPace(tSec * 1.23), t: fmtPace(tSec), v: fmtPace(tSec * 0.905), source: 'Intervals.icu 門檻配速自動推算' };
+    return { z2: fmtPace(tSec * 1.23), t: fmtPace(tSec), v: fmtPace(tSec * 0.905), source: 'Intervals.icu 門檻配速錨點推算' };
   }
-  const valid = runs.filter(a => a.distKm >= 5 && a.durationMin > 15);
-  if (valid.length >= 2) {
-    const pacesSec = valid.map(a => (a.durationMin * 60) / a.distKm).sort((a,b) => a - b);
-    const topP = pacesSec[Math.max(0, Math.floor(pacesSec.length * 0.25))];
-    const tSec = topP * 0.94;
-    return { z2: fmtPace(tSec * 1.23), t: fmtPace(tSec), v: fmtPace(tSec * 0.905), source: `依近 ${valid.length} 筆 ≥5km 紀錄自動推算` };
+  // LTHR anchor method: only use runs whose avgHR falls within 92%–102% of LTHR (exclude slow easy runs)
+  const targetLthr = lthr || (state.hrz && state.hrz.z4 ? Math.round(state.hrz.z4 / 0.99) : null);
+  if (targetLthr && targetLthr > 120) {
+    const lo = targetLthr * 0.92, hi = targetLthr * 1.02;
+    const threshRuns = runs.filter(a => a.distKm >= 3 && a.durationMin >= 15 && a.avgHR && a.avgHR >= lo && a.avgHR <= hi);
+    if (threshRuns.length) {
+      const tSec = threshRuns.reduce((s, a) => s + (a.durationMin * 60) / a.distKm, 0) / threshRuns.length;
+      return { z2: fmtPace(tSec * 1.23), t: fmtPace(tSec), v: fmtPace(tSec * 0.905), source: `依 LTHR (${targetLthr} bpm) 區間內 ${threshRuns.length} 筆紀錄推算` };
+    }
   }
+  // Fallback: keep existing paces if already set (never dilute with easy runs)
+  if (state.paces && state.paces.t) return null;
   return null;
 }
 
@@ -966,8 +992,18 @@ function computeReadiness(wl) {
 }
 
 /* ==================== GEMINI API CALL WITH DIAGNOSTICS & FALLBACK ==================== */
+async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(id);
+  }
+}
+
 async function discoverGeminiModels(apiKey) {
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+  const res = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, {}, 10000);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(`ListModels HTTP ${res.status}: ${data?.error?.message || res.statusText}`);
@@ -977,20 +1013,31 @@ async function discoverGeminiModels(apiKey) {
       Array.isArray(m.supportedGenerationMethods) &&
       m.supportedGenerationMethods.includes('generateContent') &&
       /gemini/i.test(m.name) &&
-      /flash/i.test(m.name) &&
-      !/embedding|imagen|veo|tts|audio|live|thinking/i.test(m.name)
+      !/embedding|imagen|veo|tts|audio|live|transcribe|robotics|nano-banana|cyber/i.test(m.name)
     )
     .map(m => m.name.replace(/^models\//, ''));
+
   const ver = name => {
     const match = name.match(/gemini-(\d+(?:\.\d+)?)/i);
     return match ? parseFloat(match[1]) : 0;
   };
+  const isAlias = name => /-latest$/i.test(name);
+  const tierRank = name => {
+    if (/-lite/i.test(name)) return 2;
+    if (/-preview|-exp/i.test(name)) return 1;
+    return 0;
+  };
   models.sort((a, b) => {
-    const diff = ver(b) - ver(a);
-    if (diff !== 0) return diff;
-    return (a.includes('lite') ? 1 : 0) - (b.includes('lite') ? 1 : 0);
+    // Versioned numeric models first (e.g. 7 > 6 > 5 > 4 > 3.8 > 3.5), always future-proof
+    const va = ver(a), vb = ver(b);
+    if (va !== vb) return vb - va;
+    // Prefer non-lite / stable over lite / preview within the same generation
+    const ta = tierRank(a), tb = tierRank(b);
+    if (ta !== tb) return ta - tb;
+    // Official latest aliases as fallback after explicit versioned models
+    return (isAlias(a) ? 1 : 0) - (isAlias(b) ? 1 : 0);
   });
-  return models;
+  return Array.from(new Set(models));
 }
 
 async function callGemini(promptText) {
@@ -999,39 +1046,40 @@ async function callGemini(promptText) {
 
   const tryModels = async (models) => {
     const errors = [];
-    let saw404 = false;
+    let shouldFallback = false;
     for (const model of models) {
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+        const res = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
-        });
+        }, 12000);
         const data = await res.json().catch(() => ({}));
         if (res.ok) {
           const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
           if (text) {
             state.geminiModel = model;
             saveState();
-            return { ok: true, text, model };
+            return { ok: true, text, model, available: cachedGeminiModels.slice(0, 3) };
           }
           errors.push(`${model}: 回傳內容為空`);
         } else {
-          if (res.status === 404) saw404 = true;
+          if (res.status === 404 || res.status === 429) shouldFallback = true;
           const msg = data?.error?.message || res.statusText || '未知錯誤';
           errors.push(`${model} (HTTP ${res.status}): ${msg}`);
         }
       } catch (e) {
-        errors.push(`${model}: 網路或 CORS 錯誤 (${e.message})`);
+        shouldFallback = true;
+        errors.push(`${model}: ${e.name === 'AbortError' ? '連線逾時 (12秒)' : '網路或 CORS 錯誤 (' + e.message + ')'}`);
       }
     }
-    return { ok: false, saw404, error: errors.join('\n') };
+    return { ok: false, shouldFallback, error: errors.join('\n') };
   };
 
   if (state.geminiModel) {
     const first = await tryModels([state.geminiModel]);
     if (first.ok) return first;
-    if (!first.saw404) return first;
+    if (!first.shouldFallback) return first;
     state.geminiModel = '';
     cachedGeminiModels = [];
   }
@@ -1041,15 +1089,14 @@ async function callGemini(promptText) {
       cachedGeminiModels = await discoverGeminiModels(key);
     }
   } catch (e) {
-    return { ok: false, error: `自動偵測模型失敗：${e.message}` };
+    return { ok: false, error: `自動偵測模型失敗：${e.name === 'AbortError' ? '連線逾時 (10秒)' : e.message}` };
   }
 
   if (!cachedGeminiModels.length) {
-    return { ok: false, error: '此金鑰目前找不到可用的 Gemini Flash 文字模型。' };
+    return { ok: false, error: '此金鑰目前找不到可用的 Gemini 文字生成模型。' };
   }
 
-  const res = await tryModels(cachedGeminiModels.slice(0, 4));
-  return res;
+  return await tryModels(cachedGeminiModels.slice(0, 4));
 }
 
 /* ==================== PERIODIZATION & STRUCTURED WORKOUTS ==================== */
@@ -1180,7 +1227,7 @@ function buildTrainingPlan(st) {
     }
 
     const totalActualKm = +workouts.reduce((s, x) => s + (x.type === 'race' ? 0 : x.distKm), 0).toFixed(1);
-    const totalActualMin = workouts.reduce((s, x) => s + (x.type === 'race' ? 0 : x.durationMin), 0);
+    const totalActualMin = workouts.reduce((s, x) => s + (x.durationMin || 0), 0);
     weeks.push({ weekNum: i + 1, phaseKey, isDeload, hasBRace, isPeak: false, subtitle: '', totalKm: phaseKey === 'race' ? Math.round(totalActualKm + 42.2) : Math.round(totalActualKm || estKm), totalMin: totalActualMin || estMin, workouts });
   }
 
@@ -1287,19 +1334,31 @@ function renderHeroCarousel() {
 function renderWeekStrip() {
   const strip = document.getElementById('weekStrip');
   if (!state.weeks.length) { strip.innerHTML = ''; return; }
-  strip.innerHTML = state.weeks.map((w, i) => `
-    <button class="week-chip ${i === state.selectedWeekIdx ? 'active' : ''} ${w.phaseKey === 'race' ? 'race-chip' : ''}" onclick="selectWeek(${i})">
+  const maxSelectable = state.currentWeekIdx + 1;
+  strip.innerHTML = state.weeks.map((w, i) => {
+    const locked = i > maxSelectable;
+    return `<button class="week-chip ${i === state.selectedWeekIdx ? 'active' : ''} ${w.phaseKey === 'race' ? 'race-chip' : ''} ${locked ? 'locked' : ''}" ${locked ? 'disabled' : `onclick="selectWeek(${i})"`}>
       <span>第 ${w.weekNum} 週</span><strong>${w.weekNum}</strong>
-    </button>`).join('');
+    </button>`;
+  }).join('');
   const c = strip.children[state.selectedWeekIdx];
   if (c) c.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
 }
-function selectWeek(idx) { state.selectedWeekIdx = idx; saveState(); renderRunTab(); }
+function selectWeek(idx) {
+  if (idx > state.currentWeekIdx + 1) return;
+  state.selectedWeekIdx = idx; saveState(); renderRunTab();
+}
 
 function renderRunTab() {
   document.getElementById('topStreak').textContent = state.streak || 0;
   renderHeroCarousel();
   renderWeekStrip();
+  const sBanner = document.getElementById('settlementBanner');
+  if (sBanner) {
+    sBanner.innerHTML = state.lastSettlementLog
+      ? `<div class="settle-banner"><strong>本週結算：</strong>${state.lastSettlementLog}</div>`
+      : '';
+  }
 
   const header = document.getElementById('weekHeader');
   const body = document.getElementById('weekBody');
@@ -1465,11 +1524,20 @@ function toggleComplete(wIdx, woIdx) {
 }
 function openPreviewModal() {
   if (!state.weeks.length) { toast('尚未生成訓練計畫'); return; }
-  document.getElementById('modalPreviewBody').innerHTML = state.weeks.map((w, wIdx) => `
-    <div style="margin-bottom:22px">
-      <div class="week-header"><div><div class="week-title">${w.subtitle}</div><div class="week-sub"><span class="dot-live"></span><span>第 ${w.weekNum} 週 · ${fmtDur(w.totalMin)} – ${w.totalKm} km</span></div></div></div>
-      ${w.workouts.map((wo, idx) => renderWorkoutCardHTML(wo, wIdx, idx)).join('')}
-    </div>`).join('');
+  const startIdx = state.currentWeekIdx + 1;
+  const futureWeeks = state.weeks.slice(startIdx);
+  if (!futureWeeks.length) { toast('目前已是最後一週（比賽週）'); return; }
+  document.getElementById('modalPreviewBody').innerHTML = `
+    <div class="card" style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:16px">
+      這是依目前進度推算的未來課表藍圖。每週結算時系統會依你的實際執行與恢復狀況自動微調後續配速與強度。
+    </div>` +
+    futureWeeks.map((w, offset) => {
+      const wIdx = startIdx + offset;
+      return `<div style="margin-bottom:22px">
+        <div class="week-header"><div><div class="week-title">${w.subtitle}</div><div class="week-sub"><span class="dot-live"></span><span>第 ${w.weekNum} 週 · ${fmtDur(w.totalMin)} – ${w.totalKm} km</span></div></div></div>
+        ${w.workouts.map((wo, idx) => renderWorkoutCardHTML(wo, wIdx, idx)).join('')}
+      </div>`;
+    }).join('');
   document.getElementById('modalPreview').classList.add('open');
 }
 function openReorder() {
@@ -1767,7 +1835,6 @@ function renderMeTab() {
   document.getElementById('meBio').textContent = [state.age?`${state.age} 歲`:'', state.sex==='M'?'男':state.sex==='F'?'女':''].filter(Boolean).join(' · ') || '個人馬拉松訓練檔案';
   document.getElementById('meStreak').textContent = state.streak || 0;
   document.getElementById('meTotalDist').textContent = `${Math.round(state.totalDistKm||0).toLocaleString()} km`;
-  document.getElementById('meRadarCard').innerHTML = `<div style="font-size:13px;color:var(--muted);text-align:center;padding:12px 0">${state.activities.length?`已同步 ${state.activities.length} 筆跑步紀錄，可至進度頁查看週回顧與效率比趨勢。`:'同步 Intervals.icu 後自動顯示能力摘要'}</div>`;
   document.getElementById('mePlanCard').innerHTML = (!state.raceName && !state.raceDate && !state.goalTime)
     ? `<div style="font-size:13px;color:var(--muted);text-align:center;padding:10px 0">尚未設定目標賽事</div>`
     : `<div class="row-between"><div><div style="font-size:12px;color:var(--muted)">${state.raceName||'目標賽事'}</div><div style="font-size:24px;font-weight:900;margin:2px 0">${state.goalTime||(state.raceDate?`D-${daysUntil(state.raceDate)}`:'已設定')}</div><div style="font-size:12px;color:var(--muted)">${state.raceDate||'--'}</div></div><div class="hex-badge gold" style="width:52px;height:52px;margin:0;font-size:15px">42<span style="font-size:9px">KM</span></div></div>`;
@@ -1834,6 +1901,7 @@ function renderSettingsTab() {
   document.querySelectorAll('#qualityPrefs .q-chip').forEach(btn => {
     btn.classList.toggle('active', state.qualityDays.includes(btn.dataset.day));
   });
+  renderQualityPool();
 
   const ready = Boolean((state.raceDate || state.bRaceDate) && (state.paces.t || state.hrz.z2 || state.age));
   document.getElementById('planGateHint').innerHTML = ready
@@ -1892,14 +1960,16 @@ async function syncIntervalsICU() {
       if (Array.isArray(list) && list.length) {
         state.wellnessSeries = list.map(d => ({ date: d.id, ctl: d.ctl, vo2max: d.vo2max }));
         const rhr = latestNonNull(list, 'restingHR');
-        const hrv = latestNonNull(list, 'hrv');
+        const hrvRaw = latestNonNull(list, 'hrv');
+        const hrvSdnn = latestNonNull(list, 'hrvSDNN');
+        const hrv = hrvRaw.val != null ? { ...hrvRaw, src: 'rMSSD' } : (hrvSdnn.val != null ? { ...hrvSdnn, src: 'SDNN' } : { val: null, date: '', src: '' });
         const slp = latestNonNull(list, 'sleepSecs');
         const ctl = latestNonNull(list, 'ctl');
         const atl = latestNonNull(list, 'atl');
         const vo2 = latestNonNull(list, 'vo2max');
         const lth = latestNonNull(list, 'lthr');
 
-        state.wellness.updatedDates = { rhr: rhr.date, sleep: slp.date, vo2max: vo2.date };
+        state.wellness.updatedDates = { rhr: rhr.date, hrv: hrv.date, hrvSrc: hrv.src, sleep: slp.date, vo2max: vo2.date };
         if (rhr.val != null) state.wellness.rhr = Math.round(rhr.val);
         if (hrv.val != null) state.wellness.hrv = Math.round(hrv.val);
         if (slp.val != null) state.wellness.sleepHrs = +(slp.val / 3600).toFixed(2);
@@ -2039,6 +2109,36 @@ function bindAutoSave() {
   });
 }
 
+
+let activeQualityPhase = 'base';
+const QUALITY_POOL_DEFS = {
+  base: ['有氧加速跑', '漸進加速跑', '短坡衝刺'],
+  build: ['乳酸門檻節奏跑', '巡航間歇', 'VO2max 間歇跑'],
+  specific: ['馬拉松配速適應', '乳酸清除間歇', '長距離混合馬配']
+};
+function renderQualityPool() {
+  const box = document.getElementById('qualityPoolChips');
+  if (!box) return;
+  const list = QUALITY_POOL_DEFS[activeQualityPhase] || [];
+  const sel = (state.qualityPools && state.qualityPools[activeQualityPhase]) || list;
+  box.innerHTML = list.map(name => `<button type="button" class="q-chip ${sel.includes(name)?'active':''}" onclick="toggleQualityPoolItem('${activeQualityPhase}','${name}')">${name}</button>`).join('');
+}
+function toggleQualityPoolItem(phase, name) {
+  if (!state.qualityPools) state.qualityPools = JSON.parse(JSON.stringify(QUALITY_POOL_DEFS));
+  const cur = state.qualityPools[phase] || [...QUALITY_POOL_DEFS[phase]];
+  if (cur.includes(name)) {
+    if (cur.length > 1) state.qualityPools[phase] = cur.filter(x => x !== name);
+  } else {
+    state.qualityPools[phase] = [...cur, name];
+  }
+  saveState(); renderQualityPool();
+}
+document.querySelectorAll('#qualityPoolTabs .qp-tab').forEach(btn => btn.addEventListener('click', () => {
+  activeQualityPhase = btn.dataset.phase;
+  document.querySelectorAll('#qualityPoolTabs .qp-tab').forEach(b => b.classList.toggle('active', b === btn));
+  renderQualityPool();
+}));
+
 function renderAll() { renderRunTab(); renderProgressTab(); renderMeTab(); renderSettingsTab(); }
 
 document.querySelectorAll('.nav-item').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
@@ -2064,7 +2164,7 @@ document.querySelectorAll('#qualityPrefs .q-chip').forEach(btn => btn.addEventLi
   document.querySelectorAll('#qualityPrefs .q-chip').forEach(b => b.classList.toggle('active', state.qualityDays.includes(b.dataset.day)));
 }));
 
-document.getElementById('btnSeeFullPlan').addEventListener('click', openPreviewModal);
+document.getElementById('btnSeeFullPlan').addEventListener('click', () => { switchTab('run'); toast('已切換至課表頁'); });
 document.getElementById('openPacesEditor').addEventListener('click', openPacesEditor);
 document.getElementById('openHRZEditor').addEventListener('click', openHRZEditor);
 document.getElementById('btnSyncIcu').addEventListener('click', syncIntervalsICU);
@@ -2085,7 +2185,8 @@ document.getElementById('btnTestGeminiKey').addEventListener('click', async () =
   st.textContent = '測試連線中...';
   const res = await callGemini('請只回覆四個字：連線成功');
   if (res.ok) {
-    st.innerHTML = `<span style="color:var(--green)">✓ 連線成功（使用模型：${res.model}）</span>`;
+    const extra = res.available && res.available.length > 1 ? `<br><span style="color:var(--muted)">其他可用最新模型：${res.available.slice(1).join('、')}</span>` : '';
+    st.innerHTML = `<span style="color:var(--green)">✓ 連線成功（已自動選用：${res.model}）</span>${extra}`;
     toast('AI 連線正常');
   } else {
     st.innerHTML = `<span style="color:#fda4af">✕ 連線失敗：<br>${res.error.replace(/\n/g,'<br>')}</span>`;
@@ -2096,23 +2197,31 @@ document.getElementById('btnTestGeminiKey').addEventListener('click', async () =
 document.getElementById('btnRebuildPlan').addEventListener('click', () => {
   state.raceDate = document.getElementById('inRaceDate').value;
   state.bRaceDate = document.getElementById('inBRaceDate').value;
-  if (!state.raceDate && !state.bRaceDate) { toast('請至少填入主要賽事或 B 級賽事日期'); return; }
+  const errEl = document.getElementById('raceDateErr');
+  if (!state.raceDate && !state.bRaceDate) {
+    if (errEl) errEl.style.display = 'block';
+    document.getElementById('inRaceDate').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  if (errEl) errEl.style.display = 'none';
   if (!state.hrz.z1 && (state.age || state.maxHR)) {
     const hrz = computeHRZones(null, Number(state.maxHR), state.wellness.rhr);
     if (hrz) state.hrz = hrz;
   }
+  // Single smart button: preserve completed weeks if plan already has progress
+  const hasCompleted = state.weeks.some(w => w.workouts.some(wo => wo.completed));
   state.planCreatedAt = new Date().toISOString();
-  state.weeks = buildTrainingPlan(state);
-  state.currentWeekIdx = 0; state.selectedWeekIdx = 0;
-  saveState(); renderAll(); toast('已生成新訓練計畫'); switchTab('run');
+  if (hasCompleted) {
+    cascadeUpdateRemainingWeeks();
+    toast('已更新當週未完成至比賽週課表');
+  } else {
+    state.weeks = buildTrainingPlan(state);
+    state.currentWeekIdx = 0; state.selectedWeekIdx = 0;
+    toast('已生成新訓練計畫');
+  }
+  saveState(); renderAll(); switchTab('run');
 });
 
-document.getElementById('btnCascadeAdjust').addEventListener('click', () => {
-  if (!state.weeks.length) { toast('尚未生成計畫'); return; }
-  cascadeUpdateRemainingWeeks();
-  saveState(); renderAll();
-  toast('已套用至後續所有週次（至全馬比賽週）');
-});
 
 document.getElementById('btnSavePaces').addEventListener('click', () => {
   state.paces = { z2: document.getElementById('edPaceZ2').value.trim(), t: document.getElementById('edPaceT').value.trim(), v: document.getElementById('edPaceV').value.trim(), source: '手動設定' };
