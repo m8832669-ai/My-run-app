@@ -83,14 +83,15 @@
   .carousel-wrap {
     position: relative; background: var(--surface); border: 1px solid var(--border);
     border-radius: 20px; overflow: hidden; height: 132px; margin-bottom: 14px;
-    touch-action: pan-x; user-select: none;
+    touch-action: none; user-select: none;
   }
   .carousel-track { height: 100%; transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
   .carousel-slide { height: 132px; padding: 14px 34px 12px 16px; display: flex; flex-direction: column; justify-content: space-between; }
   .carousel-slide.amber-bg { background: linear-gradient(135deg, rgba(245,158,11,0.18) 0%, rgba(17,22,30,0.95) 68%); }
   .carousel-dots { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 7px; z-index: 5; }
-  .carousel-dot { width: 6px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.25); transition: all 0.25s; padding: 0; }
-  .carousel-dot.active { height: 16px; background: #fff; }
+  .carousel-dot { width: 8px; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.28); transition: all 0.25s; padding: 0; position: relative; }
+  .carousel-dot::after { content: ''; position: absolute; inset: -7px; }
+  .carousel-dot.active { height: 18px; background: #fff; }
   .hero-top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
   .hero-label { font-size: 11px; color: var(--muted); letter-spacing: 0.4px; }
   .hero-big { font-size: 24px; font-weight: 800; line-height: 1.15; margin-top: 2px; }
@@ -212,7 +213,12 @@
   .m-dot.s2 { background: rgba(34,197,94,0.68); }
   .m-dot.s3 { background: #22c55e; }
 
-  .phase-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 10px; }
+  .phase-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 10px; cursor: pointer; transition: border-color 0.2s; }
+  .phase-card:active { transform: scale(0.99); }
+  .phase-card.expanded { border-color: var(--green-border); }
+  .phase-progress-wrap { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-top: 12px; }
+  .phase-detail { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .phase-card.expanded .phase-detail { display: block; animation: fadeIn 0.2s ease; }
   .phase-dots { display: flex; gap: 5px; margin-top: 8px; }
   .phase-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.18); }
   .phase-dot.done { background: var(--green); }
@@ -731,7 +737,7 @@
 
 <script>
 const STORAGE_KEY = 'runcoach_v6';
-const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+let cachedGeminiModels = [];
 
 function emptyState() {
   return {
@@ -764,7 +770,7 @@ function emptyState() {
     icuId: '',
     icuKey: '',
     geminiKey: '',
-    geminiModel: 'gemini-2.5-flash',
+    geminiModel: '',
     lastSync: '',
     streak: 0,
     totalDistKm: 0,
@@ -960,38 +966,90 @@ function computeReadiness(wl) {
 }
 
 /* ==================== GEMINI API CALL WITH DIAGNOSTICS & FALLBACK ==================== */
+async function discoverGeminiModels(apiKey) {
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(`ListModels HTTP ${res.status}: ${data?.error?.message || res.statusText}`);
+  }
+  const models = (data.models || [])
+    .filter(m =>
+      Array.isArray(m.supportedGenerationMethods) &&
+      m.supportedGenerationMethods.includes('generateContent') &&
+      /gemini/i.test(m.name) &&
+      /flash/i.test(m.name) &&
+      !/embedding|imagen|veo|tts|audio|live|thinking/i.test(m.name)
+    )
+    .map(m => m.name.replace(/^models\//, ''));
+  const ver = name => {
+    const match = name.match(/gemini-(\d+(?:\.\d+)?)/i);
+    return match ? parseFloat(match[1]) : 0;
+  };
+  models.sort((a, b) => {
+    const diff = ver(b) - ver(a);
+    if (diff !== 0) return diff;
+    return (a.includes('lite') ? 1 : 0) - (b.includes('lite') ? 1 : 0);
+  });
+  return models;
+}
+
 async function callGemini(promptText) {
   const key = (state.geminiKey || '').trim();
   if (!key) return { ok: false, error: '尚未設定 Gemini API Key，請先到「設定 → AI 教練金鑰」貼上並儲存。' };
 
-  const order = [state.geminiModel, ...GEMINI_MODELS].filter((v, i, a) => v && a.indexOf(v) === i);
-  const errors = [];
-
-  for (const model of order) {
-    try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok) {
-        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        if (text) {
-          state.geminiModel = model;
-          saveState();
-          return { ok: true, text, model };
+  const tryModels = async (models) => {
+    const errors = [];
+    let saw404 = false;
+    for (const model of models) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          if (text) {
+            state.geminiModel = model;
+            saveState();
+            return { ok: true, text, model };
+          }
+          errors.push(`${model}: 回傳內容為空`);
+        } else {
+          if (res.status === 404) saw404 = true;
+          const msg = data?.error?.message || res.statusText || '未知錯誤';
+          errors.push(`${model} (HTTP ${res.status}): ${msg}`);
         }
-        errors.push(`${model}: 回傳內容為空`);
-      } else {
-        const msg = data?.error?.message || res.statusText || '未知錯誤';
-        errors.push(`${model} (HTTP ${res.status}): ${msg}`);
+      } catch (e) {
+        errors.push(`${model}: 網路或 CORS 錯誤 (${e.message})`);
       }
-    } catch (e) {
-      errors.push(`${model}: 網路或 CORS 錯誤 (${e.message})`);
     }
+    return { ok: false, saw404, error: errors.join('\n') };
+  };
+
+  if (state.geminiModel) {
+    const first = await tryModels([state.geminiModel]);
+    if (first.ok) return first;
+    if (!first.saw404) return first;
+    state.geminiModel = '';
+    cachedGeminiModels = [];
   }
-  return { ok: false, error: errors.join('\n') };
+
+  try {
+    if (!cachedGeminiModels.length) {
+      cachedGeminiModels = await discoverGeminiModels(key);
+    }
+  } catch (e) {
+    return { ok: false, error: `自動偵測模型失敗：${e.message}` };
+  }
+
+  if (!cachedGeminiModels.length) {
+    return { ok: false, error: '此金鑰目前找不到可用的 Gemini Flash 文字模型。' };
+  }
+
+  const res = await tryModels(cachedGeminiModels.slice(0, 4));
+  return res;
 }
 
 /* ==================== PERIODIZATION & STRUCTURED WORKOUTS ==================== */
@@ -1342,21 +1400,29 @@ function openWorkoutDetail(wIdx, woIdx) {
         </div>` : ''}
     </div>
 
-    <div class="sec-title">配速分段長條圖 (${wo.pace||'--'} /km)</div>
-    <div class="card"><svg id="detailPaceSvg" width="100%" height="128" viewBox="0 0 360 128"></svg></div>
+    ${wo.completed ? `
+      <div class="sec-title">配速分段長條圖 (${wo.pace||'--'} /km)</div>
+      <div class="card"><svg id="detailPaceSvg" width="100%" height="128" viewBox="0 0 360 128"></svg></div>
 
-    <div class="sec-title">心率區間曲線圖 (Z1–Z5)</div>
-    <div class="card">
-      <div style="font-size:11px;color:var(--muted);margin-bottom:6px">${hrzText}</div>
-      <svg id="detailHRSvg" width="100%" height="136" viewBox="0 0 360 136"></svg>
-    </div>
+      <div class="sec-title">心率區間曲線圖 (Z1–Z5)</div>
+      <div class="card">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px">${hrzText}</div>
+        <svg id="detailHRSvg" width="100%" height="136" viewBox="0 0 360 136"></svg>
+      </div>
 
-    <div class="sec-title">海拔累積圖（總爬升 ${wo.elevM||0} m）</div>
-    <div class="card"><svg id="detailElevSvg" width="100%" height="92" viewBox="0 0 360 92"></svg></div>
+      <div class="sec-title">海拔累積圖（總爬升 ${wo.elevM||0} m）</div>
+      <div class="card"><svg id="detailElevSvg" width="100%" height="92" viewBox="0 0 360 92"></svg></div>
+    ` : `
+      <div class="sec-title">目標心率區間參考</div>
+      <div class="card" style="font-size:12px;color:var(--muted)">
+        ${hrzText}
+        <div style="margin-top:6px;color:var(--dim)">※ 此課表尚未完成，實測圖表將於完成並同步紀錄後顯示。</div>
+      </div>
+    `}
 
     <button class="btn ${wo.completed?'btn-ghost':'btn-green'}" style="width:100%" onclick="toggleComplete(${wIdx},${woIdx})">${wo.completed?'標記為未完成':'標記為已完成'}</button>`;
   document.getElementById('modalWorkout').classList.add('open');
-  drawDetailCharts();
+  if (wo.completed) drawDetailCharts();
 }
 
 function drawDetailCharts() {
@@ -1435,17 +1501,19 @@ function jumpToWeeklyReview() {
 function getReviewPeriodOptions(type) {
   const opts = [];
   if (type === 'weekly') {
-    const wkSet = new Set(state.activities.map(a => getISOWeekKey(a.date)));
-    wkSet.add(getISOWeekKey(new Date().toISOString().slice(0,10)));
+    const wkSet = new Set(state.activities.filter(a => a.date).map(a => getISOWeekKey(a.date)));
     Array.from(wkSet).sort().reverse().forEach(k => opts.push({ key: `weekly_${k}`, label: k }));
   } else if (type === 'monthly') {
-    const mSet = new Set(state.activities.map(a => a.date.slice(0,7)));
-    mSet.add(new Date().toISOString().slice(0,7));
+    const mSet = new Set(state.activities.filter(a => a.date).map(a => a.date.slice(0,7)));
     Array.from(mSet).sort().reverse().forEach(k => opts.push({ key: `monthly_${k}`, label: `${k.replace('-',' 年 ')} 月` }));
   } else {
-    const ySet = new Set(state.activities.map(a => a.date.slice(0,4)));
-    ySet.add(String(new Date().getFullYear()));
+    const ySet = new Set(state.activities.filter(a => a.date).map(a => a.date.slice(0,4)));
     Array.from(ySet).sort().reverse().forEach(k => opts.push({ key: `yearly_${k}`, label: `${k} 年` }));
+  }
+  if (!opts.length) {
+    const today = new Date().toISOString().slice(0,10);
+    const fallback = type==='weekly' ? `weekly_${getISOWeekKey(today)}` : type==='monthly' ? `monthly_${today.slice(0,7)}` : `yearly_${today.slice(0,4)}`;
+    opts.push({ key: fallback, label: '尚無已紀錄週期' });
   }
   return opts;
 }
@@ -1515,9 +1583,40 @@ async function runAIReview() {
 /* ==================== RENDER: PROGRESS / ME / SETTINGS ==================== */
 function renderProgressTab() {
   const planCard = document.getElementById('progCurrentPlanCard');
-  planCard.innerHTML = (!state.raceName && !state.raceDate && !state.goalTime && !state.bRaceDate)
-    ? `<div style="font-size:13px;color:var(--muted);text-align:center;padding:12px 0">尚未設定目標賽事</div>`
-    : `<div class="row-between"><div><div style="font-size:12px;color:var(--muted)">${state.raceName || '目標賽事'}</div><div style="font-size:26px;font-weight:900;margin:2px 0">${state.goalTime || (state.raceDate?`D-${daysUntil(state.raceDate)}`:'已設定')}</div><div style="font-size:12px;color:var(--muted)">${state.raceDate || '--'}${state.bRaceDate ? ` · B級賽事 ${state.bRaceDate}` : ''}</div></div><div class="hex-badge gold" style="width:48px;height:48px;margin:0;font-size:14px">42<span style="font-size:9px">KM</span></div></div>`;
+  if (!state.raceName && !state.raceDate && !state.goalTime && !state.bRaceDate) {
+    planCard.innerHTML = `<div style="font-size:13px;color:var(--muted);text-align:center;padding:12px 0">尚未設定目標賽事</div>`;
+  } else {
+    const mp = getDerivedMarathonPaceAndDur(state);
+    const goalMin = parseGoalTimeToMin(state.goalTime) || mp.durMin;
+    const estMin = mp.durMin;
+    const diffMin = Math.round(estMin - goalMin);
+    const statusTxt = state.goalTime
+      ? (diffMin <= 2 ? '達標中' : diffMin <= 10 ? '接近目標' : '仍需推進')
+      : '依配速預估';
+    const statusCol = diffMin <= 2 ? 'var(--green)' : diffMin <= 10 ? 'var(--amber)' : 'var(--blue)';
+    const totalW = Math.max(2, state.weeks.length || 4);
+    const curW = Math.min(totalW - 1, Math.max(0, state.currentWeekIdx || 0));
+    const curX = Math.round(14 + (curW / (totalW - 1)) * 116);
+    const curY = 50;
+    const startY = 14;
+    const goalY = 66;
+    const svgCurve = `<svg width="146" height="80" viewBox="0 0 146 80">
+      <line x1="8" y1="${goalY}" x2="138" y2="${goalY}" stroke="rgba(255,255,255,0.12)" stroke-dasharray="3 3"/>
+      <path d="M10,${startY} Q${Math.round((10+curX)/2)},${Math.round((startY+curY)/2+6)} ${curX},${curY}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M${curX},${curY} Q${Math.round((curX+134)/2)},${Math.round((curY+goalY)/2)} 134,${goalY}" fill="none" stroke="#22c55e" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/>
+      <circle cx="${curX}" cy="${curY}" r="4.5" fill="#fff"/>
+      <circle cx="134" cy="${goalY}" r="3.5" fill="#22c55e"/>
+    </svg>`;
+    planCard.innerHTML = `<div class="row-between" style="align-items:center">
+      <div>
+        <div style="font-size:11px;color:var(--muted)">目標完賽時間</div>
+        <div style="font-size:26px;font-weight:900;margin:2px 0">${state.goalTime || fmtDur(goalMin)}</div>
+        <div style="font-size:12px;color:var(--muted)">目前預估：${fmtDur(estMin)}</div>
+        <div style="font-size:12px;font-weight:700;color:${statusCol};margin-top:4px">● ${statusTxt}</div>
+      </div>
+      ${svgCurve}
+    </div>`;
+  }
 
   const wl = state.wellness;
   const rCard = document.getElementById('progReadinessCard');
@@ -1606,16 +1705,59 @@ function renderTrainingPhases() {
   const list = document.getElementById('trainingPhasesList');
   if (!state.weeks.length) { list.innerHTML = `<div class="card" style="font-size:13px;color:var(--muted);text-align:center">建立計畫後自動顯示訓練階段（含最後 2 週減量調整期）</div>`; return; }
   const groups = [];
-  const labelMap = { base:'基礎打底期', build:'門檻建構期', specific:'專項高峰期', taper:'減量調整期' };
+  const metaMap = {
+    base: { name:'基礎打底期', icon:'🌱', goal:'建立有氧基礎與肌腱適應', desc:'此階段著重穩定累積輕鬆跑跑量與規律頻率，避免過早拉高強度，為後續門檻與長跑打底。' },
+    build: { name:'門檻建構期', icon:'⚡', goal:'提升乳酸門檻與有氧速度', desc:'逐步加入門檻節奏跑與間歇刺激，重點在於確實完成每週品質課，同時顧好睡眠與恢復。' },
+    specific: { name:'專項高峰期', icon:'🎯', goal:'適應比賽配速與長距離疲勞', desc:'本階段模擬比賽日的配速與補給策略，請務必守住週末長跑與關鍵重點課表，切勿任意加量。' },
+    taper: { name:'減量調整期', icon:'🔋', goal:'消除疲勞、滿電站上起跑線', desc:'訓練功課已完成！最後兩週降低總量但保留短暫速度喚醒，讓身體徹底修復並以最佳狀態迎戰比賽。' }
+  };
   state.weeks.forEach((w, idx) => {
     const key = w.phaseKey === 'race' ? 'taper' : w.phaseKey;
     const last = groups[groups.length - 1];
     if (last && last.key === key) { last.end = w.weekNum; last.idxs.push(idx); }
-    else groups.push({ key, name: labelMap[key], start: w.weekNum, end: w.weekNum, idxs: [idx] });
+    else groups.push({ key, ...metaMap[key], start: w.weekNum, end: w.weekNum, idxs: [idx] });
   });
-  list.innerHTML = groups.map(g => {
+  list.innerHTML = groups.map((g, gIdx) => {
     const rangeTxt = g.start === g.end ? `第 ${g.start} 週` : `第 ${g.start} → ${g.end} 週`;
-    return `<div class="phase-card"><div class="row-between"><div><div style="font-size:11px;color:var(--muted)">${rangeTxt}</div><div style="font-size:17px;font-weight:900;margin-top:2px">${g.name}</div><div class="phase-dots">${g.idxs.map(i=>`<span class="phase-dot ${i<state.currentWeekIdx?'done':i===state.currentWeekIdx?'active':''}"></span>`).join('')}</div></div><div style="font-size:18px">${g.idxs.includes(state.currentWeekIdx)?'🎯':'🔋'}</div></div></div>`;
+    const allWo = g.idxs.flatMap(i => state.weeks[i].workouts);
+    let label = '重點課表', done = 0, total = 0, valText = '';
+    if (g.key === 'build') {
+      const q = allWo.filter(x => x.type === 'quality');
+      done = q.filter(x => x.completed).length; total = q.length;
+      label = '品質課完成'; valText = `${done} / ${total}`;
+    } else if (g.key === 'taper') {
+      const doneMin = allWo.filter(x => x.completed).reduce((s,x)=>s+(x.durationMin||0),0);
+      const totMin = allWo.reduce((s,x)=>s+(x.durationMin||0),0);
+      done = doneMin; total = Math.max(1, totMin);
+      label = '累積訓練時長'; valText = `${fmtDur(doneMin)} / ${fmtDur(totMin)}`;
+    } else {
+      const p = allWo.filter(x => x.priority);
+      done = p.filter(x => x.completed).length; total = p.length || allWo.length;
+      label = '重點課表完成'; valText = `${done} / ${total}`;
+    }
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    return `<div class="phase-card" onclick="this.classList.toggle('expanded')">
+      <div class="row-between">
+        <div>
+          <div style="font-size:11px;color:var(--muted)">${rangeTxt}</div>
+          <div style="font-size:17px;font-weight:900;margin-top:2px">${g.name}</div>
+          <div class="phase-dots">${g.idxs.map(i=>`<span class="phase-dot ${i<state.currentWeekIdx?'done':i===state.currentWeekIdx?'active':''}"></span>`).join('')}</div>
+        </div>
+        <div style="font-size:20px">${g.icon}</div>
+      </div>
+      <div class="phase-progress-wrap">
+        <div class="row-between" style="font-size:12px">
+          <span style="color:var(--muted)">${label}</span>
+          <strong>${valText}</strong>
+        </div>
+        <div class="bar-track"><div class="bar-fill red" style="width:${pct}%"></div></div>
+      </div>
+      <div class="phase-detail">
+        <div style="color:var(--text);font-weight:700;margin-bottom:4px">目標：${g.goal}</div>
+        <div>${g.desc}</div>
+        <div style="font-size:11px;color:var(--dim);margin-top:6px">點擊卡片可收合講評</div>
+      </div>
+    </div>`;
   }).join('');
 }
 
@@ -1687,7 +1829,7 @@ function renderSettingsTab() {
     : '優先依 LTHR 計算，無資料自動改用 HRR';
 
   document.getElementById('syncStatus').textContent = state.lastSync ? `上次同步：${state.lastSync}` : '尚未同步';
-  document.getElementById('geminiKeyStatus').textContent = state.geminiKey ? `已儲存 Gemini API Key（預設模型：${state.geminiModel}）` : '尚未設定金鑰';
+  document.getElementById('geminiKeyStatus').textContent = state.geminiKey ? `已儲存 Gemini API Key（${state.geminiModel ? '目前自動選用：'+state.geminiModel : '連線時自動偵測最新可用模型'}）` : '尚未設定金鑰';
 
   document.querySelectorAll('#qualityPrefs .q-chip').forEach(btn => {
     btn.classList.toggle('active', state.qualityDays.includes(btn.dataset.day));
@@ -1853,6 +1995,27 @@ function setSlide(idx) {
   if (carouselTimer) clearInterval(carouselTimer);
   carouselTimer = setInterval(() => setSlide(carouselIdx + 1), 4000);
 }
+(function bindCarouselSwipe(){
+  const el = document.getElementById('heroCarousel');
+  if (!el) return;
+  let startY = 0, swiping = false;
+  el.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) return;
+    startY = e.touches[0].clientY; swiping = true;
+  }, { passive: true });
+  el.addEventListener('touchmove', e => {
+    if (!swiping) return;
+    const dy = e.touches[0].clientY - startY;
+    if (Math.abs(dy) > 8) e.preventDefault();
+  }, { passive: false });
+  el.addEventListener('touchend', e => {
+    if (!swiping) return;
+    swiping = false;
+    const endY = e.changedTouches[0].clientY;
+    const dy = endY - startY;
+    if (Math.abs(dy) > 28) setSlide(dy < 0 ? carouselIdx + 1 : carouselIdx - 1);
+  });
+})();
 
 // Auto-save inputs immediately (no need to click Rebuild just to persist text fields!)
 function bindAutoSave() {
