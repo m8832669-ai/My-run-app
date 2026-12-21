@@ -305,6 +305,18 @@
 
   .toast { position: fixed; top: calc(16px + var(--safe-t)); left: 50%; transform: translateX(-50%) translateY(-80px); background: #fff; color: #07090d; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 800; z-index: 130; transition: transform 0.25s cubic-bezier(0.22,1,0.36,1); box-shadow: 0 12px 30px rgba(0,0,0,0.45); }
   .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .me-topbar-actions { display: flex; gap: 8px; }
+  .flame-grid { display: grid; grid-template-columns: 36px repeat(7, 1fr); gap: 8px 4px; align-items: center; text-align: center; font-size: 11px; margin-top: 12px; }
+  .flame-cell { display: flex; align-items: center; justify-content: center; height: 30px; }
+  .flame-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.12); }
+  .flame-done { width: 26px; height: 26px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: radial-gradient(circle at 50% 65%, #fb7185 0%, #f43f5e 65%, #be123c 100%); box-shadow: 0 0 10px rgba(244,63,94,0.55); color: #fff; font-size: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  .flame-todo { width: 24px; height: 24px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: var(--muted); font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .m-dot-wrap { display: flex; align-items: center; justify-content: center; height: 24px; }
+  .m-dot-dyn { border-radius: 50%; transition: transform 0.2s; }
+  .m-dot-empty { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,0.14); }
+  .shoe-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+  .shoe-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.08); color: var(--muted); font-size: 10px; margin: 6px 4px 0 0; }
 </style>
 </head>
 <body>
@@ -319,7 +331,6 @@
     </div>
     <div class="topbar-right">
       <div class="streak-pill" title="連續訓練天數">🔥 <span id="topStreak">0</span></div>
-      <button class="icon-btn" id="btnQuickSync" title="立即同步 Intervals.icu">↻</button>
     </div>
   </header>
 
@@ -403,6 +414,15 @@
     <div class="sec-title">執行穩定度</div>
     <div class="card" id="consistencyCard"></div>
 
+    <div class="sec-title">每週跑量 (km)</div>
+    <div class="card" id="weeklyVolCard"></div>
+
+    <div class="sec-title">每週爬升 (m)</div>
+    <div class="card" id="weeklyElevCard"></div>
+
+    <div class="sec-title">訓練階段</div>
+    <div id="trainingPhasesList"></div>
+
     <div class="sec-title">AI 訓練回顧</div>
     <div class="card" id="aiReviewCard">
       <div class="pill-group" id="reviewTypePills">
@@ -418,18 +438,17 @@
       <div id="reviewMeta" class="review-meta"></div>
     </div>
 
-    <div class="sec-title">每週跑量 (km)</div>
-    <div class="card" id="weeklyVolCard"></div>
 
-    <div class="sec-title">每週爬升 (m)</div>
-    <div class="card" id="weeklyElevCard"></div>
-
-    <div class="sec-title">訓練階段</div>
-    <div id="trainingPhasesList"></div>
   </section>
 
   <!-- ==================== TAB 3: 我 ==================== -->
   <section id="tab-me" class="tab-page">
+    <div class="row-between" style="margin:4px 2px 8px">
+      <div style="font-size:13px;font-weight:800;color:var(--muted)">個人檔案</div>
+      <div class="me-topbar-actions">
+        <button class="icon-btn" id="btnOpenMeSettings" title="個人設定與跑鞋管理">⚙</button>
+      </div>
+    </div>
     <div class="profile-head">
       <div class="avatar" id="meAvatar">跑</div>
       <div style="flex:1">
@@ -474,24 +493,7 @@
       <div style="font-size:11px;color:var(--muted);margin-top:8px" id="syncStatus">尚未同步</div>
       <div class="info-chips" id="syncedBioChips"></div>
 
-      <div class="grid-3" style="margin-top:12px">
-        <div class="field-group" style="margin-bottom:0">
-          <label>年齡</label>
-          <input class="field-input" id="inAge" type="number" min="12" max="99" placeholder="自動抓或手填">
-        </div>
-        <div class="field-group" style="margin-bottom:0">
-          <label>性別</label>
-          <select class="field-select" id="inSex">
-            <option value="">未設定</option>
-            <option value="M">男</option>
-            <option value="F">女</option>
-          </select>
-        </div>
-        <div class="field-group" style="margin-bottom:0">
-          <label>最大心率</label>
-          <input class="field-input" id="inMaxHR" type="number" min="130" max="220" placeholder="自動推算">
-        </div>
-      </div>
+
     </div>
 
     <div class="sec-title"><span class="step-badge">步驟 2</span> 強度區間（同步後自動計算，可點入微調）</div>
@@ -555,12 +557,15 @@
         </div>
       </div>
       <div class="field-group">
-        <label>週間品質課日偏好（勾選 1 個單品質／2 個雙品質，避開腿日重訓）</label>
+        <label id="runDaysLabel">每週訓練日（請勾選 4 天：週一至週日）</label>
         <div class="q-chips" id="qualityPrefs">
+          <button type="button" class="q-chip" data-day="週一">週一</button>
           <button type="button" class="q-chip" data-day="週二">週二</button>
           <button type="button" class="q-chip" data-day="週三">週三</button>
           <button type="button" class="q-chip" data-day="週四">週四</button>
           <button type="button" class="q-chip" data-day="週五">週五</button>
+          <button type="button" class="q-chip" data-day="週六">週六</button>
+          <button type="button" class="q-chip" data-day="週日">週日</button>
         </div>
       </div>
       <div class="field-group" style="margin-bottom:0">
@@ -658,6 +663,75 @@
   </section>
 </div>
 
+
+<div class="modal-overlay" id="modalMeSettings">
+  <div class="modal-inner">
+    <div class="modal-topbar">
+      <button class="icon-btn" onclick="closeModal('modalMeSettings')">‹</button>
+      <div class="modal-title">設定</div>
+      <div style="width:34px"></div>
+    </div>
+    <div class="sec-title">個人檔案與設備</div>
+    <div class="card">
+      <div class="setting-row" onclick="openAccountModal()">
+        <div><strong>帳號與身體資料 (Account)</strong><div style="font-size:12px;color:var(--muted);margin-top:2px" id="meSetAccSub">姓名、性別、生日、身高、體重</div></div>
+        <span>›</span>
+      </div>
+      <div class="setting-row" onclick="closeModal('modalMeSettings');switchTab('settings')">
+        <div><strong>連線與同步 (Connected Apps)</strong><div style="font-size:12px;color:var(--muted);margin-top:2px" id="meSetConnSub">Intervals.icu 同步設定</div></div>
+        <span>›</span>
+      </div>
+      <div class="setting-row" onclick="openShoesModal()">
+        <div><strong>跑鞋管理 (Shoes)</strong><div style="font-size:12px;color:var(--muted);margin-top:2px" id="meSetShoesSub">管理跑鞋里程與適用課表</div></div>
+        <span>›</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalAccount">
+  <div class="modal-inner">
+    <div class="modal-topbar">
+      <button class="icon-btn" onclick="closeModal('modalAccount')">‹</button>
+      <div class="modal-title">帳號與身體資料</div>
+      <div style="width:34px"></div>
+    </div>
+    <div class="card">
+      <div class="field-group"><label>名稱</label><input class="field-input" id="accName" type="text"></div>
+      <div class="grid-2">
+        <div class="field-group"><label>性別</label><select class="field-select" id="accSex"><option value="">未設定</option><option value="M">男</option><option value="F">女</option></select></div>
+        <div class="field-group"><label>出生日期</label><input class="field-input" id="accBirth" type="date"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field-group"><label>身高 (cm)</label><input class="field-input" id="accHeight" type="number" step="0.5" placeholder="173"></div>
+        <div class="field-group"><label>體重 (kg)</label><input class="field-input" id="accWeight" type="number" step="0.1" placeholder="73"></div>
+      </div>
+      <div class="field-group" style="margin-bottom:0"><label>最大心率 (選填)</label><input class="field-input" id="accMaxHR" type="number" min="130" max="220"></div>
+    </div>
+    <button class="btn btn-white" style="width:100%" id="btnSaveAccount">更新個人資料</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalShoes">
+  <div class="modal-inner">
+    <div class="modal-topbar">
+      <button class="icon-btn" onclick="closeModal('modalShoes')">‹</button>
+      <div class="modal-title">跑鞋管理</div>
+      <div style="width:34px"></div>
+    </div>
+    <div id="shoesListBox"></div>
+    <div class="card">
+      <div style="font-size:13px;font-weight:800;margin-bottom:10px">新增跑鞋</div>
+      <div class="grid-2">
+        <div class="field-group"><label>品牌與型號</label><input class="field-input" id="inShoeName" type="text" placeholder="例：Puma Deviate Nitro 4"></div>
+        <div class="field-group"><label>累計里程 (km)</label><input class="field-input" id="inShoeKm" type="number" value="0"></div>
+      </div>
+      <div class="field-group"><label>適用類型（逗號分隔）</label><input class="field-input" id="inShoeTags" type="text" placeholder="耐力, 比賽, 品質課"></div>
+      <button class="btn btn-green" style="width:100%" id="btnAddShoe">新增跑鞋</button>
+    </div>
+  </div>
+</div>
+
 <!-- Bottom Floating Navigation -->
 <nav class="bottom-nav-wrap">
   <div class="nav-pill">
@@ -715,6 +789,7 @@
         <input type="checkbox" id="chkRecalcWeek" checked> 儲存後同步更新所有未完成課表配速（至比賽週）
       </label>
     </div>
+    <button class="btn btn-ghost" style="width:100%;margin-bottom:10px" id="btnForceRecalcPaces">依 LTHR / 紀錄強制重算配速</button>
     <button class="btn btn-white" style="width:100%" id="btnSavePaces">儲存並繼續</button>
   </div>
 </div>
@@ -779,6 +854,12 @@ function emptyState() {
       specific: ['馬拉松配速適應', '乳酸清除間歇', '長距離混合馬配']
     },
     lastSettlementLog: '',
+    runDays: ['週一', '週二', '週四', '週六'],
+    birthdate: '',
+    heightCm: '',
+    weightKg: '',
+    shoes: [],
+    efSeries: [],
     paces: { z2: '', t: '', v: '', source: '' },
     hrz: { z1: null, z2: null, z3: null, z4: null, z5: null, method: '尚未設定（待同步或手動填寫）' },
     wellness: {
@@ -978,7 +1059,7 @@ function computeEFStats(runs) {
   const curEF = w1.length ? avg(w1) : avg(items.slice(-3));
   const baseEF = w4.length >= 2 ? avg(w4) : curEF;
   const deltaPct = baseEF > 0 ? +(((curEF - baseEF) / baseEF) * 100).toFixed(1) : 0;
-  return { ef: +curEF.toFixed(2), deltaPct };
+  return { ef: +curEF.toFixed(2), deltaPct, series: items.slice(-16).map(x => ({ date: x.date, ef: +x.ef.toFixed(2) })) };
 }
 
 function computeReadiness(wl) {
@@ -1044,10 +1125,12 @@ async function callGemini(promptText) {
   const key = (state.geminiKey || '').trim();
   if (!key) return { ok: false, error: '尚未設定 Gemini API Key，請先到「設定 → AI 教練金鑰」貼上並儲存。' };
 
+  if (!window._geminiBlacklist) window._geminiBlacklist = new Set();
   const tryModels = async (models) => {
-    const errors = [];
+    let sawQuota = false, sawBusy = false;
     let shouldFallback = false;
     for (const model of models) {
+      if (window._geminiBlacklist.has(model)) continue;
       try {
         const res = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
           method: 'POST',
@@ -1060,20 +1143,22 @@ async function callGemini(promptText) {
           if (text) {
             state.geminiModel = model;
             saveState();
-            return { ok: true, text, model, available: cachedGeminiModels.slice(0, 3) };
+            return { ok: true, text, model, available: cachedGeminiModels.filter(m => !window._geminiBlacklist.has(m)).slice(0, 3) };
           }
-          errors.push(`${model}: 回傳內容為空`);
         } else {
-          if (res.status === 404 || res.status === 429) shouldFallback = true;
-          const msg = data?.error?.message || res.statusText || '未知錯誤';
-          errors.push(`${model} (HTTP ${res.status}): ${msg}`);
+          const msg = data?.error?.message || '';
+          if (res.status === 404) { window._geminiBlacklist.add(model); shouldFallback = true; }
+          else if (res.status === 429) {
+            sawQuota = true; shouldFallback = true;
+            if (/limit:\s*0/i.test(msg)) window._geminiBlacklist.add(model);
+          } else if (res.status === 503) { sawBusy = true; shouldFallback = true; }
         }
       } catch (e) {
-        shouldFallback = true;
-        errors.push(`${model}: ${e.name === 'AbortError' ? '連線逾時 (12秒)' : '網路或 CORS 錯誤 (' + e.message + ')'}`);
+        sawBusy = true; shouldFallback = true;
       }
     }
-    return { ok: false, shouldFallback, error: errors.join('\n') };
+    const brief = sawBusy ? '目前 AI 伺服器繁忙或連線逾時，請稍後再試。' : sawQuota ? '目前免費額度已達上限（或所選模型不支援免費層級），請稍後再試。' : '找不到目前可用的模型，請確認 API Key 是否正確。';
+    return { ok: false, shouldFallback, error: brief };
   };
 
   if (state.geminiModel) {
@@ -1096,7 +1181,7 @@ async function callGemini(promptText) {
     return { ok: false, error: '此金鑰目前找不到可用的 Gemini 文字生成模型。' };
   }
 
-  return await tryModels(cachedGeminiModels.slice(0, 4));
+  return await tryModels(cachedGeminiModels.slice(0, 12));
 }
 
 /* ==================== PERIODIZATION & STRUCTURED WORKOUTS ==================== */
@@ -1150,7 +1235,8 @@ function makeStructuredDesc(type, pace, durMin, distKm, hrz) {
 function buildTrainingPlan(st) {
   const mainDays = daysUntil(st.raceDate);
   const bDays = daysUntil(st.bRaceDate);
-  const planDays = mainDays != null ? mainDays : bDays;
+  const planDays = (mainDays != null && bDays != null) ? Math.max(mainDays, bDays) : (mainDays != null ? mainDays : bDays);
+  const mainRaceTime = st.raceDate ? new Date(st.raceDate + 'T00:00:00').getTime() : null;
   const totalWeeks = Math.max(1, Math.min(24, planDays != null ? Math.ceil(planDays / 7) : 8));
   const alloc = computePhaseAllocation(totalWeeks);
   const baseKm = Number(st.initMileage) || Math.max(30, Math.round((st.totalDistKm || 180) / 6));
@@ -1167,12 +1253,17 @@ function buildTrainingPlan(st) {
     const wkStart = now.getTime() + i * 7 * 86400000;
     const wkEnd = wkStart + 7 * 86400000;
     const hasBRace = bRaceTime && bRaceTime >= wkStart && bRaceTime < wkEnd;
+    const hasMainRace = mainRaceTime && mainRaceTime >= wkStart && mainRaceTime < wkEnd;
+    const isAfterMain = mainRaceTime && wkStart >= mainRaceTime + 86400000;
+    const isRecoveryAfterMain = isAfterMain && ((wkStart - mainRaceTime) <= 14 * 86400000);
 
     let phaseKey = 'base';
-    if (i < alloc.base) phaseKey = 'base';
+    if (hasMainRace) phaseKey = 'race';
+    else if (isRecoveryAfterMain) phaseKey = 'taper';
+    else if (i < alloc.base) phaseKey = 'base';
     else if (i < alloc.base + alloc.build) phaseKey = 'build';
     else if (i < alloc.base + alloc.build + alloc.specific) phaseKey = 'specific';
-    else if (i === totalWeeks - 1) phaseKey = 'race';
+    else if (i === totalWeeks - 1 && !hasBRace) phaseKey = 'race';
     else phaseKey = 'taper';
 
     const isDeload = (phaseKey === 'build' || phaseKey === 'specific') && ((i + 1) % (st.deloadCycle || 3) === 0);
@@ -1211,19 +1302,22 @@ function buildTrainingPlan(st) {
         { id: `w${i}_3`, day: '週六', title: '減量期中長跑', type: 'long', durationMin: Math.round(lKm*6.8), distKm: lKm, pace: pZ2, elevM: 20, priority: true, completed: false, desc: makeStructuredDesc('long', pZ2, Math.round(lKm*6.8), lKm, st.hrz) }
       ];
     } else {
-      const daysCount = Number(st.daysPerWeek) || 4;
+      const dayOrder = ['週一','週二','週三','週四','週五','週六','週日'];
+      const chosenDays = (st.runDays && st.runDays.length >= 3) ? [...st.runDays].sort((a,b)=>dayOrder.indexOf(a)-dayOrder.indexOf(b)) : ['週一','週二','週四','週六'];
+      const pool = (st.qualityPools && st.qualityPools[phaseKey] && st.qualityPools[phaseKey].length) ? st.qualityPools[phaseKey] : (phaseKey === 'base' ? ['有氧加速跑'] : phaseKey === 'build' ? ['乳酸門檻節奏跑'] : ['馬拉松配速適應']);
+      const qTitle1 = pool[i % pool.length];
+      const qTitle2 = pool[(i + 1) % pool.length];
       const easyKm = +(estKm * 0.22).toFixed(1);
       const qKm = +(estKm * 0.22).toFixed(1);
       const eDur = Math.round(easyKm * 6.8), qDur = Math.round(qKm * 6.0), lDur = Math.min(Number(st.longCapMin)||170, Math.round(longKm * 6.8));
-      workouts.push({ id: `w${i}_1`, day: '週一', title: '有氧輕鬆跑', type: 'easy', durationMin: eDur, distKm: easyKm, pace: pZ2, elevM: 15, priority: false, featured: i === 0, completed: false, desc: makeStructuredDesc('easy', pZ2, eDur, easyKm, st.hrz) });
-      workouts.push({ id: `w${i}_2`, day: qDays[0] || '週二', title: phaseKey === 'base' ? '有氧加速跑' : '乳酸門檻節奏跑', type: 'quality', durationMin: qDur, distKm: qKm, pace: pT, elevM: 12, priority: true, completed: false, desc: makeStructuredDesc('quality', pT, qDur, qKm, st.hrz) });
-      if (daysCount >= 4) {
-        const isQ2 = qDays.length >= 2;
-        const p2 = isQ2 ? mp.pace : pZ2;
+      workouts.push({ id: `w${i}_1`, day: chosenDays[0], title: '有氧輕鬆跑', type: 'easy', durationMin: eDur, distKm: easyKm, pace: pZ2, elevM: 15, priority: false, featured: i === 0, completed: false, desc: makeStructuredDesc('easy', pZ2, eDur, easyKm, st.hrz) });
+      workouts.push({ id: `w${i}_2`, day: chosenDays[1], title: qTitle1, type: 'quality', durationMin: qDur, distKm: qKm, pace: qTitle1.includes('馬配')||qTitle1.includes('馬拉松')?mp.pace:pT, elevM: 12, priority: true, completed: false, desc: makeStructuredDesc('quality', qTitle1.includes('馬配')||qTitle1.includes('馬拉松')?mp.pace:pT, qDur, qKm, st.hrz) });
+      if (chosenDays.length >= 4) {
         const d2 = Math.round(qKm * 6.4);
-        workouts.push({ id: `w${i}_3`, day: qDays[1] || '週四', title: isQ2 ? '馬拉松配速適應' : '恢復輕鬆跑', type: isQ2 ? 'quality' : 'easy', durationMin: d2, distKm: qKm, pace: p2, elevM: 10, priority: false, completed: false, desc: makeStructuredDesc(isQ2?'quality':'easy', p2, d2, qKm, st.hrz) });
+        const p2 = qTitle2.includes('馬配')||qTitle2.includes('馬拉松')?mp.pace:pT;
+        workouts.push({ id: `w${i}_3`, day: chosenDays[2], title: qTitle2, type: 'quality', durationMin: d2, distKm: qKm, pace: p2, elevM: 10, priority: false, completed: false, desc: makeStructuredDesc('quality', p2, d2, qKm, st.hrz) });
       }
-      workouts.push({ id: `w${i}_4`, day: '週六', title: '週末長跑', type: 'long', durationMin: lDur, distKm: longKm, pace: pZ2, elevM: 32, priority: true, completed: false, desc: makeStructuredDesc('long', pZ2, lDur, longKm, st.hrz) });
+      workouts.push({ id: `w${i}_4`, day: chosenDays[chosenDays.length - 1], title: '週末長跑', type: 'long', durationMin: lDur, distKm: longKm, pace: pZ2, elevM: 32, priority: true, completed: false, desc: makeStructuredDesc('long', pZ2, lDur, longKm, st.hrz) });
     }
 
     const totalActualKm = +workouts.reduce((s, x) => s + (x.type === 'race' ? 0 : x.distKm), 0).toFixed(1);
@@ -1239,14 +1333,11 @@ function buildTrainingPlan(st) {
   });
   if (peakIdx >= 0) weeks[peakIdx].isPeak = true;
   weeks.forEach(w => {
-    if (w.phaseKey === 'race') w.subtitle = '比賽週 · 準備起飛！';
-    else if (w.hasBRace) w.subtitle = `B 級賽事週 · ${st.bRace || '前哨戰'}`;
-    else if (w.phaseKey === 'taper') w.subtitle = '減量調整週';
-    else if (w.isPeak) w.subtitle = '巔峰負荷週';
-    else if (w.isDeload) w.subtitle = '恢復減量週';
-    else if (w.phaseKey === 'specific') w.subtitle = '賽前專項週';
-    else if (w.phaseKey === 'build') w.subtitle = '門檻建構週';
-    else w.subtitle = '有氧打底週';
+    if (w.phaseKey === 'race') { w.subtitle = '比賽週 · 準備起飛！'; return; }
+    if (w.hasBRace) { w.subtitle = `B 級賽事週 · ${st.bRace || '賽事'}`; return; }
+    const baseName = w.phaseKey === 'taper' ? '減量調整週' : w.phaseKey === 'specific' ? '專項高峰週' : w.phaseKey === 'build' ? '門檻建構週' : '基礎打底週';
+    const suffix = w.isPeak ? ' · 巔峰跑量' : w.isDeload ? ' · 恢復減量' : '';
+    w.subtitle = baseName + suffix;
   });
   return weeks;
 }
@@ -1654,9 +1745,10 @@ function renderProgressTab() {
   if (!state.raceName && !state.raceDate && !state.goalTime && !state.bRaceDate) {
     planCard.innerHTML = `<div style="font-size:13px;color:var(--muted);text-align:center;padding:12px 0">尚未設定目標賽事</div>`;
   } else {
-    const mp = getDerivedMarathonPaceAndDur(state);
-    const goalMin = parseGoalTimeToMin(state.goalTime) || mp.durMin;
-    const estMin = mp.durMin;
+    const tSecEst = parsePaceToSec(state.paces.t);
+    const z2SecEst = parsePaceToSec(state.paces.z2);
+    const estMin = tSecEst ? Math.round((tSecEst * 1.11 * 42.195) / 60) : (z2SecEst ? Math.round((z2SecEst * 0.90 * 42.195) / 60) : getDerivedMarathonPaceAndDur(state).durMin);
+    const goalMin = parseGoalTimeToMin(state.goalTime) || estMin;
     const diffMin = Math.round(estMin - goalMin);
     const statusTxt = state.goalTime
       ? (diffMin <= 2 ? '達標中' : diffMin <= 10 ? '接近目標' : '仍需推進')
@@ -1700,7 +1792,7 @@ function renderProgressTab() {
   const metrics = [
     { name: '長期負荷', val: wl.ctl != null ? wl.ctl : '--', sub: wl.ctl != null ? (wl.ctlTrend || '已同步') : '待匯入', pts: state.wellnessSeries.map(d=>d.ctl).filter(v=>v!=null), id: 'fmCTL' },
     { name: 'VO2 max', val: wl.vo2max != null ? wl.vo2max : '--', sub: wl.vo2max != null ? (wl.updatedDates?.vo2max ? `更新：${wl.updatedDates.vo2max}` : '已同步') : '待匯入', pts: state.wellnessSeries.map(d=>d.vo2max).filter(v=>v!=null), id: 'fmVO2' },
-    { name: '效率比 EF', val: wl.ef != null ? wl.ef : '--', sub: wl.efDeltaPct != null ? `${wl.efDeltaPct>=0?'↗ +':'↘ '}${wl.efDeltaPct}%（對比 4 週）` : '待匯入', pts: [], id: 'fmEF' }
+    { name: '效率比 EF', val: wl.ef != null ? wl.ef : '--', sub: wl.efDeltaPct != null ? `${wl.efDeltaPct>=0?'↗ +':'↘ '}${wl.efDeltaPct}%（對比 4 週）` : '待匯入', pts: (state.efSeries||[]).map(d=>d.ef), id: 'fmEF' }
   ];
   document.getElementById('progFitnessMetrics').innerHTML = metrics.map(m => `<div class="card row-between"><div><div style="font-size:12px;color:var(--muted)">${m.name}</div><div style="font-size:26px;font-weight:900;margin:3px 0">${m.val}</div><div style="font-size:12px;font-weight:700;color:var(--muted)">${m.sub}</div></div><svg id="${m.id}" width="140" height="68" viewBox="0 0 140 68"></svg></div>`).join('');
   metrics.forEach(m => renderSparkline(m.id, m.pts, '#22c55e', 140, 68));
@@ -1725,36 +1817,62 @@ function renderSparkline(id, pts, color, w, h) {
 function renderMatrix() {
   const box = document.getElementById('matrixGrid');
   if (!state.activities.length) { box.innerHTML = `<div style="font-size:13px;color:var(--muted);text-align:center;padding:18px 0">尚無訓練紀錄，同步 Intervals.icu 後自動顯示。</div>`; return; }
-  // True weekly grouping (Mon-Sun) by ISO week key!
+  const colorMap = { load: '#22c55e', duration: '#38bdf8', distance: '#f43f5e', elevation: '#eab308' };
+  const labelMap = { load: '負荷', duration: '時長', distance: '距離', elevation: '爬升' };
+  const col = colorMap[activeMatrixMetric] || '#22c55e';
   const byWeek = {};
+  let maxVal = 1;
   state.activities.slice(-42).forEach(a => {
     const dt = new Date(a.date + 'T00:00:00');
     const dayIdx = (dt.getDay() + 6) % 7;
     const wk = getISOWeekKey(a.date);
-    if (!byWeek[wk]) byWeek[wk] = { days:[0,0,0,0,0,0,0], load:0, duration:0, distance:0, elevation:0 };
-    byWeek[wk].days[dayIdx] = Math.min(3, Math.max(1, Math.round((a.distKm||5)/6)));
+    if (!byWeek[wk]) byWeek[wk] = { vals:[0,0,0,0,0,0,0], load:0, duration:0, distance:0, elevation:0 };
+    const v = activeMatrixMetric==='load'?(a.load||0):activeMatrixMetric==='duration'?(a.durationMin||0):activeMatrixMetric==='distance'?(a.distKm||0):(a.elevM||0);
+    byWeek[wk].vals[dayIdx] += v;
+    if (byWeek[wk].vals[dayIdx] > maxVal) maxVal = byWeek[wk].vals[dayIdx];
     byWeek[wk].load += a.load||0; byWeek[wk].duration += a.durationMin||0; byWeek[wk].distance += a.distKm||0; byWeek[wk].elevation += a.elevM||0;
   });
   const rows = Object.entries(byWeek).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,5);
-  let html = `<div class="matrix-grid">` + ['週次','一','二','三','四','五','六','日','合計'].map(h=>`<div class="matrix-head">${h}</div>`).join('');
+  let html = `<div class="matrix-grid">` + ['週次','一','二','三','四','五','六','日',labelMap[activeMatrixMetric]].map(h=>`<div class="matrix-head">${h}</div>`).join('');
   rows.forEach(([k, r]) => {
     const tot = activeMatrixMetric==='load'?Math.round(r.load):activeMatrixMetric==='duration'?`${Math.round(r.duration/60)}h`:activeMatrixMetric==='distance'?`${Math.round(r.distance)}km`:`${Math.round(r.elevation)}m`;
-    html += `<div style="color:var(--muted);font-size:10px">${k.slice(-3)}</div>` + r.days.map(s=>`<div class="m-dot ${s?`s${s}`:''}"></div>`).join('') + `<div style="color:var(--muted);font-weight:700">${tot}</div>`;
+    const dots = r.vals.map(v => {
+      if (!v) return `<div class="m-dot-wrap"><div class="m-dot-empty"></div></div>`;
+      const ratio = Math.min(1, v / maxVal);
+      const sz = Math.round(9 + ratio * 13);
+      const glow = Math.round(4 + ratio * 8);
+      return `<div class="m-dot-wrap"><div class="m-dot-dyn" style="width:${sz}px;height:${sz}px;background:${col};box-shadow:0 0 ${glow}px ${col}99"></div></div>`;
+    }).join('');
+    html += `<div style="color:var(--muted);font-size:10px">${k.slice(-3)}</div>` + dots + `<div style="color:var(--muted);font-weight:700">${tot}</div>`;
   });
   box.innerHTML = html + `</div>`;
 }
 
 function renderConsistency() {
   const card = document.getElementById('consistencyCard');
-  // Strictly separate historical count vs. current plan completion!
   const planDone = state.weeks.reduce((s, w) => s + w.workouts.filter(x => x.completed).length, 0);
   const planTotal = state.weeks.reduce((s, w) => s + w.workouts.length, 0);
+  const dayNames = ['週一','週二','週三','週四','週五','週六','週日'];
+  let seq = 0;
+  let flameRows = '';
+  const showWeeks = state.weeks.slice(Math.max(0, state.currentWeekIdx - 2), state.currentWeekIdx + 2);
+  showWeeks.forEach(w => {
+    const cells = dayNames.map(d => {
+      const wo = w.workouts.find(x => (x.day || '').startsWith(d));
+      if (!wo) return `<div class="flame-cell"><div class="flame-dot"></div></div>`;
+      seq++;
+      return wo.completed
+        ? `<div class="flame-cell"><div class="flame-done">${seq}</div></div>`
+        : `<div class="flame-cell"><div class="flame-todo">${seq}</div></div>`;
+    }).join('');
+    flameRows += `<div style="color:var(--muted);font-size:10px">W${w.weekNum}</div>${cells}`;
+  });
   card.innerHTML = `
-    <div class="grid-3" style="text-align:center">
-      <div style="border-right:1px solid var(--border)"><small style="color:var(--muted)">連續天數</small><div style="font-size:24px;font-weight:900">${state.streak||0}</div></div>
-      <div style="border-right:1px solid var(--border)"><small style="color:var(--muted)">本計畫進度</small><div style="font-size:24px;font-weight:900">${planTotal?`${planDone}/${planTotal}`:'--'}</div></div>
-      <div><small style="color:var(--muted)">近 6 週跑步</small><div style="font-size:24px;font-weight:900">${state.activities.length}</div></div>
-    </div>`;
+    <div class="grid-2" style="text-align:center;margin-bottom:6px">
+      <div style="border-right:1px solid var(--border)"><small style="color:var(--muted)">連續天數</small><div style="font-size:26px;font-weight:900">${state.streak||0}</div></div>
+      <div><small style="color:var(--muted)">總進度</small><div style="font-size:26px;font-weight:900">${planTotal?`${planDone}/${planTotal}`:'--'}</div></div>
+    </div>
+    ${showWeeks.length ? `<div class="flame-grid"><div class="matrix-head">週次</div>${['一','二','三','四','五','六','日'].map(h=>`<div class="matrix-head">${h}</div>`).join('')}${flameRows}</div>` : ''}`;
 }
 
 function renderWeeklyBars() {
@@ -1847,9 +1965,6 @@ function renderMeTab() {
 function renderSettingsTab() {
   document.getElementById('inIcuId').value = state.icuId || '';
   document.getElementById('inIcuKey').value = state.icuKey || '';
-  document.getElementById('inAge').value = state.age || '';
-  document.getElementById('inSex').value = state.sex || '';
-  document.getElementById('inMaxHR').value = state.maxHR || '';
   document.getElementById('inUserName').value = state.userName || '';
   document.getElementById('inRaceName').value = state.raceName || '';
   document.getElementById('inRaceDate').value = state.raceDate || '';
@@ -1899,7 +2014,7 @@ function renderSettingsTab() {
   document.getElementById('geminiKeyStatus').textContent = state.geminiKey ? `已儲存 Gemini API Key（${state.geminiModel ? '目前自動選用：'+state.geminiModel : '連線時自動偵測最新可用模型'}）` : '尚未設定金鑰';
 
   document.querySelectorAll('#qualityPrefs .q-chip').forEach(btn => {
-    btn.classList.toggle('active', state.qualityDays.includes(btn.dataset.day));
+    btn.classList.toggle('active', (state.runDays||['週一','週二','週四','週六']).includes(btn.dataset.day));
   });
   renderQualityPool();
 
@@ -2003,6 +2118,7 @@ async function syncIntervalsICU() {
         const efStats = computeEFStats(state.activities);
         state.wellness.ef = efStats.ef;
         state.wellness.efDeltaPct = efStats.deltaPct;
+        if (efStats.series) state.efSeries = efStats.series;
 
         const derivedPaces = computePacesFromActivities(state.activities, athleteThresholdMs);
         if (derivedPaces) state.paces = derivedPaces;
@@ -2090,7 +2206,7 @@ function setSlide(idx) {
 // Auto-save inputs immediately (no need to click Rebuild just to persist text fields!)
 function bindAutoSave() {
   const map = {
-    inUserName: 'userName', inAge: 'age', inSex: 'sex', inMaxHR: 'maxHR',
+    inUserName: 'userName',
     inRaceName: 'raceName', inRaceDate: 'raceDate', inGoalTime: 'goalTime',
     inBRace: 'bRace', inBRaceDate: 'bRaceDate', inBRaceDist: 'bRaceDist',
     inIntensity: 'intensity', inDaysPerWeek: 'daysPerWeek',
@@ -2157,18 +2273,25 @@ document.getElementById('reviewPeriodSelect').addEventListener('change', renderA
 document.getElementById('btnRunReview').addEventListener('click', runAIReview);
 
 document.querySelectorAll('#qualityPrefs .q-chip').forEach(btn => btn.addEventListener('click', () => {
+  const limit = Number(state.daysPerWeek) || 4;
+  if (!state.runDays) state.runDays = ['週一','週二','週四','週六'];
   const d = btn.dataset.day;
-  if (state.qualityDays.includes(d)) { if (state.qualityDays.length > 1) state.qualityDays = state.qualityDays.filter(x => x !== d); }
-  else { if (state.qualityDays.length >= 2) state.qualityDays.shift(); state.qualityDays.push(d); }
+  if (state.runDays.includes(d)) {
+    if (state.runDays.length > 1) state.runDays = state.runDays.filter(x => x !== d);
+  } else {
+    if (state.runDays.length >= limit) state.runDays.shift();
+    state.runDays.push(d);
+  }
   saveState();
-  document.querySelectorAll('#qualityPrefs .q-chip').forEach(b => b.classList.toggle('active', state.qualityDays.includes(b.dataset.day)));
+  document.querySelectorAll('#qualityPrefs .q-chip').forEach(b => b.classList.toggle('active', state.runDays.includes(b.dataset.day)));
+  const lbl = document.getElementById('runDaysLabel');
+  if (lbl) lbl.textContent = `每週訓練日（已選 ${state.runDays.length} / ${limit} 天：週一至週日）`;
 }));
 
 document.getElementById('btnSeeFullPlan').addEventListener('click', () => { switchTab('run'); toast('已切換至課表頁'); });
 document.getElementById('openPacesEditor').addEventListener('click', openPacesEditor);
 document.getElementById('openHRZEditor').addEventListener('click', openHRZEditor);
 document.getElementById('btnSyncIcu').addEventListener('click', syncIntervalsICU);
-document.getElementById('btnQuickSync').addEventListener('click', syncIntervalsICU);
 
 document.getElementById('btnSaveGeminiKey').addEventListener('click', () => {
   state.geminiKey = document.getElementById('inGeminiKey').value.trim();
@@ -2252,6 +2375,69 @@ document.getElementById('btnVoice').addEventListener('click', () => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { toast('請使用鍵盤麥克風聽寫'); return; }
   const rec = new SR(); rec.lang = 'zh-TW'; rec.onresult = ev => { document.getElementById('chatInput').value = ev.results[0][0].transcript; }; rec.start();
+});
+
+
+document.getElementById('btnOpenMeSettings').addEventListener('click', () => {
+  document.getElementById('meSetAccSub').textContent = [state.userName, state.heightCm?`${state.heightCm}cm`:'', state.weightKg?`${state.weightKg}kg`:''].filter(Boolean).join(' · ') || '姓名、性別、生日、身高、體重';
+  document.getElementById('meSetConnSub').textContent = state.lastSync ? `Intervals.icu（上次同步 ${state.lastSync}）` : 'Intervals.icu 尚未同步';
+  document.getElementById('meSetShoesSub').textContent = (state.shoes && state.shoes.length) ? `已登記 ${state.shoes.length} 雙跑鞋` : '新增與管理跑鞋里程';
+  document.getElementById('modalMeSettings').classList.add('open');
+});
+function openAccountModal() {
+  document.getElementById('accName').value = state.userName || '';
+  document.getElementById('accSex').value = state.sex || '';
+  document.getElementById('accBirth').value = state.birthdate || '';
+  document.getElementById('accHeight').value = state.heightCm || '';
+  document.getElementById('accWeight').value = state.weightKg || '';
+  document.getElementById('accMaxHR').value = state.maxHR || '';
+  document.getElementById('modalAccount').classList.add('open');
+}
+document.getElementById('btnSaveAccount').addEventListener('click', () => {
+  state.userName = document.getElementById('accName').value.trim();
+  state.sex = document.getElementById('accSex').value;
+  state.birthdate = document.getElementById('accBirth').value;
+  if (state.birthdate) state.age = String(new Date().getFullYear() - Number(state.birthdate.slice(0,4)));
+  state.heightCm = document.getElementById('accHeight').value;
+  state.weightKg = document.getElementById('accWeight').value;
+  state.maxHR = document.getElementById('accMaxHR').value;
+  saveState(); closeModal('modalAccount'); renderAll(); toast('已更新個人資料');
+});
+function openShoesModal() {
+  renderShoesList();
+  document.getElementById('modalShoes').classList.add('open');
+}
+function renderShoesList() {
+  const box = document.getElementById('shoesListBox');
+  const list = state.shoes || [];
+  if (!list.length) { box.innerHTML = `<div class="card" style="font-size:13px;color:var(--muted);text-align:center">尚未新增跑鞋</div>`; return; }
+  box.innerHTML = list.map((s, idx) => `<div class="shoe-card"><div class="row-between"><strong>${s.name}</strong><span style="color:var(--green);font-weight:800">${s.km} km</span></div><div>${(s.tags||[]).map(t=>`<span class="shoe-tag">${t}</span>`).join('')}</div><button class="btn btn-danger-soft btn-sm" style="margin-top:8px" onclick="state.shoes.splice(${idx},1);saveState();renderShoesList()">移除</button></div>`).join('');
+}
+document.getElementById('btnAddShoe').addEventListener('click', () => {
+  const name = document.getElementById('inShoeName').value.trim();
+  if (!name) { toast('請輸入跑鞋型號'); return; }
+  const km = Number(document.getElementById('inShoeKm').value) || 0;
+  const tags = document.getElementById('inShoeTags').value.split(/[,，]/).map(x=>x.trim()).filter(Boolean);
+  if (!state.shoes) state.shoes = [];
+  state.shoes.push({ name, km, tags });
+  document.getElementById('inShoeName').value = '';
+  document.getElementById('inShoeKm').value = '0';
+  document.getElementById('inShoeTags').value = '';
+  saveState(); renderShoesList(); toast('已新增跑鞋');
+});
+document.getElementById('btnForceRecalcPaces').addEventListener('click', () => {
+  const oldT = state.paces.t;
+  state.paces = { z2:'', t:'', v:'', source:'' };
+  const derived = computePacesFromActivities(state.activities);
+  if (derived) {
+    state.paces = derived;
+    document.getElementById('edPaceZ2').value = derived.z2;
+    document.getElementById('edPaceT').value = derived.t;
+    document.getElementById('edPaceV').value = derived.v;
+    saveState(); toast(`已依 LTHR 重算：門檻 ${oldT||'--'} → ${derived.t}`);
+  } else {
+    toast('無符合 LTHR 區間之紀錄，請手動輸入');
+  }
 });
 
 bindAutoSave();
