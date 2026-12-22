@@ -324,7 +324,7 @@
 <div class="toast" id="toast">已儲存</div>
 
 <div class="app-shell">
-  <header class="topbar">
+  <header class="topbar" id="mainTopbar">
     <div class="brand">
       <img src="Icon.JPEG" alt="RunCoach" onerror="this.style.display='none'">
       <span>RunCoach</span>
@@ -474,29 +474,12 @@
     <div class="pace-3col" id="mePacesGrid"></div>
   </section>
 
-  <!-- ==================== TAB 4: 設定 ==================== -->
+  <!-- ==================== TAB 4: 計畫 ==================== -->
   <section id="tab-settings" class="tab-page">
-    <h1 style="font-size:26px;font-weight:900;margin:4px 2px 2px">設定</h1>
-    <div style="font-size:13px;color:var(--muted);margin:0 2px 8px">先同步 Intervals.icu 取得個人與跑步數據，再設定賽事與生成課表</div>
+    <h1 style="font-size:26px;font-weight:900;margin:4px 2px 2px">計畫</h1>
+    <div style="font-size:13px;color:var(--muted);margin:0 2px 8px">設定強度區間、訓練難度與目標賽事，由系統科學推算完賽預測</div>
 
-    <div class="sec-title"><span class="step-badge">步驟 1</span> Intervals.icu 自動同步與基本資料</div>
-    <div class="card">
-      <div class="field-group">
-        <label>運動員編號 (Athlete ID)</label>
-        <input class="field-input" id="inIcuId" type="text" placeholder="例如：i856332">
-      </div>
-      <div class="field-group">
-        <label>API 金鑰</label>
-        <input class="field-input" id="inIcuKey" type="password" placeholder="貼上 Intervals.icu API Key">
-      </div>
-      <button class="btn btn-green" style="width:100%" id="btnSyncIcu">同步基本資料、跑步紀錄與恢復指標</button>
-      <div style="font-size:11px;color:var(--muted);margin-top:8px" id="syncStatus">尚未同步</div>
-      <div class="info-chips" id="syncedBioChips"></div>
-
-
-    </div>
-
-    <div class="sec-title"><span class="step-badge">步驟 2</span> 強度區間（同步後自動計算，可點入微調）</div>
+    <div class="sec-title"><span class="step-badge">步驟 1</span> 強度區間（同步後自動計算，可點入微調）</div>
     <div class="card">
       <div class="setting-row" id="openPacesEditor">
         <div>
@@ -514,15 +497,15 @@
       </div>
     </div>
 
-    <div class="sec-title"><span class="step-badge">步驟 3</span> 跑量排程與品質課偏好</div>
+    <div class="sec-title"><span class="step-badge">步驟 2</span> 跑量排程與品質課偏好</div>
     <div class="card">
       <div class="grid-2">
         <div class="field-group">
-          <label>訓練強度</label>
+          <label>訓練難度</label>
           <select class="field-select" id="inIntensity">
-            <option value="steady">穩健</option>
-            <option value="balanced" selected>均衡</option>
-            <option value="intense">積極</option>
+            <option value="steady">Easy（穩健 +4%/週）</option>
+            <option value="balanced" selected>Normal（均衡 +6%/週）</option>
+            <option value="intense">Hard（積極 +8%/週）</option>
           </select>
         </div>
         <div class="field-group">
@@ -579,34 +562,24 @@
       </div>
     </div>
 
-    <div class="sec-title"><span class="step-badge">步驟 4</span> 主要賽事、B 級賽事與生成計畫</div>
+    <div class="sec-title"><span class="step-badge">步驟 3</span> 主要賽事、B 級賽事與生成計畫</div>
     <div class="card">
       <div class="row-between" style="margin-bottom:12px">
         <div>
-          <div style="font-size:20px;font-weight:900" id="setPredTime">尚未設定目標</div>
-          <div style="font-size:12px;color:var(--muted);font-weight:700" id="setPredSub">填入賽事日期後即可倒推週期</div>
+          <div style="font-size:20px;font-weight:900" id="setPredTime">尚未設定賽事</div>
+          <div style="font-size:12px;color:var(--muted);font-weight:700" id="setPredSub">填入賽事日期後將依生理基準與難度科學推算</div>
         </div>
         <div class="hex-badge gold" style="width:48px;height:48px;margin:0;font-size:14px">42<span style="font-size:9px">KM</span></div>
       </div>
       <button class="btn btn-ghost" style="width:100%;margin-bottom:12px" id="btnSeeFullPlan">查看完整計畫</button>
       <div class="field-group">
-        <label>跑者名稱</label>
-        <input class="field-input" id="inUserName" type="text" placeholder="請輸入您的名稱">
-      </div>
-      <div class="field-group">
         <label>主要賽事名稱</label>
         <input class="field-input" id="inRaceName" type="text" placeholder="例如：2027 高雄富邦馬拉松">
       </div>
-      <div class="grid-2">
-        <div class="field-group">
-          <label>比賽日期</label>
-          <input class="field-input" id="inRaceDate" type="date">
-          <div class="inline-err" id="raceDateErr" style="display:none">請先選擇比賽日期</div>
-        </div>
-        <div class="field-group">
-          <label>目標時間 (時:分)</label>
-          <input class="field-input" id="inGoalTime" type="text" placeholder="例：4:22">
-        </div>
+      <div class="field-group">
+        <label>比賽日期</label>
+        <input class="field-input" id="inRaceDate" type="date">
+        <div class="inline-err" id="raceDateErr" style="display:none">請先選擇比賽日期</div>
       </div>
 
       <div style="border-top:1px solid var(--border);margin:14px 0 12px;padding-top:12px">
@@ -634,6 +607,43 @@
       <div style="font-size:11px;color:var(--muted);margin:12px 0 10px;line-height:1.45" id="planGateHint"></div>
       <button class="btn btn-white" style="width:100%" id="btnRebuildPlan">儲存設定並生成計畫</button>
     </div>
+  </section>
+</div>
+
+
+<div class="modal-overlay" id="modalMeSettings">
+  <div class="modal-inner">
+    <div class="modal-topbar">
+      <button class="icon-btn" onclick="closeModal('modalMeSettings')">‹</button>
+      <div class="modal-title">設定</div>
+      <div style="width:34px"></div>
+    </div>
+    <div class="sec-title">帳號與個人資料</div>
+    <div class="card">
+      <div class="setting-row" onclick="openAccountModal()">
+        <div><strong>帳號與身體資料 (Account)</strong><div style="font-size:12px;color:var(--muted);margin-top:2px" id="meSetAccSub">姓名、性別、生日、身高、體重</div></div>
+        <span>›</span>
+      </div>
+      <div class="setting-row" onclick="openShoesModal()">
+        <div><strong>跑鞋管理 (Shoes)</strong><div style="font-size:12px;color:var(--muted);margin-top:2px" id="meSetShoesSub">管理跑鞋里程與適用課表</div></div>
+        <span>›</span>
+      </div>
+    </div>
+
+    <div class="sec-title">連線與同步 (Connected Apps)</div>
+    <div class="card">
+      <div class="field-group">
+        <label>運動員編號 (Athlete ID)</label>
+        <input class="field-input" id="inIcuId" type="text" placeholder="例如：i856332">
+      </div>
+      <div class="field-group">
+        <label>Intervals.icu API 金鑰</label>
+        <input class="field-input" id="inIcuKey" type="password" placeholder="貼上 Intervals.icu API Key">
+      </div>
+      <button class="btn btn-green" style="width:100%" id="btnSyncIcu">同步基本資料、跑步紀錄與恢復指標</button>
+      <div style="font-size:11px;color:var(--muted);margin-top:8px" id="syncStatus">尚未同步</div>
+      <div class="info-chips" id="syncedBioChips"></div>
+    </div>
 
     <div class="sec-title">AI 教練金鑰與連線測試</div>
     <div class="card">
@@ -660,32 +670,6 @@
         <button class="btn btn-danger-soft" id="btnResetAll">清除並重置</button>
       </div>
     </div>
-  </section>
-</div>
-
-
-<div class="modal-overlay" id="modalMeSettings">
-  <div class="modal-inner">
-    <div class="modal-topbar">
-      <button class="icon-btn" onclick="closeModal('modalMeSettings')">‹</button>
-      <div class="modal-title">設定</div>
-      <div style="width:34px"></div>
-    </div>
-    <div class="sec-title">個人檔案與設備</div>
-    <div class="card">
-      <div class="setting-row" onclick="openAccountModal()">
-        <div><strong>帳號與身體資料 (Account)</strong><div style="font-size:12px;color:var(--muted);margin-top:2px" id="meSetAccSub">姓名、性別、生日、身高、體重</div></div>
-        <span>›</span>
-      </div>
-      <div class="setting-row" onclick="closeModal('modalMeSettings');switchTab('settings')">
-        <div><strong>連線與同步 (Connected Apps)</strong><div style="font-size:12px;color:var(--muted);margin-top:2px" id="meSetConnSub">Intervals.icu 同步設定</div></div>
-        <span>›</span>
-      </div>
-      <div class="setting-row" onclick="openShoesModal()">
-        <div><strong>跑鞋管理 (Shoes)</strong><div style="font-size:12px;color:var(--muted);margin-top:2px" id="meSetShoesSub">管理跑鞋里程與適用課表</div></div>
-        <span>›</span>
-      </div>
-    </div>
   </div>
 </div>
 
@@ -703,10 +687,9 @@
         <div class="field-group"><label>出生日期</label><input class="field-input" id="accBirth" type="date"></div>
       </div>
       <div class="grid-2">
-        <div class="field-group"><label>身高 (cm)</label><input class="field-input" id="accHeight" type="number" step="0.5" placeholder="173"></div>
-        <div class="field-group"><label>體重 (kg)</label><input class="field-input" id="accWeight" type="number" step="0.1" placeholder="73"></div>
+        <div class="field-group" style="margin-bottom:0"><label>身高 (cm)</label><input class="field-input" id="accHeight" type="number" step="0.5" placeholder="173"></div>
+        <div class="field-group" style="margin-bottom:0"><label>體重 (kg)</label><input class="field-input" id="accWeight" type="number" step="0.1" placeholder="73"></div>
       </div>
-      <div class="field-group" style="margin-bottom:0"><label>最大心率 (選填)</label><input class="field-input" id="accMaxHR" type="number" min="130" max="220"></div>
     </div>
     <button class="btn btn-white" style="width:100%" id="btnSaveAccount">更新個人資料</button>
   </div>
@@ -719,14 +702,18 @@
       <div class="modal-title">跑鞋管理</div>
       <div style="width:34px"></div>
     </div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.5">新增跑鞋時只需填寫「初始里程」，之後每當對應課表標記為完成，系統會自動累加里程。</div>
     <div id="shoesListBox"></div>
     <div class="card">
       <div style="font-size:13px;font-weight:800;margin-bottom:10px">新增跑鞋</div>
       <div class="grid-2">
         <div class="field-group"><label>品牌與型號</label><input class="field-input" id="inShoeName" type="text" placeholder="例：Puma Deviate Nitro 4"></div>
-        <div class="field-group"><label>累計里程 (km)</label><input class="field-input" id="inShoeKm" type="number" value="0"></div>
+        <div class="field-group"><label>初始里程 (km，舊鞋填寫)</label><input class="field-input" id="inShoeKm" type="number" value="0" min="0" step="0.1"></div>
       </div>
-      <div class="field-group"><label>適用類型（逗號分隔）</label><input class="field-input" id="inShoeTags" type="text" placeholder="耐力, 比賽, 品質課"></div>
+      <div class="field-group">
+        <label>適用課表（可複選，與課表名稱直接連動）</label>
+        <div class="q-chips" id="shoeWorkoutChips"></div>
+      </div>
       <button class="btn btn-green" style="width:100%" id="btnAddShoe">新增跑鞋</button>
     </div>
   </div>
@@ -738,7 +725,7 @@
     <button class="nav-item active" data-tab="run"><span class="ni-icon">🏃</span><span>課表</span></button>
     <button class="nav-item" data-tab="progress"><span class="ni-icon">📊</span><span>進度</span></button>
     <button class="nav-item" data-tab="me"><span class="ni-icon">👤</span><span>我</span></button>
-    <button class="nav-item" data-tab="settings"><span class="ni-icon">⚙️</span><span>設定</span></button>
+    <button class="nav-item" data-tab="settings"><span class="ni-icon">🎯</span><span>計畫</span></button>
   </div>
   <button class="ai-fab" id="btnOpenAI" title="AI 教練">💬</button>
 </nav>
@@ -934,6 +921,8 @@ function toast(msg) {
 function switchTab(tabId) {
   document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
   document.querySelectorAll('.tab-page').forEach(p => p.classList.toggle('active', p.id === `tab-${tabId}`));
+  const tb = document.getElementById('mainTopbar');
+  if (tb) tb.style.display = tabId === 'run' ? 'flex' : 'none';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -1030,7 +1019,7 @@ function computePacesFromActivities(runs, athleteThresholdMs, lthr) {
     const tSec = 1000 / athleteThresholdMs;
     return { z2: fmtPace(tSec * 1.23), t: fmtPace(tSec), v: fmtPace(tSec * 0.905), source: 'Intervals.icu 門檻配速錨點推算' };
   }
-  // LTHR anchor method: only use runs whose avgHR falls within 92%–102% of LTHR (exclude slow easy runs)
+  // LTHR anchor method: use runs whose avgHR falls within 92%–102% of LTHR
   const targetLthr = lthr || (state.hrz && state.hrz.z4 ? Math.round(state.hrz.z4 / 0.99) : null);
   if (targetLthr && targetLthr > 120) {
     const lo = targetLthr * 0.92, hi = targetLthr * 1.02;
@@ -1040,8 +1029,16 @@ function computePacesFromActivities(runs, athleteThresholdMs, lthr) {
       return { z2: fmtPace(tSec * 1.23), t: fmtPace(tSec), v: fmtPace(tSec * 0.905), source: `依 LTHR (${targetLthr} bpm) 區間內 ${threshRuns.length} 筆紀錄推算` };
     }
   }
-  // Fallback: keep existing paces if already set (never dilute with easy runs)
-  if (state.paces && state.paces.t) return null;
+  // Fallback: relax filter so treadmill/short runs still produce valid paces
+  const valid = runs.filter(a => a.distKm >= 1 && a.durationMin >= 10);
+  if (valid.length >= 1) {
+    const pacesSec = valid.map(a => (a.durationMin * 60) / a.distKm).filter(s => s >= 180 && s <= 720).sort((a, b) => a - b);
+    if (pacesSec.length) {
+      const topP = pacesSec[Math.max(0, Math.floor(pacesSec.length * 0.25))];
+      const tSec = topP * 0.94;
+      return { z2: fmtPace(tSec * 1.23), t: fmtPace(tSec), v: fmtPace(tSec * 0.905), source: `依近 ${pacesSec.length} 筆跑步紀錄推算` };
+    }
+  }
   return null;
 }
 
@@ -1195,22 +1192,30 @@ function computePhaseAllocation(totalWeeks) {
   return { base: totalWeeks-13, build:7, specific:4, taper:2 };
 }
 
-function getDerivedMarathonPaceAndDur(st) {
-  const goalMin = parseGoalTimeToMin(st.goalTime);
-  if (goalMin && goalMin > 120) {
-    return { durMin: Math.round(goalMin), pace: fmtPace((goalMin * 60) / 42.195) };
-  }
+function getIntensityParams(intensity) {
+  if (intensity === 'steady') return { label: 'Easy 穩健', ramp: 0.04, qMult: 0.85, deloadDrop: 0.25, wkGain: 0.0030, maxGain: 0.035 };
+  if (intensity === 'intense') return { label: 'Hard 積極', ramp: 0.08, qMult: 1.15, deloadDrop: 0.15, wkGain: 0.0060, maxGain: 0.075 };
+  return { label: 'Normal 均衡', ramp: 0.06, qMult: 1.00, deloadDrop: 0.20, wkGain: 0.0045, maxGain: 0.055 };
+}
+
+function getBaselineMarathonMin(st) {
   const tSec = parsePaceToSec(st.paces.t);
-  if (tSec) {
-    const mpSec = tSec * 1.11;
-    return { durMin: Math.round((mpSec * 42.195) / 60), pace: fmtPace(mpSec) };
-  }
+  if (tSec) return Math.round((tSec * 1.11 * 42.195) / 60);
   const z2Sec = parsePaceToSec(st.paces.z2);
-  if (z2Sec) {
-    const mpSec = z2Sec * 0.90;
-    return { durMin: Math.round((mpSec * 42.195) / 60), pace: fmtPace(mpSec) };
-  }
-  return { durMin: 262, pace: '6:12' };
+  if (z2Sec) return Math.round((z2Sec * 0.90 * 42.195) / 60);
+  return null;
+}
+
+function getDerivedMarathonPaceAndDur(st) {
+  const baseMin = getBaselineMarathonMin(st) || 262;
+  const days = daysUntil(st.raceDate || st.bRaceDate);
+  const totalWeeks = days != null ? Math.max(1, Math.ceil(days / 7)) : 8;
+  const effWeeks = Math.max(0, totalWeeks - 2);
+  const p = getIntensityParams(st.intensity);
+  const ctlFactor = (st.wellness && st.wellness.ctl != null) ? Math.max(0.65, Math.min(1.1, 1 - (st.wellness.ctl - 40) * 0.005)) : 1.0;
+  const gain = Math.min(p.maxGain, effWeeks * p.wkGain * ctlFactor);
+  const predMin = Math.round(baseMin * (1 - gain));
+  return { durMin: predMin, baseMin, pace: fmtPace((predMin * 60) / 42.195), gainPct: +(gain * 100).toFixed(1), effWeeks };
 }
 
 function makeStructuredDesc(type, pace, durMin, distKm, hrz) {
@@ -1266,11 +1271,12 @@ function buildTrainingPlan(st) {
     else if (i === totalWeeks - 1 && !hasBRace) phaseKey = 'race';
     else phaseKey = 'taper';
 
+    const ip = getIntensityParams(st.intensity);
     const isDeload = (phaseKey === 'build' || phaseKey === 'specific') && ((i + 1) % (st.deloadCycle || 3) === 0);
-    let factor = 1 + i * 0.05;
-    if (phaseKey === 'base') factor = 0.9 + i * 0.05;
-    if (phaseKey === 'specific') factor = 1.12 + (i - alloc.base - alloc.build) * 0.05;
-    if (isDeload || hasBRace) factor *= 0.80;
+    let factor = 1 + i * ip.ramp;
+    if (phaseKey === 'base') factor = 0.9 + i * ip.ramp;
+    if (phaseKey === 'specific') factor = 1.10 + (i - alloc.base - alloc.build) * ip.ramp;
+    if (isDeload || hasBRace) factor *= (1 - ip.deloadDrop);
     if (phaseKey === 'taper') factor = 0.65;
     if (phaseKey === 'race') factor = 0.45;
 
@@ -1308,7 +1314,7 @@ function buildTrainingPlan(st) {
       const qTitle1 = pool[i % pool.length];
       const qTitle2 = pool[(i + 1) % pool.length];
       const easyKm = +(estKm * 0.22).toFixed(1);
-      const qKm = +(estKm * 0.22).toFixed(1);
+      const qKm = +(estKm * 0.22 * ip.qMult).toFixed(1);
       const eDur = Math.round(easyKm * 6.8), qDur = Math.round(qKm * 6.0), lDur = Math.min(Number(st.longCapMin)||170, Math.round(longKm * 6.8));
       workouts.push({ id: `w${i}_1`, day: chosenDays[0], title: '有氧輕鬆跑', type: 'easy', durationMin: eDur, distKm: easyKm, pace: pZ2, elevM: 15, priority: false, featured: i === 0, completed: false, desc: makeStructuredDesc('easy', pZ2, eDur, easyKm, st.hrz) });
       workouts.push({ id: `w${i}_2`, day: chosenDays[1], title: qTitle1, type: 'quality', durationMin: qDur, distKm: qKm, pace: qTitle1.includes('馬配')||qTitle1.includes('馬拉松')?mp.pace:pT, elevM: 12, priority: true, completed: false, desc: makeStructuredDesc('quality', qTitle1.includes('馬配')||qTitle1.includes('馬拉松')?mp.pace:pT, qDur, qKm, st.hrz) });
@@ -1368,8 +1374,8 @@ function renderHeroCarousel() {
 
   if (hasPlan) {
     const mp = getDerivedMarathonPaceAndDur(state);
-    document.getElementById('heroConfLabel').textContent = state.goalTime ? '目標完賽時間' : '預估完賽 · 計畫中';
-    document.getElementById('heroPredTime').textContent = state.goalTime || fmtDur(mp.durMin);
+    document.getElementById('heroConfLabel').textContent = '比賽日預測完賽';
+    document.getElementById('heroPredTime').textContent = fmtDur(mp.durMin);
   } else {
     document.getElementById('heroConfLabel').textContent = '尚未生成計畫';
     document.getElementById('heroPredTime').textContent = '--';
@@ -1534,6 +1540,7 @@ function openWorkoutDetail(wIdx, woIdx) {
       <div><small style="color:var(--muted);font-size:11px">配速</small><div style="font-weight:800;margin-top:3px">${wo.pace||'--'}</div></div>
     </div></div>
 
+    ${(() => { const sh = findMatchingShoe(wo.title); return sh ? `<div class="card" style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:var(--muted)">👟 建議穿著跑鞋</span><strong style="font-size:13px;color:var(--green)">${sh.name}（${(+sh.km||0).toFixed(1)} km）</strong></div>` : ''; })()}
     <div class="card">
       <strong>課表說明</strong>
       <div style="font-size:13px;color:var(--muted);margin-top:8px;line-height:1.65;white-space:pre-line">${wo.desc || '無額外說明。'}</div>
@@ -1611,7 +1618,12 @@ function toggleComplete(wIdx, woIdx) {
   const wo = state.weeks[wIdx].workouts[woIdx];
   wo.completed = !wo.completed;
   if (wo.completed && !wo.effort) wo.effort = '穩定輕鬆';
-  saveState(); closeModal('modalWorkout'); renderAll(); toast(wo.completed?'已標記為完成':'已取消完成');
+  const sh = findMatchingShoe(wo.title);
+  if (sh && wo.distKm) {
+    sh.km = Math.max(0, +((Number(sh.km) || 0) + (wo.completed ? wo.distKm : -wo.distKm)).toFixed(1));
+  }
+  saveState(); closeModal('modalWorkout'); renderAll();
+  toast(wo.completed ? (sh ? `已完成，${sh.name} 里程 +${wo.distKm} km` : '已標記為完成') : '已取消完成');
 }
 function openPreviewModal() {
   if (!state.weeks.length) { toast('尚未生成訓練計畫'); return; }
@@ -1742,24 +1754,17 @@ async function runAIReview() {
 /* ==================== RENDER: PROGRESS / ME / SETTINGS ==================== */
 function renderProgressTab() {
   const planCard = document.getElementById('progCurrentPlanCard');
-  if (!state.raceName && !state.raceDate && !state.goalTime && !state.bRaceDate) {
+  if (!state.raceName && !state.raceDate && !state.bRaceDate) {
     planCard.innerHTML = `<div style="font-size:13px;color:var(--muted);text-align:center;padding:12px 0">尚未設定目標賽事</div>`;
   } else {
-    const tSecEst = parsePaceToSec(state.paces.t);
-    const z2SecEst = parsePaceToSec(state.paces.z2);
-    const estMin = tSecEst ? Math.round((tSecEst * 1.11 * 42.195) / 60) : (z2SecEst ? Math.round((z2SecEst * 0.90 * 42.195) / 60) : getDerivedMarathonPaceAndDur(state).durMin);
-    const goalMin = parseGoalTimeToMin(state.goalTime) || estMin;
-    const diffMin = Math.round(estMin - goalMin);
-    const statusTxt = state.goalTime
-      ? (diffMin <= 2 ? '達標中' : diffMin <= 10 ? '接近目標' : '仍需推進')
-      : '依配速預估';
-    const statusCol = diffMin <= 2 ? 'var(--green)' : diffMin <= 10 ? 'var(--amber)' : 'var(--blue)';
+    const mp = getDerivedMarathonPaceAndDur(state);
+    const ip = getIntensityParams(state.intensity);
     const totalW = Math.max(2, state.weeks.length || 4);
     const curW = Math.min(totalW - 1, Math.max(0, state.currentWeekIdx || 0));
     const curX = Math.round(14 + (curW / (totalW - 1)) * 116);
-    const curY = 50;
-    const startY = 14;
-    const goalY = 66;
+    const curY = 48;
+    const startY = 16;
+    const goalY = mp.gainPct > 0 ? 66 : 50;
     const svgCurve = `<svg width="146" height="80" viewBox="0 0 146 80">
       <line x1="8" y1="${goalY}" x2="138" y2="${goalY}" stroke="rgba(255,255,255,0.12)" stroke-dasharray="3 3"/>
       <path d="M10,${startY} Q${Math.round((10+curX)/2)},${Math.round((startY+curY)/2+6)} ${curX},${curY}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
@@ -1769,10 +1774,10 @@ function renderProgressTab() {
     </svg>`;
     planCard.innerHTML = `<div class="row-between" style="align-items:center">
       <div>
-        <div style="font-size:11px;color:var(--muted)">目標完賽時間</div>
-        <div style="font-size:26px;font-weight:900;margin:2px 0">${state.goalTime || fmtDur(goalMin)}</div>
-        <div style="font-size:12px;color:var(--muted)">目前預估：${fmtDur(estMin)}</div>
-        <div style="font-size:12px;font-weight:700;color:${statusCol};margin-top:4px">● ${statusTxt}</div>
+        <div style="font-size:11px;color:var(--muted)">比賽日預測完賽 (${ip.label})</div>
+        <div style="font-size:26px;font-weight:900;margin:2px 0">${fmtDur(mp.durMin)}</div>
+        <div style="font-size:12px;color:var(--muted)">目前基準：${fmtDur(mp.baseMin)}</div>
+        <div style="font-size:12px;font-weight:700;color:var(--green);margin-top:4px">● 剩餘 ${mp.effWeeks} 有效週（預估進步 ${mp.gainPct}%）</div>
       </div>
       ${svgCurve}
     </div>`;
@@ -1839,9 +1844,13 @@ function renderMatrix() {
     const dots = r.vals.map(v => {
       if (!v) return `<div class="m-dot-wrap"><div class="m-dot-empty"></div></div>`;
       const ratio = Math.min(1, v / maxVal);
-      const sz = Math.round(9 + ratio * 13);
-      const glow = Math.round(4 + ratio * 8);
-      return `<div class="m-dot-wrap"><div class="m-dot-dyn" style="width:${sz}px;height:${sz}px;background:${col};box-shadow:0 0 ${glow}px ${col}99"></div></div>`;
+      const nl = Math.pow(ratio, 1.65); // non-linear weighting: low values stay subtle, peaks glow strongly
+      const innerSz = Math.round(6 + ratio * 8);
+      const outerSz = innerSz + Math.round(3 + nl * 10);
+      const alphaHex = Math.round(18 + nl * 78).toString(16).padStart(2, '0');
+      const glowAlphaHex = Math.round(12 + nl * 98).toString(16).padStart(2, '0');
+      const glow = Math.round(2 + nl * 11);
+      return `<div class="m-dot-wrap"><div style="width:${outerSz}px;height:${outerSz}px;border-radius:50%;background:${col}${alphaHex};box-shadow:0 0 ${glow}px ${col}${glowAlphaHex};display:flex;align-items:center;justify-content:center"><div style="width:${innerSz}px;height:${innerSz}px;border-radius:50%;background:${col}"></div></div></div>`;
     }).join('');
     html += `<div style="color:var(--muted);font-size:10px">${k.slice(-3)}</div>` + dots + `<div style="color:var(--muted);font-weight:700">${tot}</div>`;
   });
@@ -1965,10 +1974,8 @@ function renderMeTab() {
 function renderSettingsTab() {
   document.getElementById('inIcuId').value = state.icuId || '';
   document.getElementById('inIcuKey').value = state.icuKey || '';
-  document.getElementById('inUserName').value = state.userName || '';
   document.getElementById('inRaceName').value = state.raceName || '';
   document.getElementById('inRaceDate').value = state.raceDate || '';
-  document.getElementById('inGoalTime').value = state.goalTime || '';
   document.getElementById('inBRace').value = state.bRace || '';
   document.getElementById('inBRaceDate').value = state.bRaceDate || '';
   document.getElementById('inBRaceDist').value = state.bRaceDist || '21.1';
@@ -1980,12 +1987,10 @@ function renderSettingsTab() {
   document.getElementById('inLongCapMin').value = state.longCapMin || 170;
   document.getElementById('inGeminiKey').value = state.geminiKey || '';
 
-  if (state.goalTime) {
-    document.getElementById('setPredTime').textContent = state.goalTime;
-    document.getElementById('setPredSub').textContent = `${state.raceName || '目標賽事'} · ${state.raceDate || '未填日期'}`;
-  } else if (state.raceDate) {
-    document.getElementById('setPredTime').textContent = state.raceName || '已設定目標日期';
-    document.getElementById('setPredSub').textContent = `比賽日期 ${state.raceDate}（D-${daysUntil(state.raceDate)}）`;
+  if (state.raceDate) {
+    const mp = getDerivedMarathonPaceAndDur(state);
+    document.getElementById('setPredTime').textContent = `預測 ${fmtDur(mp.durMin)}`;
+    document.getElementById('setPredSub').textContent = `${state.raceName || '主要賽事'} · 基準 ${fmtDur(mp.baseMin)}（D-${daysUntil(state.raceDate)}）`;
   } else if (state.bRaceDate) {
     document.getElementById('setPredTime').textContent = state.bRace || '已設定 B 級賽事';
     document.getElementById('setPredSub').textContent = `賽事日期 ${state.bRaceDate}（D-${daysUntil(state.bRaceDate)}）`;
@@ -2120,7 +2125,7 @@ async function syncIntervalsICU() {
         state.wellness.efDeltaPct = efStats.deltaPct;
         if (efStats.series) state.efSeries = efStats.series;
 
-        const derivedPaces = computePacesFromActivities(state.activities, athleteThresholdMs);
+        const derivedPaces = computePacesFromActivities(state.activities, athleteThresholdMs, athleteLthr);
         if (derivedPaces) state.paces = derivedPaces;
       }
     }
@@ -2206,8 +2211,7 @@ function setSlide(idx) {
 // Auto-save inputs immediately (no need to click Rebuild just to persist text fields!)
 function bindAutoSave() {
   const map = {
-    inUserName: 'userName',
-    inRaceName: 'raceName', inRaceDate: 'raceDate', inGoalTime: 'goalTime',
+    inRaceName: 'raceName', inRaceDate: 'raceDate',
     inBRace: 'bRace', inBRaceDate: 'bRaceDate', inBRaceDist: 'bRaceDist',
     inIntensity: 'intensity', inDaysPerWeek: 'daysPerWeek',
     inInitMileage: 'initMileage', inInitLongRun: 'initLongRun',
@@ -2380,7 +2384,6 @@ document.getElementById('btnVoice').addEventListener('click', () => {
 
 document.getElementById('btnOpenMeSettings').addEventListener('click', () => {
   document.getElementById('meSetAccSub').textContent = [state.userName, state.heightCm?`${state.heightCm}cm`:'', state.weightKg?`${state.weightKg}kg`:''].filter(Boolean).join(' · ') || '姓名、性別、生日、身高、體重';
-  document.getElementById('meSetConnSub').textContent = state.lastSync ? `Intervals.icu（上次同步 ${state.lastSync}）` : 'Intervals.icu 尚未同步';
   document.getElementById('meSetShoesSub').textContent = (state.shoes && state.shoes.length) ? `已登記 ${state.shoes.length} 雙跑鞋` : '新增與管理跑鞋里程';
   document.getElementById('modalMeSettings').classList.add('open');
 });
@@ -2390,7 +2393,6 @@ function openAccountModal() {
   document.getElementById('accBirth').value = state.birthdate || '';
   document.getElementById('accHeight').value = state.heightCm || '';
   document.getElementById('accWeight').value = state.weightKg || '';
-  document.getElementById('accMaxHR').value = state.maxHR || '';
   document.getElementById('modalAccount').classList.add('open');
 }
 document.getElementById('btnSaveAccount').addEventListener('click', () => {
@@ -2400,35 +2402,62 @@ document.getElementById('btnSaveAccount').addEventListener('click', () => {
   if (state.birthdate) state.age = String(new Date().getFullYear() - Number(state.birthdate.slice(0,4)));
   state.heightCm = document.getElementById('accHeight').value;
   state.weightKg = document.getElementById('accWeight').value;
-  state.maxHR = document.getElementById('accMaxHR').value;
   saveState(); closeModal('modalAccount'); renderAll(); toast('已更新個人資料');
 });
+const ALL_SHOE_WORKOUTS = [
+  '有氧輕鬆跑', '恢復慢跑', '週末長跑', '減量期中長跑',
+  '有氧加速跑', '漸進加速跑', '短坡衝刺',
+  '乳酸門檻節奏跑', '巡航間歇', 'VO2max 間歇跑',
+  '馬拉松配速適應', '乳酸清除間歇', '長距離混合馬配',
+  'B 級賽事', '比賽日'
+];
+let selectedShoeWorkouts = [];
+
+function renderShoeWorkoutChips() {
+  const box = document.getElementById('shoeWorkoutChips');
+  if (!box) return;
+  box.innerHTML = ALL_SHOE_WORKOUTS.map(name =>
+    `<button type="button" class="q-chip ${selectedShoeWorkouts.includes(name)?'active':''}" onclick="toggleShoeWorkout('${name}')">${name}</button>`
+  ).join('');
+}
+function toggleShoeWorkout(name) {
+  if (selectedShoeWorkouts.includes(name)) selectedShoeWorkouts = selectedShoeWorkouts.filter(x => x !== name);
+  else selectedShoeWorkouts.push(name);
+  renderShoeWorkoutChips();
+}
+function findMatchingShoe(title) {
+  if (!state.shoes || !state.shoes.length || !title) return null;
+  return state.shoes.find(s => (s.tags || []).some(t => title.includes(t))) || null;
+}
+
 function openShoesModal() {
+  selectedShoeWorkouts = [];
   renderShoesList();
+  renderShoeWorkoutChips();
   document.getElementById('modalShoes').classList.add('open');
 }
 function renderShoesList() {
   const box = document.getElementById('shoesListBox');
   const list = state.shoes || [];
   if (!list.length) { box.innerHTML = `<div class="card" style="font-size:13px;color:var(--muted);text-align:center">尚未新增跑鞋</div>`; return; }
-  box.innerHTML = list.map((s, idx) => `<div class="shoe-card"><div class="row-between"><strong>${s.name}</strong><span style="color:var(--green);font-weight:800">${s.km} km</span></div><div>${(s.tags||[]).map(t=>`<span class="shoe-tag">${t}</span>`).join('')}</div><button class="btn btn-danger-soft btn-sm" style="margin-top:8px" onclick="state.shoes.splice(${idx},1);saveState();renderShoesList()">移除</button></div>`).join('');
+  box.innerHTML = list.map((s, idx) => `<div class="shoe-card"><div class="row-between"><strong>${s.name}</strong><span style="color:var(--green);font-weight:800">${(+s.km||0).toFixed(1)} km</span></div><div>${(s.tags||[]).map(t=>`<span class="shoe-tag">${t}</span>`).join('')}</div><button class="btn btn-danger-soft btn-sm" style="margin-top:8px" onclick="state.shoes.splice(${idx},1);saveState();renderShoesList()">移除</button></div>`).join('');
 }
 document.getElementById('btnAddShoe').addEventListener('click', () => {
   const name = document.getElementById('inShoeName').value.trim();
   if (!name) { toast('請輸入跑鞋型號'); return; }
   const km = Number(document.getElementById('inShoeKm').value) || 0;
-  const tags = document.getElementById('inShoeTags').value.split(/[,，]/).map(x=>x.trim()).filter(Boolean);
   if (!state.shoes) state.shoes = [];
-  state.shoes.push({ name, km, tags });
+  state.shoes.push({ name, km, tags: [...selectedShoeWorkouts] });
   document.getElementById('inShoeName').value = '';
   document.getElementById('inShoeKm').value = '0';
-  document.getElementById('inShoeTags').value = '';
-  saveState(); renderShoesList(); toast('已新增跑鞋');
+  selectedShoeWorkouts = [];
+  saveState(); renderShoesList(); renderShoeWorkoutChips(); toast('已新增跑鞋');
 });
 document.getElementById('btnForceRecalcPaces').addEventListener('click', () => {
   const oldT = state.paces.t;
   state.paces = { z2:'', t:'', v:'', source:'' };
-  const derived = computePacesFromActivities(state.activities);
+  const lthrFallback = (state.hrz && state.hrz.z4) ? Math.round(state.hrz.z4 / 0.99) : null;
+  const derived = computePacesFromActivities(state.activities, null, lthrFallback);
   if (derived) {
     state.paces = derived;
     document.getElementById('edPaceZ2').value = derived.z2;
