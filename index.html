@@ -962,7 +962,6 @@
         <input type="checkbox" id="chkRecalcWeek" checked> 儲存後同步更新所有未完成課表配速（至比賽週）
       </label>
     </div>
-    <button class="btn btn-ghost" style="width:100%;margin-bottom:10px" id="btnForceRecalcPaces">依 LTHR / 紀錄強制重算配速</button>
     <button class="btn btn-white" style="width:100%" id="btnSavePaces">儲存並繼續</button>
   </div>
 </div>
@@ -1285,28 +1284,37 @@ function computePacesFromStreams(streamsList, lthr) {
   return { z2: fmtPace(tSec * 1.23), t: fmtPace(tSec), v: fmtPace(tSec * 0.905), source: `${label}${anchor.avgHR ? ` · 段均心率 ${anchor.avgHR} bpm` : ''}` };
 }
 
+function isIndoorRun(act) {
+  const txt = `${act?.type || ''} ${act?.name || ''}`.toLowerCase();
+  return /indoor|treadmill|trainer|virtual/.test(txt);
+}
+
 function computePacesFromActivities(runs, athleteThresholdMs, lthr) {
   if (athleteThresholdMs && athleteThresholdMs > 1.5 && athleteThresholdMs < 7.0) {
     const tSec = 1000 / athleteThresholdMs;
-    return { z2: fmtPace(tSec * 1.23), t: fmtPace(tSec), v: fmtPace(tSec * 0.905), source: 'Intervals.icu 門檻配速錨點推算' };
+    return { z2: fmtPace(tSec * 1.23), t: fmtPace(tSec), v: fmtPace(tSec * 0.905), source: 'Intervals.icu 門檻配速錨點' };
   }
+  const outdoorRuns = (runs || []).filter(a => !isIndoorRun(a));
+  const poolRuns = outdoorRuns.length ? outdoorRuns : (runs || []);
   const targetLthr = lthr || (state.hrz && state.hrz.z4 ? Math.round(state.hrz.z4 / 0.99) : null);
   if (targetLthr && targetLthr > 120) {
-    const efRuns = runs.filter(a => a.distKm >= 4 && a.durationMin >= 20 && a.avgHR && a.avgHR >= 110);
+    const efRuns = poolRuns.filter(a => a.distKm >= 4 && a.durationMin >= 20 && a.avgHR && a.avgHR >= 110);
     if (efRuns.length >= 2) {
       const efs = efRuns.map(a => ((a.distKm * 1000) / a.durationMin) / a.avgHR).sort((a, b) => b - a);
       const topCnt = Math.max(1, Math.ceil(efs.length * 0.25));
       const baseEF = efs.slice(0, topCnt).reduce((s, x) => s + x, 0) / topCnt;
       const tSec = (1000 / (baseEF * (targetLthr * 0.99))) * 60;
-      if (tSec >= 180 && tSec <= 600) return { z2: fmtPace(tSec * 1.23), t: fmtPace(tSec), v: fmtPace(tSec * 0.905), source: `EF 前 25% (${baseEF.toFixed(2)}) × LTHR ${targetLthr} 推算` };
+      if (tSec >= 220 && tSec <= 480) {
+        return { z2: fmtPace(tSec * 1.23), t: fmtPace(tSec), v: fmtPace(tSec * 0.905), source: '戶外 EF × LTHR 推算' };
+      }
     }
   }
-  const valid = runs.filter(a => a.distKm >= 1 && a.durationMin >= 10);
+  const valid = poolRuns.filter(a => a.distKm >= 2 && a.durationMin >= 15);
   if (valid.length >= 1) {
-    const pacesSec = valid.map(a => (a.durationMin * 60) / a.distKm).filter(s => s >= 180 && s <= 720).sort((a, b) => a - b);
+    const pacesSec = valid.map(a => (a.durationMin * 60) / a.distKm).filter(s => s >= 220 && s <= 540).sort((a, b) => a - b);
     if (pacesSec.length) {
-      const tSec = pacesSec[Math.max(0, Math.floor(pacesSec.length * 0.25))] * 0.94;
-      return { z2: fmtPace(tSec * 1.23), t: fmtPace(tSec), v: fmtPace(tSec * 0.905), source: `依近 ${pacesSec.length} 筆跑步紀錄推算` };
+      const tSec = Math.max(300, Math.min(400, pacesSec[Math.max(0, Math.floor(pacesSec.length * 0.25))] * 0.92));
+      return { z2: fmtPace(tSec * 1.23), t: fmtPace(tSec), v: fmtPace(tSec * 0.905), source: '近期戶外紀錄估算' };
     }
   }
   return null;
@@ -2092,24 +2100,24 @@ async function autoPushPlanToIntervals(vacatedDates = []) {
     });
   });
   try {
-    // 若有舊日期已被移空，嘗試清除該日期舊版以日期編碼之 RunCoach 事件（失敗靜默忽略）
-    if (Array.isArray(vacatedDates) && vacatedDates.length) {
-      for (const vd of vacatedDates) {
-        try {
-          const evRes = await fetch(`https://intervals.icu/api/v1/athlete/${encodeURIComponent(state.icuId)}/events?oldest=${vd}&newest=${vd}`, { headers: { Authorization: auth } });
-          if (evRes && evRes.ok) {
-            const evs = await evRes.json();
-            if (Array.isArray(evs)) {
-              for (const ev of evs) {
-                if (ev.id && ev.name && ev.name.startsWith('[RunCoach]') && String(ev.external_id || '').startsWith('runcoach_20')) {
-                  await fetch(`https://intervals.icu/api/v1/athlete/${encodeURIComponent(state.icuId)}/events/${ev.id}`, { method: 'DELETE', headers: { Authorization: auth } }).catch(() => null);
-                }
-              }
+    // 清理未來區間內不在本次推送清單的孤兒 [RunCoach] 事件，避免重複課表
+    try {
+      const maxDate = events.length ? events[events.length - 1].start_date_local.slice(0, 10) : addDays(today, 28);
+      const keepExtIds = new Set(events.map(ev => ev.external_id));
+      const evRes = await fetch(`https://intervals.icu/api/v1/athlete/${encodeURIComponent(state.icuId)}/events?oldest=${today}&newest=${maxDate}`, { headers: { Authorization: auth } });
+      if (evRes && evRes.ok) {
+        const evs = await evRes.json();
+        if (Array.isArray(evs)) {
+          for (const ev of evs) {
+            const isRc = ev.name && ev.name.startsWith('[RunCoach]');
+            const isVacated = Array.isArray(vacatedDates) && vacatedDates.includes((ev.start_date_local || '').slice(0, 10));
+            if (ev.id && isRc && (!keepExtIds.has(ev.external_id) || isVacated)) {
+              await fetch(`https://intervals.icu/api/v1/athlete/${encodeURIComponent(state.icuId)}/events/${ev.id}`, { method: 'DELETE', headers: { Authorization: auth } }).catch(() => null);
             }
           }
-        } catch (e) {}
+        }
       }
-    }
+    } catch (e) {}
     const res = await fetch(`https://intervals.icu/api/v1/athlete/${encodeURIComponent(state.icuId)}/events/bulk?upsert=true`, {
       method: 'POST',
       headers: { Authorization: auth, 'Content-Type': 'application/json' },
@@ -2123,8 +2131,9 @@ async function autoPushPlanToIntervals(vacatedDates = []) {
 }
 
 async function silentSyncDayFromIntervals(dateStr) {
-  const fallbackHrs = (dateStr === todayStr()) ? state.wellness.sleepHrs : null;
-  const fallbackScore = (dateStr === todayStr()) ? state.wellness.sleepScore : null;
+  const upd = state.wellness.updatedDates || {};
+  const fallbackHrs = (dateStr === todayStr() && upd.sleep === dateStr) ? state.wellness.sleepHrs : null;
+  const fallbackScore = (dateStr === todayStr() && upd.sleepScoreDate === dateStr) ? state.wellness.sleepScore : null;
   if (!state.icuId || !state.icuKey || !dateStr) return { activity: null, sleepScore: fallbackScore, sleepHrs: fallbackHrs };
   setTopSync('busy', '靜默同步中');
   const auth = 'Basic ' + btoa('API_KEY:' + state.icuKey);
@@ -2153,11 +2162,18 @@ async function silentSyncDayFromIntervals(dateStr) {
       if (wd) {
         if (typeof wd.sleepScore === 'number') {
           sleepScore = Math.round(wd.sleepScore);
-          if (dateStr === todayStr()) state.wellness.sleepScore = sleepScore;
+          if (dateStr === todayStr()) {
+            state.wellness.sleepScore = sleepScore;
+            state.wellness.updatedDates = { ...(state.wellness.updatedDates || {}), sleepScoreDate: dateStr };
+          }
         }
         if (typeof wd.sleepSecs === 'number' && wd.sleepSecs > 0) {
           sleepHrs = +(wd.sleepSecs / 3600).toFixed(2);
-          if (dateStr === todayStr()) state.wellness.sleepHrs = sleepHrs;
+          if (dateStr === todayStr()) {
+            state.wellness.sleepHrs = sleepHrs;
+            state.wellness.updatedDates = { ...(state.wellness.updatedDates || {}), sleep: dateStr };
+            state.wellness.readiness = computeReadiness(state.wellness);
+          }
         }
         // 補寫或更新 wellnessSeries 當日資料
         if (Array.isArray(state.wellnessSeries)) {
@@ -3054,7 +3070,8 @@ function renderProgressTab() {
     rCard.innerHTML = `<div style="font-size:13px;color:var(--muted);text-align:center;padding:12px 0">尚未同步 Intervals.icu 睡眠與恢復數據</div>`;
   } else {
     rCard.classList.toggle('amber-top', wl.readiness != null && wl.readiness < 55);
-    const readyDateHint = wl.updatedDates?.sleep || wl.updatedDates?.rhr || '';
+    const slpDt = wl.updatedDates?.sleep || '';
+    const readyDateHint = slpDt ? (slpDt === todayStr() ? `今日 ${slpDt}` : `沿用 ${slpDt}（今日未同步）`) : (wl.updatedDates?.rhr || '');
     rCard.innerHTML = `<div class="row-between"><div style="font-size:36px;font-weight:900;color:${wl.readiness!=null&&wl.readiness<55?'var(--amber)':'var(--green)'};line-height:1">${wl.readiness??'--'}</div>${readyDateHint ? `<span style="font-size:11px;color:var(--muted)">最近有效值：${readyDateHint}</span>` : ''}</div><div class="grid-2" style="gap:12px;margin-top:10px"><div><div class="row-between" style="font-size:12px"><span style="color:var(--muted)">RHR</span><strong>${wl.rhr!=null?wl.rhr+' bpm':'--'}</strong></div><div class="bar-track"><div class="bar-fill" style="width:${wl.rhr!=null?80:0}%"></div></div></div><div><div class="row-between" style="font-size:12px"><span style="color:var(--muted)">HRV</span><strong>${wl.hrv!=null?wl.hrv+' ms':'--'}</strong></div><div class="bar-track"><div class="bar-fill" style="width:${wl.hrv!=null?65:0}%"></div></div></div><div><div class="row-between" style="font-size:12px"><span style="color:var(--muted)">睡眠</span><strong>${fmtSleep(wl.sleepHrs)}</strong></div><div class="bar-track"><div class="bar-fill ${wl.sleepHrs!=null&&wl.sleepHrs<5.5?'red':''}" style="width:${wl.sleepHrs!=null?Math.min(100,Math.round(wl.sleepHrs/8*100)):0}%"></div></div></div><div><div class="row-between" style="font-size:12px"><span style="color:var(--muted)">ACWR</span><strong>${wl.acwr!=null?wl.acwr.toFixed(2):'--'}</strong></div><div class="bar-track"><div class="bar-fill" style="width:${wl.acwr!=null?75:0}%"></div></div></div></div>`;
   }
   const metrics = [
@@ -3275,18 +3292,25 @@ async function syncIntervalsICU() {
           atl: d.atl ?? null,
           vo2max: d.vo2max ?? null
         }));
-        const rhr = latestNonNull(list, 'restingHR'), hrvRaw = latestNonNull(list, 'hrv'), hrvSdnn = latestNonNull(list, 'hrvSDNN');
-        const hrv = hrvRaw.val != null ? hrvRaw : hrvSdnn;
-        const slp = latestNonNull(list, 'sleepSecs'), slpSc = latestNonNull(list, 'sleepScore');
+        const cleanHrvList = list.map(d => {
+          const raw = (d && d.hrv != null) ? d.hrv : (d && d.hrvSDNN != null ? d.hrvSDNN : null);
+          return (typeof raw === 'number' && raw > 0 && raw <= 180) ? { id: d.id, hrv: raw } : null;
+        }).filter(Boolean);
+        const hrv = cleanHrvList.length ? { val: cleanHrvList[cleanHrvList.length - 1].hrv, date: cleanHrvList[cleanHrvList.length - 1].id } : { val: null, date: '' };
+        const rhr = latestNonNull(list, 'restingHR');
+        const slpValid = list.filter(d => d && typeof d.sleepSecs === 'number' && d.sleepSecs > 0);
+        const slp = slpValid.length ? { val: slpValid[slpValid.length - 1].sleepSecs, date: slpValid[slpValid.length - 1].id || '' } : { val: null, date: '' };
+        const todayEntry = list.find(d => d && d.id === today) || null;
+        const slpScToday = (todayEntry && typeof todayEntry.sleepScore === 'number') ? { val: todayEntry.sleepScore, date: today } : { val: null, date: '' };
         const ctl = latestNonNull(list, 'ctl'), atl = latestNonNull(list, 'atl'), vo2 = latestNonNull(list, 'vo2max'), lth = latestNonNull(list, 'lthr');
-        state.wellness.updatedDates = { rhr: rhr.date, hrv: hrv.date, sleep: slp.date, vo2max: vo2.date };
-        if (rhr.val != null) state.wellness.rhr = Math.round(rhr.val);
-        if (hrv.val != null) state.wellness.hrv = Math.round(hrv.val);
-        if (slp.val != null) state.wellness.sleepHrs = +(slp.val / 3600).toFixed(2);
-        if (slpSc.val != null) state.wellness.sleepScore = Math.round(slpSc.val);
-        if (ctl.val != null) state.wellness.ctl = Math.round(ctl.val);
-        if (ctl.val && atl.val) state.wellness.acwr = +(atl.val / ctl.val).toFixed(2);
-        if (vo2.val != null) state.wellness.vo2max = +vo2.val.toFixed(1);
+        state.wellness.updatedDates = { rhr: rhr.date, hrv: hrv.date, sleep: slp.date, sleepScoreDate: slpScToday.date, vo2max: vo2.date };
+        state.wellness.rhr = rhr.val != null ? Math.round(rhr.val) : null;
+        state.wellness.hrv = hrv.val != null ? Math.round(hrv.val) : null;
+        state.wellness.sleepHrs = slp.val != null ? +(slp.val / 3600).toFixed(2) : null;
+        state.wellness.sleepScore = slpScToday.val != null ? Math.round(slpScToday.val) : null;
+        state.wellness.ctl = ctl.val != null ? Math.round(ctl.val) : null;
+        state.wellness.acwr = (ctl.val && atl.val) ? +(atl.val / ctl.val).toFixed(2) : null;
+        state.wellness.vo2max = vo2.val != null ? +vo2.val.toFixed(1) : null;
         if (lth.val && !athleteLthr) athleteLthr = lth.val;
         state.wellness.readiness = computeReadiness(state.wellness);
       }
@@ -3296,22 +3320,30 @@ async function syncIntervalsICU() {
       if (Array.isArray(acts)) {
         const runs = acts.filter(a => /run/i.test(a.type || ''));
         state.activities = runs.map(a => ({
-          id: a.id || null, date: (a.start_date_local || '').slice(0,10),
-          distKm: +((a.distance || 0) / 1000).toFixed(2), durationMin: Math.round((a.moving_time || 0) / 60),
-          elevM: Math.round(a.total_elevation_gain || 0), load: Math.round(a.icu_training_load || 0), avgHR: a.average_heartrate || null
+          id: a.id || null,
+          name: a.name || '',
+          type: a.type || 'Run',
+          date: (a.start_date_local || '').slice(0,10),
+          distKm: +((a.distance || 0) / 1000).toFixed(2),
+          durationMin: Math.round((a.moving_time || 0) / 60),
+          elevM: Math.round(a.total_elevation_gain || 0),
+          load: Math.round(a.icu_training_load || 0),
+          avgHR: a.average_heartrate || null
         }));
         state.totalDistKm = state.activities.reduce((s, a) => s + a.distKm, 0);
         state.streak = computeStreakFromActivities(state.activities);
         if (!state.initMileage && state.totalDistKm > 0) state.initMileage = String(Math.round(state.totalDistKm / 6));
-        const efStats = computeEFStats(state.activities);
+        const outdoorRuns = state.activities.filter(a => !isIndoorRun(a));
+        const efStats = computeEFStats(outdoorRuns.length ? outdoorRuns : state.activities);
         state.wellness.ef = efStats.ef; state.wellness.efDeltaPct = efStats.deltaPct;
         if (efStats.series) state.efSeries = efStats.series;
-        let derivedPaces = athleteThresholdMs ? computePacesFromActivities(state.activities, athleteThresholdMs, athleteLthr) : null;
-        if (!derivedPaces) {
-          const cand = state.activities.filter(a => a.id && a.distKm >= 5 && a.durationMin >= 20).slice(-6);
+        let derivedPaces = athleteThresholdMs ? computePacesFromActivities(outdoorRuns, athleteThresholdMs, athleteLthr) : null;
+        if (!derivedPaces && outdoorRuns.length) {
+          const cand = outdoorRuns.filter(a => a.id && a.distKm >= 5 && a.durationMin >= 20).slice(-6);
           const streamsList = await Promise.all(cand.map(async a => ({ id: a.id, date: a.date, streams: await fetchActivityStreams(a.id, auth) })));
-          derivedPaces = computePacesFromStreams(streamsList.filter(x => x.streams), athleteLthr) || computePacesFromActivities(state.activities, athleteThresholdMs, athleteLthr);
+          derivedPaces = computePacesFromStreams(streamsList.filter(x => x.streams), athleteLthr);
         }
+        if (!derivedPaces) derivedPaces = computePacesFromActivities(outdoorRuns, athleteThresholdMs, athleteLthr);
         if (derivedPaces) state.paces = derivedPaces;
       }
     }
@@ -3325,9 +3357,11 @@ async function syncIntervalsICU() {
 
 /* ==================== MODAL & EVENT BINDINGS ==================== */
 function openPacesEditor() {
-  const delta = state.wellness.efDeltaPct;
-  const sug = delta != null ? `近 1 週 EF 變動 ${delta >= 0 ? '+' : ''}${delta}%。` : (state.paces.source || '可手動填寫配速。');
-  document.getElementById('efSuggestionBox').innerHTML = `<div class="proposal-card" style="border-color:var(--green-border);background:var(--green-soft)"><div style="font-size:12px;font-weight:800;color:var(--green)">配速來源與 EF 建議</div><div style="font-size:13px;margin-top:4px">${sug}</div></div>`;
+  const parts = [];
+  if (state.paces.source) parts.push(`來源：${state.paces.source}`);
+  if (state.wellness.efDeltaPct != null) parts.push(`近 1 週 EF ${state.wellness.efDeltaPct >= 0 ? '+' : ''}${state.wellness.efDeltaPct}%`);
+  const sug = parts.join(' · ') || '同步 Intervals.icu 後自動推算，亦可手動填寫。';
+  document.getElementById('efSuggestionBox').innerHTML = `<div class="proposal-card" style="border-color:var(--green-border);background:var(--green-soft)"><div style="font-size:12px;font-weight:800;color:var(--green)">配速狀態</div><div style="font-size:13px;margin-top:4px">${escapeHtml(sug)}</div></div>`;
   document.getElementById('edPaceZ2').value = state.paces.z2 || '';
   document.getElementById('edPaceT').value = state.paces.t || '';
   document.getElementById('edPaceV').value = state.paces.v || '';
@@ -3485,7 +3519,11 @@ document.getElementById('btnRebuildPlan').addEventListener('click', () => {
 });
 
 document.getElementById('btnSavePaces').addEventListener('click', () => {
-  state.paces = { z2: document.getElementById('edPaceZ2').value.trim(), t: document.getElementById('edPaceT').value.trim(), v: document.getElementById('edPaceV').value.trim(), source: '手動設定' };
+  const z2 = document.getElementById('edPaceZ2').value.trim();
+  const t = document.getElementById('edPaceT').value.trim();
+  const v = document.getElementById('edPaceV').value.trim();
+  const changed = (z2 !== (state.paces.z2 || '') || t !== (state.paces.t || '') || v !== (state.paces.v || ''));
+  state.paces = { z2, t, v, source: changed ? '手動設定' : (state.paces.source || '已同步') };
   if (document.getElementById('chkRecalcWeek').checked) cascadeUpdateRemainingWeeks();
   saveState(); closeModal('modalPaces'); renderAll(); autoPushPlanToIntervals(); toast('已更新配速並連動後續週次');
 });
@@ -3541,15 +3579,6 @@ document.getElementById('btnAddShoe').addEventListener('click', () => {
   state.shoes.push({ name, km: Number(document.getElementById('inShoeKm').value) || 0, tags: [...selectedShoeWorkouts] });
   document.getElementById('inShoeName').value = ''; document.getElementById('inShoeKm').value = '0'; selectedShoeWorkouts = [];
   saveState(); renderShoesList(); renderShoeWorkoutChips(); toast('已新增跑鞋');
-});
-document.getElementById('btnForceRecalcPaces').addEventListener('click', () => {
-  const oldT = state.paces.t; state.paces = { z2:'', t:'', v:'', source:'' };
-  const lthrFallback = (state.hrz && state.hrz.z4) ? Math.round(state.hrz.z4 / 0.99) : null;
-  const derived = computePacesFromActivities(state.activities, null, lthrFallback);
-  if (derived) {
-    state.paces = derived; document.getElementById('edPaceZ2').value = derived.z2; document.getElementById('edPaceT').value = derived.t; document.getElementById('edPaceV').value = derived.v;
-    saveState(); toast(`已依 LTHR 重算：門檻 ${oldT||'--'} → ${derived.t}`);
-  } else toast('無符合 LTHR 區間之紀錄，請手動輸入');
 });
 
 bindAutoSave();
