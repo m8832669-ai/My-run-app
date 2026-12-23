@@ -1268,7 +1268,7 @@ function findBestWindowInStreams(streams, windowSec, minHr, maxHr) {
 
 function computePacesFromStreams(streamsList, lthr) {
   if (!streamsList || !streamsList.length) return null;
-  const minHr = lthr ? lthr * 0.90 : null, maxHr = lthr ? lthr * 1.05 : null;
+  const minHr = lthr ? lthr * 0.94 : null, maxHr = lthr ? lthr * 1.05 : null;
   let best20 = null, best12 = null;
   streamsList.forEach(item => {
     if (!item.streams) return;
@@ -1490,13 +1490,13 @@ function getWeekdayQualityPool(tier, phase, late) {
   }
   if (phase === 'build') {
     if (tier === 1) return late ? ['mp_micro_adapt', 'tempo_short', 'progression'] : ['progression', 'tempo_short'];
-    if (tier === 2) return ['sub_threshold', 'cruise_intervals', 'tempo_lt'];
-    return ['sub_threshold', 'cruise_intervals', 'tempo_lt', 'vo2max_bridge'];
+    if (tier === 2) return ['sub_threshold', 'alternations_float', 'cruise_intervals', 'tempo_lt'];
+    return ['sub_threshold', 'alternations_float', 'cruise_intervals', 'tempo_lt', 'vo2max_bridge'];
   }
   if (phase === 'specific') {
     if (tier === 1) return ['mp_adapt_short'];
-    if (tier === 2) return ['mp_intervals', 'mp_adapt'];
-    return ['mp_intervals', 'mp_adapt', 'alternations_float'];
+    if (tier === 2) return ['mp_intervals', 'alternations_float', 'mp_adapt'];
+    return ['mp_intervals', 'alternations_float', 'mp_adapt'];
   }
   if (phase === 'taper') return tier === 3 ? ['taper_dual_sharpen'] : ['taper_mp_maintain'];
   if (phase === 'race') return ['race_shakeout'];
@@ -1806,7 +1806,7 @@ function buildTrainingPlan(st) {
   const raceMonday = targetDate ? getMondayOfWeek(targetDate) : addDays(startMonday, 7 * 7);
   const diffDays = Math.round((new Date(raceMonday + 'T00:00:00') - new Date(startMonday + 'T00:00:00')) / 86400000);
   // 解除 24 週截斷，支援最長 104 週（2 年）多週期備賽
-  const totalWeeks = Math.max(4, Math.min(104, Math.floor(diffDays / 7) + 1));
+  const totalWeeks = Math.max(1, Math.min(104, Math.floor(diffDays / 7) + 1));
 
   let bRaceWeekIdx = -1;
   if (st.bRaceDate && st.raceDate) {
@@ -1856,7 +1856,7 @@ function buildTrainingPlan(st) {
     const isRaceWeek = phase === 'race';
     const isTaper = phase === 'taper';
     const hasBRace = (w === bRaceWeekIdx);
-    const isDeload = !isRaceWeek && !isTaper && (w < totalWeeks - 3) && ((w + 1) % ip.deloadCycle === 0);
+    const isDeload = !isRaceWeek && !isTaper && totalWeeks > 4 && (w < totalWeeks - 3) && ((w + 1) % ip.deloadCycle === 0);
 
     // 多週期切換至新循環時稍微回落，模擬週期化重置再爬升
     if (pInfo.isBlockStart && w > 0) {
@@ -2004,11 +2004,13 @@ function buildTrainingPlan(st) {
     });
   }
 
-  let peakIdx = -1, peakKm = -1;
-  weeks.forEach((w, idx) => {
-    if (w.phaseKey !== 'taper' && w.phaseKey !== 'race' && !w.hasBRace && w.totalKm >= peakKm) { peakKm = w.totalKm; peakIdx = idx; }
-  });
-  if (peakIdx >= 0) weeks[peakIdx].isPeak = true;
+  if (totalWeeks > 3) {
+    let peakIdx = -1, peakKm = -1;
+    weeks.forEach((w, idx) => {
+      if (w.phaseKey !== 'taper' && w.phaseKey !== 'race' && !w.hasBRace && w.totalKm >= peakKm) { peakKm = w.totalKm; peakIdx = idx; }
+    });
+    if (peakIdx >= 0) weeks[peakIdx].isPeak = true;
+  }
   weeks.forEach(w => {
     if (w.phaseKey === 'race') { w.subtitle = '比賽週 · 準備起飛！'; return; }
     if (w.hasBRace) { w.subtitle = `B 級賽事週 · ${st.bRace || '以賽代練'}`; return; }
@@ -3337,13 +3339,12 @@ async function syncIntervalsICU() {
         const efStats = computeEFStats(outdoorRuns.length ? outdoorRuns : state.activities);
         state.wellness.ef = efStats.ef; state.wellness.efDeltaPct = efStats.deltaPct;
         if (efStats.series) state.efSeries = efStats.series;
-        let derivedPaces = athleteThresholdMs ? computePacesFromActivities(outdoorRuns, athleteThresholdMs, athleteLthr) : null;
+        let derivedPaces = computePacesFromActivities(outdoorRuns, athleteThresholdMs, athleteLthr);
         if (!derivedPaces && outdoorRuns.length) {
           const cand = outdoorRuns.filter(a => a.id && a.distKm >= 5 && a.durationMin >= 20).slice(-6);
           const streamsList = await Promise.all(cand.map(async a => ({ id: a.id, date: a.date, streams: await fetchActivityStreams(a.id, auth) })));
           derivedPaces = computePacesFromStreams(streamsList.filter(x => x.streams), athleteLthr);
         }
-        if (!derivedPaces) derivedPaces = computePacesFromActivities(outdoorRuns, athleteThresholdMs, athleteLthr);
         if (derivedPaces) state.paces = derivedPaces;
       }
     }
