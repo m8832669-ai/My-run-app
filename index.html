@@ -470,6 +470,120 @@
   .m-dot-empty { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,0.14); }
   .shoe-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
   .shoe-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.08); color: var(--muted); font-size: 10px; margin: 6px 4px 0 0; }
+
+  /* v11: Safari AutoFill-proof secret inputs */
+  .secret-wrap { position: relative; display: flex; align-items: center; }
+  .secret-wrap .field-input { padding-right: 44px; }
+  .secret-input.masked { -webkit-text-security: disc; text-security: disc; letter-spacing: 1px; }
+  .secret-toggle {
+    position: absolute; right: 6px; width: 34px; height: 34px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 15px; background: transparent;
+  }
+  .secret-toggle:active { color: #fff; background: rgba(255,255,255,0.08); }
+
+  /* v11: Kotcha-style top-right workout action menu */
+  .kmenu-wrap { position: relative; }
+  .kmenu-pop {
+    display: none; position: absolute; right: 0; top: 42px; min-width: 218px;
+    background: rgba(24,31,43,0.98); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,0.16); border-radius: 16px; padding: 6px;
+    box-shadow: 0 18px 44px rgba(0,0,0,0.72); z-index: 40;
+  }
+  .kmenu-pop.open { display: block; animation: fadeIn 0.14s ease; }
+  .kmenu-item {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 11px 12px; border-radius: 11px; font-size: 13.5px; font-weight: 700;
+    color: var(--text); text-align: left;
+  }
+  .kmenu-item:active { background: rgba(255,255,255,0.08); }
+  .kmenu-item.danger { color: #fda4af; border-top: 1px solid var(--border); margin-top: 4px; padding-top: 12px; border-radius: 0 0 11px 11px; }
+  .kmenu-pill {
+    font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+    background: rgba(255,255,255,0.1); color: var(--muted);
+  }
+  .kmenu-pill.on { background: var(--green-soft); color: var(--green); }
+
+  /* v11: Treadmill mode badge & dual speed */
+  .tm-badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
+    border-radius: 999px; background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.38);
+    color: #7dd3fc; font-size: 11.5px; font-weight: 800; margin-bottom: 10px;
+  }
+  .speed-sub-pace { font-size: 11px; font-weight: 600; color: var(--muted); margin-left: 5px; }
+
+  /* v11: Link Activity Modal */
+  #modalLinkActivity { z-index: 109; }
+  .link-act-item {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 14px; margin-bottom: 10px; cursor: pointer; transition: border-color 0.15s;
+  }
+  .link-act-item:active { transform: scale(0.99); }
+  .link-act-item.linked { border-color: var(--green-border); background: linear-gradient(135deg, rgba(34,197,94,0.12), var(--surface-2)); }
+  .link-act-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .link-act-badge { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: rgba(255,255,255,0.08); color: var(--muted); }
+  .link-act-badge.indoor { background: rgba(56,189,248,0.15); color: #7dd3fc; }
+  .link-act-badge.outdoor { background: rgba(34,197,94,0.15); color: #86efac; }
+  .link-hint-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: rgba(34,197,94,0.10); border: 1px solid var(--green-border);
+    border-radius: 14px; padding: 10px 12px; margin-bottom: 14px; font-size: 12px;
+  }
+
+  /* v11: Sleep manual fallback */
+  .sleep-actions-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .sleep-manual-box {
+    margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1);
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .sleep-manual-box input {
+    width: 78px; height: 34px; background: rgba(0,0,0,0.35); border: 1px solid var(--border-strong);
+    border-radius: 10px; padding: 0 10px; font-size: 13px; color: var(--text); outline: none;
+  }
+
+  /* v11: 3-Layer Telemetry Visualization */
+  .seg-ribbon { display: flex; gap: 3px; height: 28px; border-radius: 10px; overflow: hidden; margin-bottom: 8px; }
+  .seg-ribbon-item {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis; padding: 0 4px; min-width: 18px;
+  }
+  .seg-ribbon-item.warmup { background: #475569; }
+  .seg-ribbon-item.work { background: linear-gradient(135deg, #f43f5e, #fb923c); }
+  .seg-ribbon-item.recovery { background: #0d9488; }
+  .seg-ribbon-item.cooldown { background: #1d4ed8; }
+  .seg-legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+  .seg-legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .seg-dot { width: 8px; height: 8px; border-radius: 3px; display: inline-block; }
+
+  .chart-wrap { background: rgba(0,0,0,0.28); border: 1px solid var(--border); border-radius: 14px; padding: 10px 8px 6px; margin-bottom: 12px; }
+  .chart-top-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; padding: 0 4px; flex-wrap: wrap; }
+  .chart-legend { display: flex; gap: 10px; font-size: 11px; color: var(--muted); }
+  .chart-legend b { display: inline-block; width: 10px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+
+  .seg-card {
+    background: var(--surface-2); border: 1px solid var(--border); border-left: 4px solid #64748b;
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;
+  }
+  .seg-card.warmup { border-left-color: #64748b; }
+  .seg-card.work { border-left-color: #f43f5e; }
+  .seg-card.recovery { border-left-color: #14b8a6; }
+  .seg-card.cooldown { border-left-color: #3b82f6; }
+  .seg-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .seg-card-title { font-size: 13px; font-weight: 800; }
+  .seg-delta-pill { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+  .seg-delta-pill.up { background: rgba(244,63,94,0.16); color: #fda4af; }
+  .seg-delta-pill.down { background: rgba(20,184,166,0.18); color: #5eead4; }
+  .seg-delta-pill.flat { background: rgba(255,255,255,0.08); color: var(--muted); }
+  .seg-metrics { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 11.5px; color: var(--muted); }
+  .seg-metrics strong { color: var(--text); font-weight: 700; }
+
+  .coach-refresh-btn {
+    font-size: 11px; font-weight: 700; color: var(--muted); padding: 4px 9px;
+    border-radius: 999px; background: rgba(255,255,255,0.07); border: 1px solid var(--border);
+  }
+  .coach-refresh-btn:active { color: #fff; background: rgba(255,255,255,0.14); }
+
 </style>
 </head>
 <body>
@@ -655,9 +769,9 @@
         <div class="field-group">
           <label>訓練難度</label>
           <select class="field-select" id="inIntensity">
-            <option value="steady">Easy（保守 +5% · 2升1降）</option>
-            <option value="balanced" selected>Normal（標準 +7% · 3升1降）</option>
-            <option value="intense">Hard（進階 +9% · 3升1降）</option>
+            <option value="steady">Easy</option>
+            <option value="balanced" selected>Normal</option>
+            <option value="intense">Hard</option>
           </select>
         </div>
         <div class="field-group">
@@ -780,11 +894,14 @@
     <div class="card">
       <div class="field-group">
         <label>運動員編號 (Athlete ID)</label>
-        <input class="field-input" id="inIcuId" type="text" placeholder="例如：i856332">
+        <input class="field-input" id="inIcuId" name="rc_athlete_ref" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="例如：i856332">
       </div>
       <div class="field-group">
         <label>Intervals.icu API 金鑰</label>
-        <input class="field-input" id="inIcuKey" type="password" placeholder="貼上 Intervals.icu API Key">
+        <div class="secret-wrap">
+          <input class="field-input secret-input masked" id="inIcuKey" name="rc_icu_token_val" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="貼上 Intervals.icu API Key">
+          <button type="button" class="secret-toggle" onclick="toggleSecretField('inIcuKey', this)" title="顯示／隱藏">👁</button>
+        </div>
       </div>
       <button class="btn btn-green" style="width:100%" id="btnSyncIcu">同步基本資料、跑步紀錄與恢復指標</button>
       <div style="font-size:11px;color:var(--muted);margin-top:8px" id="syncStatus">尚未同步（課表生成後會自動背景推送，點開課表自動靜默同步）</div>
@@ -795,7 +912,10 @@
     <div class="card">
       <div class="field-group">
         <label>Gemini API Key</label>
-        <input class="field-input" id="inGeminiKey" type="password" placeholder="貼上 Gemini API Key">
+        <div class="secret-wrap">
+          <input class="field-input secret-input masked" id="inGeminiKey" name="rc_ai_token_val" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="貼上 Gemini API Key">
+          <button type="button" class="secret-toggle" onclick="toggleSecretField('inGeminiKey', this)" title="顯示／隱藏">👁</button>
+        </div>
       </div>
       <div class="field-group">
         <label>模型選擇（預設自動優先最新免費可用模型）</label>
@@ -935,6 +1055,16 @@
   </div>
 </div>
 <div class="modal-overlay" id="modalWorkout"><div class="modal-inner" id="modalWorkoutBody"></div></div>
+<div class="modal-overlay" id="modalLinkActivity">
+  <div class="modal-inner">
+    <div class="modal-topbar">
+      <button class="icon-btn" onclick="closeModal('modalLinkActivity')">‹</button>
+      <div class="modal-title">連結 Intervals.icu 活動</div>
+      <button class="icon-btn" id="btnRefreshLinkActs" title="重新抓取">↻</button>
+    </div>
+    <div id="modalLinkActivityBody"></div>
+  </div>
+</div>
 <div class="modal-overlay" id="modalReorder" style="padding-bottom:96px">
   <div class="modal-inner">
     <div class="modal-topbar">
@@ -1011,7 +1141,7 @@
 
 <script>
 const STORAGE_KEY = 'runcoach_v9';
-const APP_VERSION = 'v10.0.0';
+const APP_VERSION = 'v11.0.0';
 let cachedGeminiModels = [];
 
 function emptyState() {
@@ -1054,6 +1184,7 @@ function emptyState() {
     },
     wellnessSeries: [],
     activities: [],
+    recentNonRunLoads: [],
     icuId: '',
     icuKey: '',
     geminiKey: '',
@@ -1083,12 +1214,34 @@ let activeReviewType = 'weekly';
 let carouselIdx = 0;
 let carouselTimer = null;
 
+function normalizeRunDaysState(st) {
+  const dayOrder = ['週一','週二','週三','週四','週五','週六','週日'];
+  const minD = st.raceType === 'HM' ? 2 : 3;
+  const dCount = Math.max(minD, Math.min(6, Number(st.daysPerWeek) || 4));
+  st.daysPerWeek = dCount;
+  let cur = Array.isArray(st.runDays) ? Array.from(new Set(st.runDays.filter(d => dayOrder.includes(d)))) : [];
+  if (cur.length > dCount) {
+    cur = cur.sort((a,b) => dayOrder.indexOf(a) - dayOrder.indexOf(b)).slice(0, dCount);
+  } else if (cur.length < dCount) {
+    for (const d of ['週日','週三','週五','週一','週六','週二','週四']) {
+      if (cur.length >= dCount) break;
+      if (!cur.includes(d)) cur.push(d);
+    }
+  }
+  st.runDays = cur.sort((a,b) => dayOrder.indexOf(a) - dayOrder.indexOf(b));
+  return st;
+}
+function toggleSecretField(inputId, btn) {
+  const el = document.getElementById(inputId); if (!el) return;
+  const isMasked = el.classList.toggle('masked');
+  if (btn) btn.textContent = isMasked ? '👁' : '🙈';
+}
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object') return { ...emptyState(), ...parsed };
+      if (parsed && typeof parsed === 'object') return normalizeRunDaysState({ ...emptyState(), ...parsed });
     }
     for (const oldKey of ['runcoach_v8', 'runcoach_v6', 'runcoach_v5_datafirst', 'runcoach_v4_clean', 'runcoach_v3_state']) {
       const oldRaw = localStorage.getItem(oldKey);
@@ -1119,7 +1272,7 @@ function loadState() {
         st.runHour = p.runHour || st.runHour;
         st.lat = p.lat ?? st.lat;
         st.lon = p.lon ?? st.lon;
-        return st;
+        return normalizeRunDaysState(st);
       }
     }
   } catch (e) {}
@@ -1426,9 +1579,32 @@ function computeEFStats(runs) {
   return { ef: +curEF.toFixed(2), deltaPct, series: items.slice(-16).map(x => ({ date: x.date, ef: +x.ef.toFixed(2) })) };
 }
 
+function getTodayFreshSleep(wl = state.wellness) {
+  const today = todayStr();
+  const upd = (wl && wl.updatedDates) || {};
+  const sleepFresh = Boolean(upd.sleep === today && wl.sleepHrs != null);
+  const scoreFresh = Boolean(upd.sleepScoreDate === today && wl.sleepScore != null);
+  return {
+    today,
+    isFresh: sleepFresh || scoreFresh,
+    sleepFresh,
+    scoreFresh,
+    sleepHrs: sleepFresh ? wl.sleepHrs : null,
+    sleepScore: scoreFresh ? wl.sleepScore : null,
+    lastDate: upd.sleep || upd.sleepScoreDate || '',
+    lastHrs: wl.sleepHrs != null ? wl.sleepHrs : null,
+    isManual: Boolean(upd.sleepManualDate === today)
+  };
+}
+
 function computeReadiness(wl) {
   let score = 70, count = 0;
-  if (wl.sleepHrs != null) { count++; score += wl.sleepHrs >= 7.5 ? 15 : wl.sleepHrs >= 6.5 ? 5 : wl.sleepHrs >= 5.5 ? -8 : -20; }
+  // 嚴格比對今天與資料日期：僅今日新鮮睡眠納入今日準備度（不設短時防呆，真實失眠照實反映）
+  const fresh = getTodayFreshSleep(wl);
+  if (fresh.sleepHrs != null) {
+    count++;
+    score += fresh.sleepHrs >= 7.5 ? 15 : fresh.sleepHrs >= 6.5 ? 5 : fresh.sleepHrs >= 5.5 ? -8 : -20;
+  }
   if (wl.hrv != null) { count++; score += wl.hrv >= 50 ? 10 : wl.hrv >= 35 ? 2 : -10; }
   if (wl.acwr != null) { count++; score += (wl.acwr >= 0.8 && wl.acwr <= 1.3) ? 8 : wl.acwr > 1.5 ? -15 : -5; }
   if (wl.rhr != null) { count++; score += wl.rhr <= 55 ? 7 : wl.rhr >= 68 ? -8 : 0; }
@@ -1623,9 +1799,9 @@ function computePhaseAllocation(totalWeeks) {
 }
 
 function getIntensityParams(intensity) {
-  if (intensity === 'steady') return { label: 'Easy 保守', slope: 1.05, deloadCycle: 3, capMult: 0.85, durScale: 0.85, lrStep: 1.3, easyMaxMin: 55, wkGain: 0.0030, maxGain: 0.075 };
-  if (intensity === 'intense') return { label: 'Hard 進階', slope: 1.09, deloadCycle: 4, capMult: 1.15, durScale: 1.15, lrStep: 2.2, easyMaxMin: 70, wkGain: 0.0060, maxGain: 0.155 };
-  return { label: 'Normal 標準', slope: 1.07, deloadCycle: 4, capMult: 1.00, durScale: 1.00, lrStep: 1.8, easyMaxMin: 65, wkGain: 0.0045, maxGain: 0.115 };
+  if (intensity === 'steady') return { label: 'Easy', slope: 1.05, deloadCycle: 3, capMult: 0.85, durScale: 0.85, lrStep: 1.3, easyMaxMin: 55, wkGain: 0.0030, maxGain: 0.075 };
+  if (intensity === 'intense') return { label: 'Hard', slope: 1.09, deloadCycle: 4, capMult: 1.15, durScale: 1.15, lrStep: 2.2, easyMaxMin: 70, wkGain: 0.0060, maxGain: 0.155 };
+  return { label: 'Normal', slope: 1.07, deloadCycle: 4, capMult: 1.00, durScale: 1.00, lrStep: 1.8, easyMaxMin: 65, wkGain: 0.0045, maxGain: 0.115 };
 }
 
 function getBaselineRaceMin(st) {
@@ -2277,121 +2453,167 @@ function cascadeUpdateRemainingWeeks() {
 }
 
 /* ==================== AUTO PUSH & SILENT SYNC (ITEMS 4, 5, 7) ==================== */
+function fmtTreadmillSpeed(secPerKm) {
+  if (!secPerKm || !isFinite(secPerKm) || secPerKm < 120 || secPerKm > 900) return '--';
+  return `${(3600 / secPerKm).toFixed(1)} km/h`;
+}
+
 function buildIcuDesc(wo) {
   if (!wo.steps || !wo.steps.length) return '';
-  return wo.steps.map(s => {
+  const tmPrefix = wo.treadmillMode ? '[室內跑步機模式 · 建議坡度 1%]\n' : '';
+  return tmPrefix + wo.steps.map(s => {
     const pStr = s.paceSec ? `${fmtPace(s.paceSec - 20)}-${fmtPace(s.paceSec + 20)}/km Pace` : '';
-    if (s.repeat) return `${s.repeat}x\n- ${s.workDur} ${pStr}\n- ${s.restDur}`;
-    return `- ${s.label || s.duration} ${pStr}`;
+    const kmhHint = (wo.treadmillMode && s.paceSec) ? ` (${fmtTreadmillSpeed(s.paceSec)})` : '';
+    if (s.repeat) return `${s.repeat}x\n- ${s.workDur} ${pStr}${kmhHint}\n- ${s.restDur}`;
+    return `- ${s.label || s.duration} ${pStr}${kmhHint}`;
   }).join('\n');
 }
 
-async function autoPushPlanToIntervals(vacatedDates = []) {
-  if (!state.icuId || !state.icuKey || !state.weeks.length) return;
-  setTopSync('busy', '背景推送中');
+async function deleteIcuEventsInBatches(encId, eventIds, auth) {
+  for (let i = 0; i < eventIds.length; i += 5) {
+    const batch = eventIds.slice(i, i + 5);
+    await Promise.all(batch.map(eid =>
+      fetchWithTimeout(`https://intervals.icu/api/v1/athlete/${encId}/events/${eid}`, {
+        method: 'DELETE', headers: { Authorization: auth }, cache: 'no-store'
+      }, 12000).catch(() => null)
+    ));
+  }
+}
+
+async function deleteSingleIcuWorkout(wo) {
+  if (!state.icuId || !state.icuKey || !wo || !wo.date) return;
   const auth = 'Basic ' + btoa('API_KEY:' + state.icuKey);
+  const encId = encodeURIComponent(state.icuId);
+  try {
+    const res = await fetchWithTimeout(`https://intervals.icu/api/v1/athlete/${encId}/events?oldest=${wo.date}&newest=${wo.date}&_ts=${Date.now()}`, {
+      headers: { Authorization: auth }, cache: 'no-store'
+    }, 12000);
+    if (!res.ok) return;
+    const evs = await res.json();
+    if (!Array.isArray(evs)) return;
+    const extTarget = `runcoach_${wo.id}`;
+    const toDel = evs.filter(ev => ev.id && (ev.external_id === extTarget || (ev.name && ev.name === `[RunCoach] ${wo.title}`))).map(ev => ev.id);
+    if (toDel.length) await deleteIcuEventsInBatches(encId, toDel, auth);
+  } catch (e) {}
+}
+
+async function autoPushPlanToIntervals(vacatedDates = [], opts = {}) {
+  if (!state.icuId || !state.icuKey || !state.weeks.length) return;
+  const isFullRebuild = Boolean(opts.fullRebuild);
+  setTopSync('busy', isFullRebuild ? '清理舊課表並推送' : '背景推送中');
+  const auth = 'Basic ' + btoa('API_KEY:' + state.icuKey);
+  const encId = encodeURIComponent(state.icuId);
   const today = todayStr();
   const runHr = String(state.runHour || '06').padStart(2, '0');
-  const events = [];
+  const allEvents = [];
   state.weeks.forEach(w => {
     w.workouts.forEach(wo => {
       if (wo.date && wo.date >= today && !wo.completed) {
-        events.push({
+        allEvents.push({
           category: 'WORKOUT',
           start_date_local: `${wo.date}T${runHr}:00:00`,
           type: 'Run',
           name: `[RunCoach] ${wo.title}`,
           description: buildIcuDesc(wo),
-          // 穩定綁定課表 ID，調換日期時直接更新原事件不重複
           external_id: `runcoach_${wo.id}`
         });
       }
     });
   });
+  const toPush = allEvents.slice(0, 42);
+  const keepExtIds = new Set(toPush.map(ev => ev.external_id));
   try {
-    // 清理未來區間內不在本次推送清單的孤兒 [RunCoach] 事件，避免重複課表
-    try {
-      const maxDate = events.length ? events[events.length - 1].start_date_local.slice(0, 10) : addDays(today, 28);
-      const keepExtIds = new Set(events.map(ev => ev.external_id));
-      const evRes = await fetch(`https://intervals.icu/api/v1/athlete/${encodeURIComponent(state.icuId)}/events?oldest=${today}&newest=${maxDate}`, { headers: { Authorization: auth } });
-      if (evRes && evRes.ok) {
-        const evs = await evRes.json();
-        if (Array.isArray(evs)) {
-          for (const ev of evs) {
-            const isRc = ev.name && ev.name.startsWith('[RunCoach]');
-            const isVacated = Array.isArray(vacatedDates) && vacatedDates.includes((ev.start_date_local || '').slice(0, 10));
-            if (ev.id && isRc && (!keepExtIds.has(ev.external_id) || isVacated)) {
-              await fetch(`https://intervals.icu/api/v1/athlete/${encodeURIComponent(state.icuId)}/events/${ev.id}`, { method: 'DELETE', headers: { Authorization: auth } }).catch(() => null);
-            }
-          }
-        }
-      }
-    } catch (e) {}
-    const res = await fetch(`https://intervals.icu/api/v1/athlete/${encodeURIComponent(state.icuId)}/events/bulk?upsert=true`, {
-      method: 'POST',
-      headers: { Authorization: auth, 'Content-Type': 'application/json' },
-      body: JSON.stringify(events.slice(0, 28))
-    });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    setTopSync('ok', '已自動推送');
+    // 掃描未來 400 天內所有 [RunCoach] 課表，確保長改短或重生計畫不會殘留鬼影事件
+    const scanEnd = addDays(today, 400);
+    const evRes = await fetchWithTimeout(`https://intervals.icu/api/v1/athlete/${encId}/events?oldest=${today}&newest=${scanEnd}&_ts=${Date.now()}`, {
+      headers: { Authorization: auth }, cache: 'no-store'
+    }, 15000);
+    if (!evRes.ok) throw new Error(`讀取舊課表失敗 (HTTP ${evRes.status})`);
+    const evs = await evRes.json();
+    if (Array.isArray(evs)) {
+      const delIds = evs.filter(ev => {
+        if (!ev || !ev.id) return false;
+        const isRc = (ev.name && ev.name.startsWith('[RunCoach]')) || (ev.external_id && String(ev.external_id).startsWith('runcoach_'));
+        if (!isRc) return false;
+        if (isFullRebuild) return true;
+        const evDate = (ev.start_date_local || '').slice(0, 10);
+        const isVacated = Array.isArray(vacatedDates) && vacatedDates.includes(evDate);
+        return !keepExtIds.has(ev.external_id) || isVacated;
+      }).map(ev => ev.id);
+      if (delIds.length) await deleteIcuEventsInBatches(encId, delIds, auth);
+    }
+    if (toPush.length) {
+      const res = await fetchWithTimeout(`https://intervals.icu/api/v1/athlete/${encId}/events/bulk?upsert=true`, {
+        method: 'POST',
+        headers: { Authorization: auth, 'Content-Type': 'application/json' },
+        body: JSON.stringify(toPush),
+        cache: 'no-store'
+      }, 18000);
+      if (!res.ok) throw new Error(`推送失敗 (HTTP ${res.status})`);
+    }
+    setTopSync('ok', isFullRebuild ? `已清空並重推 ${toPush.length} 堂` : '已自動推送');
   } catch (e) {
     setTopSync('err', '推送失敗');
+    toast(`Intervals.icu 推送失敗：${e.message || '連線錯誤'}`);
   }
 }
 
 async function silentSyncDayFromIntervals(dateStr) {
-  const upd = state.wellness.updatedDates || {};
-  const fallbackHrs = (dateStr === todayStr() && upd.sleep === dateStr) ? state.wellness.sleepHrs : null;
-  const fallbackScore = (dateStr === todayStr() && upd.sleepScoreDate === dateStr) ? state.wellness.sleepScore : null;
-  if (!state.icuId || !state.icuKey || !dateStr) return { activity: null, sleepScore: fallbackScore, sleepHrs: fallbackHrs };
-  setTopSync('busy', '靜默同步中');
+  const today = todayStr();
+  const freshSlp = getTodayFreshSleep(state.wellness);
+  let sleepScore = (dateStr === today) ? freshSlp.sleepScore : null;
+  let sleepHrs = (dateStr === today) ? freshSlp.sleepHrs : null;
+  let sleepDate = (dateStr === today && freshSlp.isFresh) ? today : '';
+  let candidateRunCount = 0;
+
+  if (!state.icuId || !state.icuKey || !dateStr) {
+    return { candidateRunCount: 0, sleepScore, sleepHrs, sleepDate };
+  }
+  setTopSync('busy', '同步當日狀態');
   const auth = 'Basic ' + btoa('API_KEY:' + state.icuKey);
-  let matched = null, sleepScore = fallbackScore, sleepHrs = fallbackHrs;
+  const encId = encodeURIComponent(state.icuId);
+  const ts = Date.now();
   try {
     const [aRes, wRes] = await Promise.all([
-      fetch(`https://intervals.icu/api/v1/athlete/${encodeURIComponent(state.icuId)}/activities?oldest=${dateStr}&newest=${dateStr}`, { headers: { Authorization: auth } }).catch(()=>null),
-      fetch(`https://intervals.icu/api/v1/athlete/${encodeURIComponent(state.icuId)}/wellness/${dateStr}`, { headers: { Authorization: auth } }).catch(()=>null)
+      fetchWithTimeout(`https://intervals.icu/api/v1/athlete/${encId}/activities?oldest=${dateStr}&newest=${dateStr}&_ts=${ts}`, { headers: { Authorization: auth }, cache: 'no-store' }, 12000).catch(()=>null),
+      fetchWithTimeout(`https://intervals.icu/api/v1/athlete/${encId}/wellness/${dateStr}?_ts=${ts}`, { headers: { Authorization: auth }, cache: 'no-store' }, 12000).catch(()=>null)
     ]);
     if (aRes && aRes.ok) {
       const acts = await aRes.json();
-      const run = Array.isArray(acts) ? acts.find(a => /run/i.test(a.type || '')) : null;
-      if (run) {
-        const distKm = +((run.distance || 0) / 1000).toFixed(2);
-        const sec = run.moving_time || run.elapsed_time || 0;
-        matched = {
-          id: run.id, distKm, durationMin: Math.round(sec / 60),
-          avgPaceSec: distKm > 0 ? Math.round(sec / distKm) : 0,
-          avgHR: run.average_heartrate ? Math.round(run.average_heartrate) : null,
-          hrZones: run.icu_hr_zone_times || null
-        };
+      if (Array.isArray(acts)) {
+        const dayRuns = acts.filter(a => /run/i.test(a.type || ''));
+        candidateRunCount = dayRuns.length;
       }
     }
     if (wRes && wRes.ok) {
       const wd = await wRes.json();
       if (wd) {
-        if (typeof wd.sleepScore === 'number') {
+        const hasRemoteScore = typeof wd.sleepScore === 'number';
+        const hasRemoteSecs = typeof wd.sleepSecs === 'number' && wd.sleepSecs > 0;
+        if (hasRemoteScore) {
           sleepScore = Math.round(wd.sleepScore);
-          if (dateStr === todayStr()) {
+          sleepDate = dateStr;
+          if (dateStr === today) {
             state.wellness.sleepScore = sleepScore;
             state.wellness.updatedDates = { ...(state.wellness.updatedDates || {}), sleepScoreDate: dateStr };
           }
         }
-        if (typeof wd.sleepSecs === 'number' && wd.sleepSecs > 0) {
+        if (hasRemoteSecs) {
           sleepHrs = +(wd.sleepSecs / 3600).toFixed(2);
-          if (dateStr === todayStr()) {
+          sleepDate = dateStr;
+          if (dateStr === today) {
             state.wellness.sleepHrs = sleepHrs;
-            state.wellness.updatedDates = { ...(state.wellness.updatedDates || {}), sleep: dateStr };
+            state.wellness.updatedDates = { ...(state.wellness.updatedDates || {}), sleep: dateStr, sleepManualDate: '' };
             state.wellness.readiness = computeReadiness(state.wellness);
           }
         }
-        // 補寫或更新 wellnessSeries 當日資料
         if (Array.isArray(state.wellnessSeries)) {
           const entry = {
             date: dateStr,
             rhr: wd.restingHR ?? null,
             hrv: wd.hrv ?? wd.hrvSDNN ?? null,
-            sleepHrs: wd.sleepSecs != null ? +(wd.sleepSecs / 3600).toFixed(2) : null,
-            sleepScore: wd.sleepScore != null ? Math.round(wd.sleepScore) : null,
+            sleepHrs: hasRemoteSecs ? +(wd.sleepSecs / 3600).toFixed(2) : null,
+            sleepScore: hasRemoteScore ? Math.round(wd.sleepScore) : null,
             ctl: wd.ctl ?? null, atl: wd.atl ?? null, vo2max: wd.vo2max ?? null
           };
           const idx = state.wellnessSeries.findIndex(x => x.date === dateStr);
@@ -2402,16 +2624,16 @@ async function silentSyncDayFromIntervals(dateStr) {
     }
     setTopSync('ok', '已同步');
   } catch (e) { setTopSync('err', '離線'); }
-  return { activity: matched, sleepScore, sleepHrs };
+  return { candidateRunCount, sleepScore, sleepHrs, sleepDate };
 }
 
-async function fetchEnvAndSleep(dateStr, sleepScore, sleepHrs) {
+async function fetchEnvAndSleep(dateStr, sleepScore, sleepHrs, treadmillMode = false) {
   const lat = Number(state.lat) || 22.9997;
   const lon = Number(state.lon) || 120.2270;
   const locLabel = state.locName || '台南市';
   const isToday = (dateStr === todayStr());
   const runHr = String(state.runHour || '06').padStart(2, '0');
-  const out = { temp: null, hum: null, pm25: null, sleepScore, sleepHrs, sourceTime: '', locLabel, isToday, adjSec: 0, advice: [] };
+  const out = { temp: null, hum: null, pm25: null, sleepScore, sleepHrs, treadmillMode: Boolean(treadmillMode), sourceTime: '', locLabel, isToday, adjSec: 0, advice: [] };
   try {
     if (isToday) {
       // 當天一律抓 current 即時數值，避免晚上顯示白天最高溫或早上 7 點 PM2.5
@@ -2460,13 +2682,17 @@ async function fetchEnvAndSleep(dateStr, sleepScore, sleepHrs) {
     out.sourceTime = `資料取得失敗 · ${locLabel}`;
   }
 
-  if (out.temp != null) {
-    if (out.temp >= 29 || (out.temp >= 26 && (out.hum || 0) >= 75)) { out.adjSec += 12; out.advice.push('高溫高濕：建議配速放寬 +12 秒/km，優先控心率並加重補水補鹽。'); }
-    else if (out.temp >= 25) { out.adjSec += 6; out.advice.push('氣溫偏暖：建議配速放寬 +6 秒/km。'); }
+  if (out.treadmillMode) {
+    out.advice.push('已切換室內跑步機模式：建議設定 1% 坡度，留意室內通風與補水補鹽（忽略室外 PM2.5）。');
+  } else {
+    if (out.temp != null) {
+      if (out.temp >= 29 || (out.temp >= 26 && (out.hum || 0) >= 75)) { out.adjSec += 12; out.advice.push('高溫高濕：建議配速放寬 +12 秒/km，優先控心率並加重補水補鹽。'); }
+      else if (out.temp >= 25) { out.adjSec += 6; out.advice.push('氣溫偏暖：建議配速放寬 +6 秒/km。'); }
+    }
+    if (out.pm25 != null && out.pm25 >= 35) out.advice.push(`PM2.5 偏高 (${out.pm25} µg/m³)：建議右上角切換跑步機模式改跑室內。`);
   }
-  if (out.pm25 != null && out.pm25 >= 35) out.advice.push(`PM2.5 偏高 (${out.pm25} µg/m³)：建議改跑室內跑步機。`);
   if ((out.sleepScore != null && out.sleepScore < 65) || (out.sleepHrs != null && out.sleepHrs < 5.5)) {
-    const slpStr = out.sleepScore != null ? `睡眠分數 ${out.sleepScore}` : `睡眠 ${fmtSleep(out.sleepHrs)}`;
+    const slpStr = out.sleepScore != null ? `今日睡眠分數 ${out.sleepScore}` : `今日睡眠 ${fmtSleep(out.sleepHrs)}`;
     out.advice.push(`${slpStr} 偏低：恢復不足，可考慮適度縮短今日時長。`);
   }
   if (!out.advice.length) out.advice.push('氣候與恢復狀態良好，依原訂目標配速執行即可。');
@@ -2686,21 +2912,24 @@ function renderHeroCarousel() {
   }
 
   const wl = state.wellness;
+  const freshSlp = getTodayFreshSleep(wl);
+  const liveReady = computeReadiness(wl);
+  wl.readiness = liveReady;
   const rScore = document.getElementById('heroReadyScore');
-  if (wl.readiness == null) {
+  if (liveReady == null) {
     document.getElementById('heroReadinessSlide').classList.remove('amber-bg');
     rScore.textContent = '--'; rScore.className = 'readiness-score empty';
     document.getElementById('heroReadyLabel').textContent = '等待同步數據';
   } else {
-    document.getElementById('heroReadinessSlide').classList.toggle('amber-bg', wl.readiness < 55);
-    rScore.textContent = wl.readiness;
-    rScore.className = 'readiness-score ' + (wl.readiness < 55 ? 'low' : wl.readiness < 75 ? 'mid' : 'high');
-    document.getElementById('heroReadyLabel').textContent = wl.readiness < 55 ? '偏低 · 宜放輕鬆' : wl.readiness < 75 ? '普通 · 正常訓練' : '極佳 · 適合推進';
+    document.getElementById('heroReadinessSlide').classList.toggle('amber-bg', liveReady < 55);
+    rScore.textContent = liveReady;
+    rScore.className = 'readiness-score ' + (liveReady < 55 ? 'low' : liveReady < 75 ? 'mid' : 'high');
+    document.getElementById('heroReadyLabel').textContent = liveReady < 55 ? '偏低 · 宜放輕鬆' : liveReady < 75 ? '普通 · 正常訓練' : '極佳 · 適合推進';
   }
   const rings = [
     { label: 'RHR', val: wl.rhr != null ? `${wl.rhr} bpm` : '--', pct: wl.rhr != null ? 0.78 : 0, col: '#22c55e' },
     { label: 'HRV', val: wl.hrv != null ? `${wl.hrv} ms` : '--', pct: wl.hrv != null ? 0.65 : 0, col: '#22c55e' },
-    { label: '睡眠', val: fmtSleep(wl.sleepHrs), pct: wl.sleepHrs != null ? Math.min(1, wl.sleepHrs/8) : 0, col: (wl.sleepHrs != null && wl.sleepHrs < 5.5) ? '#f43f5e' : '#22c55e' },
+    { label: '睡眠', val: freshSlp.sleepFresh ? fmtSleep(freshSlp.sleepHrs) : '未同步', pct: freshSlp.sleepFresh ? Math.min(1, freshSlp.sleepHrs/8) : 0, col: (freshSlp.sleepFresh && freshSlp.sleepHrs < 5.5) ? '#f43f5e' : '#22c55e' },
     { label: 'ACWR', val: wl.acwr != null ? wl.acwr.toFixed(2) : '--', pct: wl.acwr != null ? 0.75 : 0, col: '#22c55e' }
   ];
   document.getElementById('heroRingGrid').innerHTML = rings.map(r => {
@@ -2784,26 +3013,54 @@ function renderWorkoutCardHTML(wo, wIdx, woIdx) {
     </div>`;
 }
 
+let activeDetailPos = null;
+let showCadenceOnChart = false;
+
+function fmtSpeedByMode(paceSec, isTm, withSub = true) {
+  if (!paceSec || !isFinite(paceSec)) return '--';
+  const p = fmtPace(paceSec);
+  if (!isTm) return `${p} /km`;
+  const kmh = fmtTreadmillSpeed(paceSec);
+  return withSub ? `${kmh}<span class="speed-sub-pace">(${p}/km)</span>` : kmh;
+}
+
+function fmtSecMMSS(sec) {
+  const s = Math.max(0, Math.round(sec || 0));
+  const m = Math.floor(s / 60), r = s % 60;
+  return m >= 60 ? `${Math.floor(m/60)}h${String(m%60).padStart(2,'0')}m` : `${m}:${String(r).padStart(2,'0')}`;
+}
+
 function renderKotchaInstructionsHTML(wo, envAdjSec = 0) {
   const steps = wo.steps || [];
+  const isTm = Boolean(wo.treadmillMode);
   if (!steps.length) return `<div style="font-size:13px;color:var(--muted)">${wo.desc || '依配速穩定執行。'}</div>`;
+  const tmBadge = isTm ? `<div class="tm-badge">🏃 跑步機模式 · 建議坡度 1%（顯示 km/h）</div>` : '';
   const rows = steps.map(s => {
-    const pSingle = s.paceSec ? (fmtPace(s.paceSec + envAdjSec) + ' /km') : '';
+    const effSec = s.paceSec ? (s.paceSec + envAdjSec) : null;
+    const speedHtml = effSec ? fmtSpeedByMode(effSec, isTm, true) : '';
+    const paceLabel = isTm ? 'Target Speed' : 'Target Pace';
     if (s.kind === 'warmup' || s.kind === 'cooldown') {
-      return `<div class="kotcha-row"><div class="kotcha-bar short"></div><div class="kotcha-inline-txt"><span>${s.label}</span><span style="color:var(--muted);font-weight:500">@ ${pSingle}</span></div></div>`;
+      return `<div class="kotcha-row"><div class="kotcha-bar short"></div><div class="kotcha-inline-txt"><span>${escapeHtml(s.label)}</span><span style="color:var(--muted);font-weight:500">@ ${speedHtml}</span></div></div>`;
     }
     if (s.repeat) {
       const barCls = s.kind === 'strides' ? 'purple' : s.kind === 'float' ? 'amber' : 'green';
+      let restTxt = s.restDur || '';
+      if (isTm && restTxt.includes('/km')) {
+        restTxt = restTxt.replace(/(\d+:\d{2})\s*\/km/g, (_, pStr) => {
+          const ps = parsePaceToSec(pStr);
+          return ps ? `${fmtTreadmillSpeed(ps)} (${pStr}/km)` : `${pStr}/km`;
+        });
+      }
       return `
         <div class="kotcha-row">
           <div class="kotcha-bar tall ${barCls}"></div>
           <div style="flex:1">
             <span class="kotcha-repeat-tag">${s.repeat} × 重複</span>
             <div class="kotcha-main-grid">
-              <div class="kotcha-main-col"><small>主段</small><strong style="font-size:16px">${s.workDur}</strong></div>
-              <div class="kotcha-main-col"><small>目標配速</small><strong style="font-size:16px">${pSingle}</strong></div>
+              <div class="kotcha-main-col"><small>主段</small><strong style="font-size:16px">${escapeHtml(s.workDur)}</strong></div>
+              <div class="kotcha-main-col"><small>${paceLabel}</small><strong style="font-size:16px">${speedHtml}</strong></div>
             </div>
-            <div class="kotcha-sub-note">恢復：${s.restDur}${s.note ? ' · ' + s.note : ''}</div>
+            <div class="kotcha-sub-note">恢復：${escapeHtml(restTxt)}${s.note ? ' · ' + escapeHtml(s.note) : ''}</div>
           </div>
         </div>`;
     }
@@ -2812,33 +3069,529 @@ function renderKotchaInstructionsHTML(wo, envAdjSec = 0) {
         <div class="kotcha-bar tall"></div>
         <div style="flex:1">
           <div class="kotcha-main-grid">
-            <div class="kotcha-main-col"><small>Duration / 距離</small><strong>${s.duration}</strong></div>
-            <div class="kotcha-main-col"><small>Target Pace</small><strong>${pSingle}</strong></div>
+            <div class="kotcha-main-col"><small>Duration / 距離</small><strong>${escapeHtml(s.duration)}</strong></div>
+            <div class="kotcha-main-col"><small>${paceLabel}</small><strong>${speedHtml}</strong></div>
           </div>
-          ${s.note ? `<div class="kotcha-sub-note">${s.note}</div>` : ''}
+          ${s.note ? `<div class="kotcha-sub-note">${escapeHtml(s.note)}</div>` : ''}
         </div>
       </div>`;
   }).join('');
-  return `<div class="kotcha-inst-lead">${wo.lead || '穩定維持配速在目標區間內。'}${envAdjSec > 0 ? `（已套用環境微調 +${envAdjSec}s/km）` : ''}</div>${rows}`;
+  return `${tmBadge}<div class="kotcha-inst-lead">${escapeHtml(wo.lead || '穩定維持配速在目標區間內。')}${envAdjSec > 0 ? `（已套用環境微調 +${envAdjSec}s/km）` : ''}</div>${rows}`;
+}
+
+/* ==================== DEEP TELEMETRY: STREAMS.CSV + INTERVALS ==================== */
+function parseStreamsCsv(csvText) {
+  if (!csvText || typeof csvText !== 'string') return null;
+  const rawLines = csvText.trim().split(/\r?\n/);
+  if (rawLines.length < 3) return null;
+  const headers = rawLines[0].split(',').map(h => h.trim().replace(/^"|"$/g, '').toLowerCase());
+  const findCol = (patterns) => headers.findIndex(h => patterns.some(p => p.test(h)));
+
+  const idx = {
+    time: findCol([/^time$/, /^secs?$/, /^elapsed/]),
+    hr: findCol([/^heartrate$/, /^heart_rate$/, /^hr$/]),
+    vel: findCol([/^velocity_smooth$/, /^velocity$/, /^speed$/]),
+    cad: findCol([/^cadence$/, /^run_cadence$/, /^running_cadence$/]),
+    dist: findCol([/^distance$/]),
+    gct: findCol([/^stance_time/, /^ground_contact_time/, /^gct$/, /contact_time/]),
+    vo: findCol([/^vertical_oscillation/, /^verticaloscillation/, /oscillation/]),
+    stride: findCol([/^step_length/, /^stride_length/, /^stride$/]),
+    watts: findCol([/^watts$/, /^power$/])
+  };
+  if (idx.time < 0 && idx.hr < 0 && idx.vel < 0) return null;
+
+  const out = { headers, time: [], hr: [], vel: [], cad: [], dist: [], gct: [], vo: [], stride: [], watts: [] };
+  for (let i = 1; i < rawLines.length; i++) {
+    const cols = rawLines[i].split(',');
+    const num = (ci) => {
+      if (ci < 0 || ci >= cols.length) return null;
+      const v = parseFloat(cols[ci]);
+      return isFinite(v) ? v : null;
+    };
+    const t = idx.time >= 0 ? num(idx.time) : (i - 1);
+    out.time.push(t != null ? t : (i - 1));
+    out.hr.push(num(idx.hr));
+    out.vel.push(num(idx.vel));
+    out.cad.push(num(idx.cad));
+    out.dist.push(num(idx.dist));
+    out.gct.push(num(idx.gct));
+    out.vo.push(num(idx.vo));
+    out.stride.push(num(idx.stride));
+    out.watts.push(num(idx.watts));
+  }
+  // 步頻統一換算為雙腳 spm（部分裝置存單腳 ~80-95）
+  const validCads = out.cad.filter(v => v != null && v > 30);
+  if (validCads.length) {
+    const medCad = [...validCads].sort((a,b) => a - b)[Math.floor(validCads.length / 2)];
+    if (medCad > 45 && medCad < 115) {
+      out.cad = out.cad.map(v => v != null ? +(v * 2).toFixed(1) : null);
+    }
+  }
+  // 觸地時間自動統一為 ms（若為秒 0.15..0.5 則 ×1000）
+  const validGct = out.gct.filter(v => v != null && v > 0);
+  if (validGct.length) {
+    const medGct = [...validGct].sort((a,b) => a - b)[Math.floor(validGct.length / 2)];
+    if (medGct > 0 && medGct < 2) out.gct = out.gct.map(v => v != null ? +(v * 1000).toFixed(1) : null);
+  }
+  // 垂直振幅自動統一為 cm（若為 mm > 25 則 ÷10；若為 m < 0.3 則 ×100）
+  const validVo = out.vo.filter(v => v != null && v > 0);
+  if (validVo.length) {
+    const medVo = [...validVo].sort((a,b) => a - b)[Math.floor(validVo.length / 2)];
+    if (medVo > 25) out.vo = out.vo.map(v => v != null ? +(v / 10).toFixed(2) : null);
+    else if (medVo > 0 && medVo < 0.35) out.vo = out.vo.map(v => v != null ? +(v * 100).toFixed(2) : null);
+  }
+  // 步幅自動統一為 m（若為 mm > 300 則 ÷1000；若為 cm > 30 則 ÷100）
+  const validStr = out.stride.filter(v => v != null && v > 0);
+  if (validStr.length) {
+    const medStr = [...validStr].sort((a,b) => a - b)[Math.floor(validStr.length / 2)];
+    if (medStr > 300) out.stride = out.stride.map(v => v != null ? +(v / 1000).toFixed(3) : null);
+    else if (medStr > 25) out.stride = out.stride.map(v => v != null ? +(v / 100).toFixed(3) : null);
+  }
+  return out;
+}
+
+function buildSegmentsFromTelemetry(actDetail, icuIntervals, parsed, wo) {
+  const isIndoor = isIndoorRun(actDetail);
+  const totalSec = parsed?.time?.length ? Math.max(1, parsed.time[parsed.time.length - 1] - parsed.time[0]) : Math.max(60, (actDetail.durationMin || 30) * 60);
+  const t0 = parsed?.time?.length ? parsed.time[0] : 0;
+
+  // 1) 建立原始分段清單 (startSec, endSec, rawType, distM, fallbackHR, fallbackSpeed)
+  let rawSegs = [];
+  const ivList = Array.isArray(icuIntervals?.icu_intervals) ? icuIntervals.icu_intervals : (Array.isArray(icuIntervals) ? icuIntervals : []);
+  if (ivList.length >= 2) {
+    rawSegs = ivList.map(iv => {
+      const sSec = iv.start_time != null ? iv.start_time : (parsed?.time?.[iv.start_index] ?? 0);
+      const eSec = iv.end_time != null ? iv.end_time : (parsed?.time?.[Math.min((parsed?.time?.length || 1) - 1, iv.end_index ?? 0)] ?? sSec + (iv.elapsed_time || iv.moving_time || 60));
+      return {
+        startSec: sSec, endSec: Math.max(sSec + 5, eSec),
+        rawType: String(iv.type || '').toUpperCase(),
+        distM: iv.distance || 0,
+        fbAvgHR: iv.average_heartrate || null,
+        fbMaxHR: iv.max_heartrate || null,
+        fbMinHR: iv.min_heartrate || null,
+        fbSpeed: iv.average_speed || null,
+        fbCad: iv.average_cadence || null,
+        fbStride: iv.average_stride || null
+      };
+    }).filter(s => (s.endSec - s.startSec) >= 10);
+  }
+
+  // 若 API 沒有自動分段，依課表步驟比例或 4 段均分切出結構
+  if (rawSegs.length < 2) {
+    const hasWu = wo?.steps?.some(s => s.kind === 'warmup');
+    const hasCd = wo?.steps?.some(s => s.kind === 'cooldown');
+    if (hasWu || hasCd) {
+      const wuSec = hasWu ? Math.min(900, Math.round(totalSec * 0.22)) : 0;
+      const cdSec = hasCd ? Math.min(600, Math.round(totalSec * 0.16)) : 0;
+      const mainStart = t0 + wuSec, mainEnd = Math.max(mainStart + 60, t0 + totalSec - cdSec);
+      if (wuSec > 0) rawSegs.push({ startSec: t0, endSec: mainStart, rawType: 'WARMUP' });
+      const mid = Math.round((mainStart + mainEnd) / 2);
+      if ((mainEnd - mainStart) >= 900) {
+        rawSegs.push({ startSec: mainStart, endSec: mid, rawType: 'WORK' });
+        rawSegs.push({ startSec: mid, endSec: mainEnd, rawType: 'WORK' });
+      } else {
+        rawSegs.push({ startSec: mainStart, endSec: mainEnd, rawType: 'WORK' });
+      }
+      if (cdSec > 0 && mainEnd < t0 + totalSec - 15) rawSegs.push({ startSec: mainEnd, endSec: t0 + totalSec, rawType: 'COOLDOWN' });
+    } else {
+      // 純連續長跑／輕鬆跑：切為 暖身前段 / 主段 1 / 主段 2 / 尾段收操
+      const q = totalSec / 4;
+      rawSegs = [
+        { startSec: t0, endSec: t0 + q, rawType: 'WARMUP' },
+        { startSec: t0 + q, endSec: t0 + 2 * q, rawType: 'WORK' },
+        { startSec: t0 + 2 * q, endSec: t0 + 3 * q, rawType: 'WORK' },
+        { startSec: t0 + 3 * q, endSec: t0 + totalSec, rawType: 'COOLDOWN' }
+      ];
+    }
+  }
+
+  // 2) 精算每一段指標並命名（暖身 / 工作 1..N / 恢復 1..N / 收操）
+  const avgNum = (arr) => arr.length ? arr.reduce((a,b) => a + b, 0) / arr.length : null;
+  let workIdx = 0, recIdx = 0;
+  const segments = rawSegs.map((seg, idx) => {
+    let kind = 'work';
+    if (seg.rawType === 'WARMUP') kind = 'warmup';
+    else if (seg.rawType === 'COOLDOWN') kind = 'cooldown';
+    else if (seg.rawType === 'RECOVERY' || seg.rawType === 'REST') {
+      if (idx === 0) kind = 'warmup';
+      else if (idx === rawSegs.length - 1) kind = 'cooldown';
+      else kind = 'recovery';
+    } else if (seg.rawType === 'WORK') {
+      kind = 'work';
+    } else {
+      kind = idx === 0 ? 'warmup' : (idx === rawSegs.length - 1 ? 'cooldown' : 'work');
+    }
+
+    let label = '';
+    if (kind === 'warmup') label = '🔥 暖身';
+    else if (kind === 'cooldown') label = '🧊 收操';
+    else if (kind === 'work') { workIdx++; label = `⚡ 工作 ${workIdx}`; }
+    else { recIdx++; label = `💧 恢復 ${recIdx}`; }
+
+    // 切片逐秒串流
+    const hrs = [], vels = [], cads = [], gcts = [], vos = [], strides = [], times = [];
+    let dStart = null, dEnd = null;
+    if (parsed && parsed.time.length) {
+      for (let i = 0; i < parsed.time.length; i++) {
+        const t = parsed.time[i];
+        if (t >= seg.startSec && t <= seg.endSec) {
+          times.push(t);
+          if (parsed.hr[i] != null && parsed.hr[i] > 40) hrs.push(parsed.hr[i]);
+          if (parsed.vel[i] != null && parsed.vel[i] > 0.4) vels.push(parsed.vel[i]);
+          if (parsed.cad[i] != null && parsed.cad[i] > 60) cads.push(parsed.cad[i]);
+          if (!isIndoor && parsed.gct[i] != null && parsed.gct[i] > 100 && parsed.gct[i] < 500) gcts.push(parsed.gct[i]);
+          if (!isIndoor && parsed.vo[i] != null && parsed.vo[i] > 2 && parsed.vo[i] < 22) vos.push(parsed.vo[i]);
+          if (!isIndoor && parsed.stride[i] != null && parsed.stride[i] > 0.4 && parsed.stride[i] < 2.5) strides.push(parsed.stride[i]);
+          if (parsed.dist[i] != null) { if (dStart == null) dStart = parsed.dist[i]; dEnd = parsed.dist[i]; }
+        }
+      }
+    }
+
+    const durSec = Math.max(1, Math.round(seg.endSec - seg.startSec));
+    const distKm = seg.distM ? +(seg.distM / 1000).toFixed(2) : (dStart != null && dEnd != null && dEnd > dStart ? +((dEnd - dStart) / 1000).toFixed(2) : null);
+    const avgSpeed = avgNum(vels) || seg.fbSpeed || (distKm ? (distKm * 1000) / durSec : null);
+    const avgPaceSec = (avgSpeed && avgSpeed > 0.5) ? Math.round(1000 / avgSpeed) : null;
+
+    const avgHR = hrs.length ? Math.round(avgNum(hrs)) : (seg.fbAvgHR ? Math.round(seg.fbAvgHR) : null);
+    const startHR = hrs.length >= 4 ? Math.round(avgNum(hrs.slice(0, Math.min(10, Math.ceil(hrs.length * 0.15))))) : (hrs[0] ? Math.round(hrs[0]) : null);
+    const endHR = hrs.length >= 4 ? Math.round(avgNum(hrs.slice(-Math.min(10, Math.ceil(hrs.length * 0.15))))) : (hrs.length ? Math.round(hrs[hrs.length - 1]) : null);
+    const maxHR = hrs.length ? Math.round(Math.max(...hrs)) : (seg.fbMaxHR ? Math.round(seg.fbMaxHR) : null);
+    const minHR = hrs.length ? Math.round(Math.min(...hrs)) : (seg.fbMinHR ? Math.round(seg.fbMinHR) : null);
+
+    // 恢復段 60 秒心率回落 (HRR60)
+    let hrr60 = null;
+    if (kind === 'recovery' && hrs.length >= 10 && times.length === hrs.length && durSec >= 55) {
+      const targetT = times[0] + 60;
+      let idx60 = times.findIndex(t => t >= targetT);
+      if (idx60 > 0 && hrs[0] != null && hrs[idx60] != null) hrr60 = Math.round(hrs[0] - hrs[idx60]);
+    }
+
+    let hrDelta = null, hrDeltaText = '';
+    if (kind === 'work' && startHR != null && maxHR != null) {
+      hrDelta = maxHR - startHR;
+      hrDeltaText = `${startHR}→${maxHR} (+${hrDelta} bpm)`;
+    } else if (kind === 'recovery' && startHR != null && minHR != null) {
+      hrDelta = minHR - startHR;
+      hrDeltaText = `${startHR}→${minHR} (${hrDelta} bpm)${hrr60 != null ? ` · 60s回落 ${hrr60}` : ''}`;
+    } else if (startHR != null && endHR != null) {
+      hrDelta = endHR - startHR;
+      hrDeltaText = `${startHR}→${endHR} (${hrDelta >= 0 ? '+' : ''}${hrDelta} bpm)`;
+    }
+
+    const rawCad = avgNum(cads) || (seg.fbCad ? (seg.fbCad < 115 ? seg.fbCad * 2 : seg.fbCad) : null);
+    const avgCadence = rawCad ? Math.round(rawCad) : null;
+    let avgStrideM = avgNum(strides) || seg.fbStride || null;
+    if (!avgStrideM && !isIndoor && avgSpeed && avgCadence) {
+      avgStrideM = +((avgSpeed * 60) / avgCadence).toFixed(2);
+    } else if (avgStrideM) {
+      avgStrideM = +avgStrideM.toFixed(2);
+    }
+    const avgGctMs = (!isIndoor && gcts.length) ? Math.round(avgNum(gcts)) : null;
+    const avgVoCm = (!isIndoor && vos.length) ? +avgNum(vos).toFixed(1) : null;
+
+    return {
+      kind, label, shortLabel: kind === 'warmup' ? '暖身' : kind === 'cooldown' ? '收操' : (kind === 'work' ? `W${workIdx}` : `R${recIdx}`),
+      startSec: seg.startSec, endSec: seg.endSec, durSec, distKm, avgPaceSec,
+      avgHR, startHR, endHR, maxHR, minHR, hrDelta, hrDeltaText, hrr60,
+      avgCadence, avgStrideM, avgGctMs, avgVoCm
+    };
+  });
+
+  // 3) 跨段關鍵指標與壓縮後的時序點（約 100 點供 SVG 繪圖且不爆 localStorage）
+  const works = segments.filter(s => s.kind === 'work' && s.avgHR != null);
+  const recs = segments.filter(s => s.kind === 'recovery' && s.hrDelta != null);
+  const workDriftBpm = works.length >= 2 ? (works[works.length - 1].avgHR - works[0].avgHR) : null;
+  const avgRecoveryDropBpm = recs.length ? Math.round(recs.reduce((s, r) => s + Math.abs(r.hrDelta), 0) / recs.length) : null;
+
+  const series = [];
+  if (parsed && parsed.time.length >= 6) {
+    const nPts = Math.min(110, parsed.time.length);
+    const step = (parsed.time.length - 1) / (nPts - 1);
+    for (let k = 0; k < nPts; k++) {
+      const i = Math.round(k * step);
+      const v = parsed.vel[i];
+      series.push({
+        t: Math.round(parsed.time[i] - t0),
+        hr: parsed.hr[i] != null ? Math.round(parsed.hr[i]) : null,
+        p: (v != null && v > 0.6) ? Math.min(720, Math.max(180, Math.round(1000 / v))) : null,
+        c: parsed.cad[i] != null ? Math.round(parsed.cad[i]) : null
+      });
+    }
+  }
+
+  return {
+    isIndoor,
+    totalSec,
+    t0,
+    segments,
+    series,
+    workDriftBpm,
+    avgRecoveryDropBpm,
+    hasGct: segments.some(s => s.avgGctMs != null),
+    hasVo: segments.some(s => s.avgVoCm != null),
+    hasStride: segments.some(s => s.avgStrideM != null),
+    hasCadence: segments.some(s => s.avgCadence != null),
+    csvHeaders: parsed?.headers?.slice(0, 20) || []
+  };
+}
+
+async function fetchDeepActivityTelemetry(actId, baseAct, wo) {
+  if (!actId || !state.icuId || !state.icuKey) return null;
+  const auth = 'Basic ' + btoa('API_KEY:' + state.icuKey);
+  const ts = Date.now();
+  try {
+    const [detRes, ivRes, csvRes] = await Promise.all([
+      fetchWithTimeout(`https://intervals.icu/api/v1/activity/${encodeURIComponent(actId)}?_ts=${ts}`, { headers: { Authorization: auth }, cache: 'no-store' }, 14000).catch(()=>null),
+      fetchWithTimeout(`https://intervals.icu/api/v1/activity/${encodeURIComponent(actId)}/intervals?_ts=${ts}`, { headers: { Authorization: auth }, cache: 'no-store' }, 14000).catch(()=>null),
+      fetchWithTimeout(`https://intervals.icu/api/v1/activity/${encodeURIComponent(actId)}/streams.csv?_ts=${ts}`, { headers: { Authorization: auth }, cache: 'no-store' }, 18000).catch(()=>null)
+    ]);
+    let det = baseAct || {};
+    if (detRes && detRes.ok) {
+      const d = await detRes.json();
+      const sec = d.moving_time || d.elapsed_time || 0;
+      const distKm = +((d.distance || 0) / 1000).toFixed(2);
+      const rawCad = d.average_cadence || null;
+      const normCad = rawCad ? Math.round(rawCad < 115 ? rawCad * 2 : rawCad) : null;
+      det = {
+        ...det,
+        id: d.id || actId,
+        name: d.name || det.name || '',
+        type: d.type || det.type || 'Run',
+        trainer: Boolean(d.trainer),
+        isIndoor: Boolean(d.trainer) || isIndoorRun(d),
+        date: (d.start_date_local || det.date || '').slice(0, 10),
+        distKm: distKm || det.distKm,
+        durationMin: Math.round(sec / 60) || det.durationMin,
+        avgPaceSec: distKm > 0 ? Math.round(sec / distKm) : det.avgPaceSec,
+        avgHR: d.average_heartrate ? Math.round(d.average_heartrate) : det.avgHR,
+        hrZones: d.icu_hr_zone_times || det.hrZones || null,
+        rpe: d.icu_rpe ?? det.rpe ?? null,
+        feel: d.feel ?? det.feel ?? null,
+        load: Math.round(d.icu_training_load || det.load || 0),
+        decoupling: d.decoupling != null ? +Number(d.decoupling).toFixed(1) : null,
+        avgCadence: normCad,
+        avgStride: d.average_stride ? +Number(d.average_stride).toFixed(2) : null
+      };
+    }
+    const icuIntervals = (ivRes && ivRes.ok) ? await ivRes.json().catch(()=>null) : null;
+    const csvText = (csvRes && csvRes.ok) ? await csvRes.text().catch(()=>'') : '';
+    const parsedCsv = parseStreamsCsv(csvText);
+    const telemetry = buildSegmentsFromTelemetry(det, icuIntervals, parsedCsv, wo);
+    return { activity: det, telemetry };
+  } catch (e) {
+    return null;
+  }
+}
+
+function renderDualTrackChartSVG(tele, isTm) {
+  const pts = tele?.series || [];
+  if (pts.length < 4) return '';
+  const W = 360, H = 156, padL = 28, padR = 28, padT = 18, padB = 20;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const maxT = Math.max(1, pts[pts.length - 1].t || tele.totalSec || 1);
+  const xOf = (t) => padL + (Math.max(0, Math.min(maxT, t)) / maxT) * plotW;
+
+  const hrs = pts.map(p => p.hr).filter(v => v != null);
+  const minHR = hrs.length ? Math.max(85, Math.min(...hrs) - 10) : 100;
+  const maxHR = hrs.length ? Math.min(210, Math.max(...hrs) + 8) : 185;
+  const yHR = (v) => padT + plotH - ((v - minHR) / Math.max(10, maxHR - minHR)) * plotH;
+
+  // Pace axis: faster (smaller sec/km) at top!
+  const ps = pts.map(p => p.p).filter(v => v != null);
+  const fastP = ps.length ? Math.max(180, Math.min(...ps) - 15) : 300;
+  const slowP = ps.length ? Math.min(720, Math.max(...ps) + 20) : 480;
+  const yPace = (v) => padT + ((v - fastP) / Math.max(30, slowP - fastP)) * plotH;
+
+  const cads = pts.map(p => p.c).filter(v => v != null);
+  const minC = cads.length ? Math.min(...cads) - 6 : 150;
+  const maxC = cads.length ? Math.max(...cads) + 6 : 190;
+  const yCad = (v) => padT + plotH - ((v - minC) / Math.max(10, maxC - minC)) * plotH;
+
+  // HR zone translucent background bands
+  let zoneBands = '';
+  if (state.hrz && state.hrz.z2 && state.hrz.z4) {
+    const zBands = [
+      { lo: minHR, hi: state.hrz.z2, col: 'rgba(56,189,248,0.08)' },
+      { lo: state.hrz.z2, hi: state.hrz.z3 || state.hrz.z4 - 6, col: 'rgba(34,197,94,0.08)' },
+      { lo: state.hrz.z3 || state.hrz.z4 - 6, hi: state.hrz.z4, col: 'rgba(245,158,11,0.10)' },
+      { lo: state.hrz.z4, hi: maxHR, col: 'rgba(244,63,94,0.10)' }
+    ];
+    zoneBands = zBands.map(b => {
+      const y1 = Math.max(padT, Math.min(padT + plotH, yHR(b.hi)));
+      const y2 = Math.max(padT, Math.min(padT + plotH, yHR(b.lo)));
+      return y2 > y1 ? `<rect x="${padL}" y="${y1.toFixed(1)}" width="${plotW}" height="${(y2 - y1).toFixed(1)}" fill="${b.col}"/>` : '';
+    }).join('');
+  }
+
+  // Segment boundary dashed dividers + top labels
+  const segLines = (tele.segments || []).map((seg, i) => {
+    const relStart = seg.startSec - (tele.t0 || 0);
+    const relMid = ((seg.startSec + seg.endSec) / 2) - (tele.t0 || 0);
+    const x1 = xOf(relStart), xm = xOf(relMid);
+    const line = i > 0 ? `<line x1="${x1.toFixed(1)}" y1="${padT}" x2="${x1.toFixed(1)}" y2="${padT + plotH}" stroke="rgba(255,255,255,0.22)" stroke-dasharray="3 3"/>` : '';
+    const col = seg.kind === 'work' ? '#fb7185' : seg.kind === 'recovery' ? '#5eead4' : '#94a3b8';
+    const lbl = `<text x="${xm.toFixed(1)}" y="11" fill="${col}" font-size="9" font-weight="800" text-anchor="middle">${escapeHtml(seg.shortLabel)}</text>`;
+    return line + lbl;
+  }).join('');
+
+  const buildPath = (getter, yFn) => {
+    let d = '', started = false;
+    pts.forEach(pt => {
+      const v = getter(pt);
+      if (v == null) { started = false; return; }
+      d += `${started ? 'L' : 'M'}${xOf(pt.t).toFixed(1)},${yFn(v).toFixed(1)}`;
+      started = true;
+    });
+    return d;
+  };
+
+  const pacePath = buildPath(p => p.p, yPace);
+  const hrPath = buildPath(p => p.hr, yHR);
+  const cadPath = (showCadenceOnChart && cads.length >= 4) ? buildPath(p => p.c, yCad) : '';
+
+  // Peak / valley markers on work / recovery segments
+  const markers = (tele.segments || []).map(seg => {
+    const relMid = ((seg.startSec + seg.endSec) / 2) - (tele.t0 || 0);
+    const xm = xOf(relMid);
+    if (seg.kind === 'work' && seg.maxHR != null) {
+      const ym = yHR(seg.maxHR);
+      return `<circle cx="${xm.toFixed(1)}" cy="${ym.toFixed(1)}" r="3" fill="#f43f5e"/><text x="${xm.toFixed(1)}" y="${Math.max(padT + 9, ym - 5).toFixed(1)}" fill="#fda4af" font-size="8.5" font-weight="800" text-anchor="middle">${seg.maxHR}</text>`;
+    }
+    if (seg.kind === 'recovery' && seg.minHR != null) {
+      const ym = yHR(seg.minHR);
+      return `<circle cx="${xm.toFixed(1)}" cy="${ym.toFixed(1)}" r="3" fill="#14b8a6"/><text x="${xm.toFixed(1)}" y="${Math.min(padT + plotH - 2, ym + 10).toFixed(1)}" fill="#5eead4" font-size="8.5" font-weight="800" text-anchor="middle">${seg.minHR}</text>`;
+    }
+    return '';
+  }).join('');
+
+  const leftTop = `${Math.round(maxHR)}`, leftBot = `${Math.round(minHR)}`;
+  const rightTop = isTm ? `${(3600 / fastP).toFixed(1)}` : fmtPace(fastP);
+  const rightBot = isTm ? `${(3600 / slowP).toFixed(1)}` : fmtPace(slowP);
+
+  return `
+    <div class="chart-wrap">
+      <div class="chart-top-bar">
+        <div class="chart-legend">
+          <span><b style="background:#f43f5e"></b>心率 (bpm)</span>
+          <span><b style="background:#38bdf8"></b>${isTm ? '時速 (km/h)' : '配速 (/km)'}</span>
+          ${showCadenceOnChart && cads.length ? `<span><b style="background:#f59e0b"></b>步頻</span>` : ''}
+        </div>
+        ${cads.length >= 4 ? `<button type="button" class="coach-refresh-btn" onclick="toggleTelemetryCadence()">${showCadenceOnChart ? '隱藏步頻' : '疊加步頻'}</button>` : ''}
+      </div>
+      <svg width="100%" viewBox="0 0 ${W} ${H}">
+        ${zoneBands}
+        ${segLines}
+        ${pacePath ? `<path d="${pacePath}" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-opacity="0.82" stroke-linejoin="round"/>` : ''}
+        ${cadPath ? `<path d="${cadPath}" fill="none" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="3 2" stroke-opacity="0.85"/>` : ''}
+        ${hrPath ? `<path d="${hrPath}" fill="none" stroke="#f43f5e" stroke-width="2.1" stroke-linejoin="round"/>` : ''}
+        ${markers}
+        <text x="2" y="${padT + 8}" fill="#fda4af" font-size="8.5">${leftTop}</text>
+        <text x="2" y="${padT + plotH}" fill="#fda4af" font-size="8.5">${leftBot}</text>
+        <text x="${W - 2}" y="${padT + 8}" fill="#7dd3fc" font-size="8.5" text-anchor="end">${rightTop}</text>
+        <text x="${W - 2}" y="${padT + plotH}" fill="#7dd3fc" font-size="8.5" text-anchor="end">${rightBot}</text>
+        <text x="${padL}" y="${H - 4}" fill="#8b96a8" font-size="8.5">0:00</text>
+        <text x="${padL + plotW / 2}" y="${H - 4}" fill="#8b96a8" font-size="8.5" text-anchor="middle">${fmtSecMMSS(maxT / 2)}</text>
+        <text x="${padL + plotW}" y="${H - 4}" fill="#8b96a8" font-size="8.5" text-anchor="end">${fmtSecMMSS(maxT)}</text>
+      </svg>
+    </div>`;
+}
+
+function toggleTelemetryCadence() {
+  showCadenceOnChart = !showCadenceOnChart;
+  if (!activeDetailPos) return;
+  const wo = state.weeks[activeDetailPos.wIdx]?.workouts[activeDetailPos.woIdx];
+  const box = document.getElementById('detTelemetryBox');
+  if (wo && box) box.innerHTML = renderRealTelemetryHTML(wo);
 }
 
 function renderRealTelemetryHTML(wo) {
   const act = wo.realActivity;
+  const isTm = Boolean(wo.treadmillMode);
   if (!act) {
     return `<div class="empty-telemetry">
       <div style="font-size:18px;margin-bottom:4px">${wo.completed ? '⌚' : '📊'}</div>
-      <div style="font-weight:700;color:var(--text);margin-bottom:3px">${wo.completed ? '已手動標記完成，尚未同步到穿戴裝置紀錄' : '尚無實跑數據與圖表'}</div>
-      <div>完賽並同步 Intervals.icu 後，此處將顯示真實距離、均速與心率區間分布（不顯示假圖表）。</div>
+      <div style="font-weight:700;color:var(--text);margin-bottom:3px">${wo.completed ? '已手動標記完成，尚未連結穿戴裝置活動' : '尚無實跑數據與分段圖表'}</div>
+      <div>跑完同步至 Intervals.icu 後，點右上角 <strong>⋯ → 連結活動</strong> 指定紀錄，即可顯示暖身／工作／恢復分段圖表與 AI 深度力學講評。</div>
     </div>`;
   }
+  const tele = act.telemetry || null;
+  const isIndoorAct = Boolean(act.isIndoor || tele?.isIndoor);
+  const avgSpeedTxt = act.avgPaceSec ? (isTm ? fmtTreadmillSpeed(act.avgPaceSec) : fmtPace(act.avgPaceSec)) : '--';
+
+  // Extra summary chips (only show metrics actually present; hide GCT/VO for indoor or missing)
+  const extraChips = [];
+  extraChips.push(`<span class="info-chip">${isIndoorAct ? '🏃 室內跑步機' : '🌤️ 戶外跑步'}</span>`);
+  if (act.load) extraChips.push(`<span class="info-chip">負荷 <strong>${act.load}</strong></span>`);
+  if (act.rpe != null) extraChips.push(`<span class="info-chip">RPE <strong>${act.rpe}/10</strong></span>`);
+  if (act.decoupling != null) extraChips.push(`<span class="info-chip">脫鉤 <strong>${act.decoupling}%</strong></span>`);
+  if (act.avgCadence) extraChips.push(`<span class="info-chip">步頻 <strong>${act.avgCadence} spm</strong></span>`);
+  if (!isIndoorAct && act.avgStride) extraChips.push(`<span class="info-chip">步幅 <strong>${act.avgStride} m</strong></span>`);
+  if (tele?.workDriftBpm != null) extraChips.push(`<span class="info-chip">組間心率漂移 <strong>${tele.workDriftBpm >= 0 ? '+' : ''}${tele.workDriftBpm} bpm</strong></span>`);
+  if (tele?.avgRecoveryDropBpm != null) extraChips.push(`<span class="info-chip">恢復均回落 <strong>-${tele.avgRecoveryDropBpm} bpm</strong></span>`);
+
   let html = `<div class="card">
-    <div class="row-between" style="margin-bottom:10px"><strong>實跑數據摘要（Intervals.icu）</strong><span style="font-size:11px;color:var(--green);font-weight:700">✓ 真實同步</span></div>
+    <div class="row-between" style="margin-bottom:10px">
+      <strong>實跑數據摘要（${escapeHtml(act.date || '')}）</strong>
+      <span style="font-size:11px;color:var(--green);font-weight:700">✓ 已連結活動</span>
+    </div>
     <div class="pace-3col">
       <div class="pace-box"><small>實跑距離</small><strong>${act.distKm} km</strong></div>
-      <div class="pace-box"><small>實跑均速</small><strong>${fmtPace(act.avgPaceSec)}</strong></div>
+      <div class="pace-box"><small>${isTm ? '實跑均速' : '實跑均配'}</small><strong>${avgSpeedTxt}</strong></div>
       <div class="pace-box"><small>平均心率</small><strong>${act.avgHR ? act.avgHR + ' bpm' : '--'}</strong></div>
     </div>
+    <div class="info-chips">${extraChips.join('')}</div>
   </div>`;
+
+  // 3-Layer Visual Segments & Dual-Track Chart
+  if (tele && Array.isArray(tele.segments) && tele.segments.length) {
+    const totD = tele.segments.reduce((s, x) => s + (x.durSec || 1), 0) || 1;
+    const ribbon = tele.segments.map(seg => {
+      const pct = Math.max(6, (seg.durSec / totD) * 100);
+      return `<div class="seg-ribbon-item ${seg.kind}" style="flex:${pct.toFixed(1)} 1 0%" title="${escapeHtml(seg.label)} (${fmtSecMMSS(seg.durSec)})">${escapeHtml(seg.shortLabel)}</div>`;
+    }).join('');
+
+    const segCards = tele.segments.map(seg => {
+      const dCls = seg.kind === 'work' ? 'up' : seg.kind === 'recovery' ? 'down' : 'flat';
+      const spdStr = seg.avgPaceSec ? (isTm ? `${fmtTreadmillSpeed(seg.avgPaceSec)} (${fmtPace(seg.avgPaceSec)}/km)` : `${fmtPace(seg.avgPaceSec)} /km`) : '--';
+      const items = [
+        `<span>時長 <strong>${fmtSecMMSS(seg.durSec)}</strong>${seg.distKm ? ` (${seg.distKm} km)` : ''}</span>`,
+        `<span>配速 <strong>${spdStr}</strong></span>`,
+        `<span>均心率 <strong>${seg.avgHR != null ? seg.avgHR + ' bpm' : '--'}</strong></span>`
+      ];
+      if (seg.avgCadence != null) items.push(`<span>步頻 <strong>${seg.avgCadence}</strong></span>`);
+      if (!isIndoorAct && seg.avgStrideM != null) items.push(`<span>步幅 <strong>${seg.avgStrideM}m</strong></span>`);
+      if (!isIndoorAct && seg.avgGctMs != null) items.push(`<span>觸地 <strong>${seg.avgGctMs}ms</strong></span>`);
+      if (!isIndoorAct && seg.avgVoCm != null) items.push(`<span>振幅 <strong>${seg.avgVoCm}cm</strong></span>`);
+      return `
+        <div class="seg-card ${seg.kind}">
+          <div class="seg-card-head">
+            <span class="seg-card-title">${escapeHtml(seg.label)}</span>
+            ${seg.hrDeltaText ? `<span class="seg-delta-pill ${dCls}">${escapeHtml(seg.hrDeltaText)}</span>` : ''}
+          </div>
+          <div class="seg-metrics">${items.join('')}</div>
+        </div>`;
+    }).join('');
+
+    html += `<div class="card">
+      <div class="row-between" style="margin-bottom:8px">
+        <strong style="font-size:13.5px">分段結構與心率／配速時序圖</strong>
+        <span style="font-size:10.5px;color:var(--muted)">${tele.segments.length} 段</span>
+      </div>
+      <div class="seg-ribbon">${ribbon}</div>
+      <div class="seg-legend">
+        <span><i class="seg-dot" style="background:#475569"></i>暖身</span>
+        <span><i class="seg-dot" style="background:#f43f5e"></i>工作段 (W1–WN)</span>
+        <span><i class="seg-dot" style="background:#0d9488"></i>恢復段 (R1–RN)</span>
+        <span><i class="seg-dot" style="background:#1d4ed8"></i>收操</span>
+      </div>
+      ${renderDualTrackChartSVG(tele, isTm)}
+      <div style="font-size:12px;font-weight:800;color:var(--muted);margin:10px 0 8px">逐段數據明細${isIndoorAct ? '（室內跑自動隱藏觸地／振幅）' : (tele.hasGct ? '（含 streams.csv 觸地／振幅）' : '')}</div>
+      ${segCards}
+    </div>`;
+  } else if (act.id && state.icuId && state.icuKey) {
+    html += `<div class="card" style="text-align:center;font-size:12.5px;color:var(--muted)">載入分段與 streams.csv 跑姿數據中...</div>`;
+  }
+
   if (Array.isArray(act.hrZones) && act.hrZones.length) {
     const tot = act.hrZones.reduce((a,b)=>a+b,0) || 1;
     const cols = ['#64748b','#38bdf8','#22c55e','#f59e0b','#f43f5e'];
@@ -2852,8 +3605,292 @@ function renderRealTelemetryHTML(wo) {
   return html;
 }
 
-async function openWorkoutDetail(wIdx, woIdx) {
-  const wo = state.weeks[wIdx].workouts[woIdx];
+/* ==================== PRE-RUN & POST-RUN DEEP AI PROMPTS ==================== */
+function buildPreRunContextText(wo, envData) {
+  const refDate = wo.date || todayStr();
+  const d7Start = addDays(refDate, -7), d3Start = addDays(refDate, -3);
+  const runs7 = (state.activities || []).filter(a => a.date && a.date >= d7Start && a.date < refDate);
+  const nonRuns7 = (state.recentNonRunLoads || []).filter(a => a.date && a.date >= d7Start && a.date < refDate);
+
+  const r7Dist = runs7.reduce((s, a) => s + (a.distKm || 0), 0).toFixed(1);
+  const r7Min = runs7.reduce((s, a) => s + (a.durationMin || 0), 0);
+  const r7Load = runs7.reduce((s, a) => s + (a.load || 0), 0);
+  const nr7Load = nonRuns7.reduce((s, a) => s + (a.load || 0), 0);
+
+  const last3DaysLines = [];
+  for (let offset = 3; offset >= 1; offset--) {
+    const dt = addDays(refDate, -offset);
+    const dayR = runs7.filter(a => a.date === dt);
+    const dayNR = nonRuns7.filter(a => a.date === dt);
+    if (!dayR.length && !dayNR.length) {
+      last3DaysLines.push(`- ${dt}：休息日`);
+    } else {
+      const parts = [
+        ...dayR.map(a => `跑步「${a.name || 'Run'}」${a.distKm}km/${a.durationMin}分/負荷${a.load || 0}${a.rpe != null ? `/RPE ${a.rpe}` : ''}${a.feel != null ? `/體感${a.feel}` : ''}`),
+        ...dayNR.map(a => `${a.type}「${a.name || a.type}」${a.durationMin}分/負荷${a.load || 0}${a.rpe != null ? `/RPE ${a.rpe}` : ''}`)
+      ];
+      last3DaysLines.push(`- ${dt}：${parts.join('；')}`);
+    }
+  }
+
+  const wl = state.wellness || {};
+  const freshSlp = getTodayFreshSleep(wl);
+  const slpText = (refDate === todayStr())
+    ? (freshSlp.isFresh ? `${freshSlp.sleepHrs != null ? fmtSleep(freshSlp.sleepHrs) : ''}${freshSlp.sleepScore != null ? ` (分數 ${freshSlp.sleepScore})` : ''}`.trim() : '今日睡眠尚未同步（嚴禁推測或套用前幾日舊睡眠）')
+    : '未來日期尚無睡眠資料';
+
+  const envText = wo.treadmillMode
+    ? `跑者已開啟【室內跑步機模式】，目標時速 ${fmtTreadmillSpeed(wo.paceSec)}（原配速 ${fmtPace(wo.paceSec)}/km），請忽略室外 PM2.5，改針對跑步機 1% 坡度、室內流汗補水與節奏控制給建議。`
+    : (envData ? `室外氣溫 ${envData.temp ?? '未知'}°C、濕度 ${envData.hum ?? '未知'}%、PM2.5 ${envData.pm25 ?? '未知'}` : '環境資料未取得');
+
+  return `你是專業馬拉松教練，請用繁體中文撰寫 3 句精準、個人化且具體的「課前叮嚀」（勿使用星號，勿寫正負範圍配速）：
+【今日課表】${wo.title}（${wo.distKm} km、預估 ${fmtDur(wo.durationMin)}、目標 ${wo.treadmillMode ? fmtTreadmillSpeed(wo.paceSec) : fmtPace(wo.paceSec) + '/km'}）
+【近 7 天累積負荷】跑步 ${runs7.length} 次、${r7Dist} km、${r7Min} 分、跑步負荷 ${r7Load}${nr7Load ? `；其他／重訓 ${nonRuns7.length} 次、負荷 ${nr7Load}` : ''}
+【前 3 天逐日紀錄】
+${last3DaysLines.join('\n')}
+【最新生理與今日睡眠】RHR ${wl.rhr ?? '無'} bpm、HRV ${wl.hrv ?? '無'} ms、CTL ${wl.ctl ?? '無'}、ACWR ${wl.acwr ?? '無'}；睡眠：${slpText}
+【環境與模式】${envText}`;
+}
+
+function buildPostRunContextText(wo) {
+  const act = wo.realActivity;
+  const tele = act.telemetry || null;
+  const isTm = Boolean(wo.treadmillMode);
+  const isIndoorAct = Boolean(act.isIndoor || tele?.isIndoor);
+
+  let hrZoneTxt = '無資料';
+  if (Array.isArray(act.hrZones) && act.hrZones.length) {
+    const tot = act.hrZones.reduce((a,b) => a + b, 0) || 1;
+    hrZoneTxt = act.hrZones.slice(0, 5).map((s, i) => `Z${i+1} ${Math.round(s / tot * 100)}%`).join(' / ');
+  }
+
+  let segLines = '無分段串流資料';
+  if (tele && Array.isArray(tele.segments) && tele.segments.length) {
+    segLines = tele.segments.map(s => {
+      const spd = s.avgPaceSec ? (isTm ? `${fmtTreadmillSpeed(s.avgPaceSec)} (${fmtPace(s.avgPaceSec)}/km)` : `${fmtPace(s.avgPaceSec)}/km`) : '--';
+      const mech = [
+        s.avgCadence != null ? `步頻${s.avgCadence}` : '',
+        (!isIndoorAct && s.avgStrideM != null) ? `步幅${s.avgStrideM}m` : '',
+        (!isIndoorAct && s.avgGctMs != null) ? `觸地${s.avgGctMs}ms` : '',
+        (!isIndoorAct && s.avgVoCm != null) ? `振幅${s.avgVoCm}cm` : ''
+      ].filter(Boolean).join('、');
+      return `- ${s.label}：${fmtSecMMSS(s.durSec)}${s.distKm ? `/${s.distKm}km` : ''}、配速 ${spd}、均心率 ${s.avgHR ?? '--'}、心率變化 ${s.hrDeltaText || '--'}${mech ? `、${mech}` : ''}`;
+    }).join('\n');
+  }
+
+  const mechNote = isIndoorAct
+    ? '本趟為室內跑步機，無觸地時間與垂直振幅資料（請勿編造 GCT 或振幅，專注分段心率與步頻分析）。'
+    : (tele?.hasGct ? '已透過 streams.csv 取得真實觸地時間與跑姿數據。' : '本趟串流未包含觸地時間欄位（請勿編造 GCT，依實有步頻與步幅分析）。');
+
+  return `你是專業馬拉松數據教練，請根據以下真實分段與生理力學數據，用繁體中文輸出結構化「課後深度講評」（勿使用星號，數字須完全忠於資料）：
+【課表目標】${wo.title}（目標 ${wo.distKm} km、${isTm ? fmtTreadmillSpeed(wo.paceSec) : fmtPace(wo.paceSec) + '/km'}）
+【實跑總覽】${act.distKm} km、${fmtDur(act.durationMin)}、均速 ${fmtPace(act.avgPaceSec)}/km、均心率 ${act.avgHR ?? '--'} bpm、負荷 ${act.load || '--'}、RPE ${act.rpe ?? '未填'}、脫鉤 ${act.decoupling != null ? act.decoupling + '%' : '--'}
+【心率區間分布】${hrZoneTxt}
+【跨段趨勢】組間工作心率漂移 ${tele?.workDriftBpm != null ? (tele.workDriftBpm >= 0 ? '+' : '') + tele.workDriftBpm + ' bpm' : '無'}、恢復段平均回落 ${tele?.avgRecoveryDropBpm != null ? '-' + tele.avgRecoveryDropBpm + ' bpm' : '無'}
+【逐段數據（暖身／工作 1..N／恢復 1..N／收操）】
+${segLines}
+【資料說明】${mechNote}
+
+請嚴格分三段輸出（每段 2–3 句精準到位）：
+1. 心率反應與分段診斷（點評暖身、各工作段上升與漂移、恢復段回落速度）
+2. 跑姿力學與疲勞檢視（解讀步頻、步幅、若有觸地／振幅則分析前後段變化）
+3. 未來具體調整建議（針對下次同類課表或本週後續配速／組休／恢復給出明確行動建議）`;
+}
+
+/* ==================== KOTCHA TOP-RIGHT MENU & ACTIONS ==================== */
+function toggleWorkoutMenu(ev) {
+  if (ev) ev.stopPropagation();
+  const pop = document.getElementById('detMenuPop');
+  if (pop) pop.classList.toggle('open');
+}
+
+function toggleTreadmillMode(wIdx, woIdx) {
+  const wo = state.weeks[wIdx]?.workouts[woIdx]; if (!wo) return;
+  wo.treadmillMode = !wo.treadmillMode;
+  delete wo.aiPreCache;
+  saveState();
+  toast(wo.treadmillMode ? '已切換為跑步機模式 (km/h)' : '已切換回戶外配速 (/km)');
+  openWorkoutDetail(wIdx, woIdx);
+  autoPushPlanToIntervals();
+}
+
+async function deleteWorkoutItem(wIdx, woIdx) {
+  const wk = state.weeks[wIdx];
+  const wo = wk?.workouts[woIdx]; if (!wo) return;
+  if (!confirm(`確定要刪除「${wo.title}」（${wo.day}）嗎？`)) return;
+  const removed = wk.workouts.splice(woIdx, 1)[0];
+  wk.totalKm = Math.round(wk.workouts.reduce((s, x) => s + (x.type === 'race' ? 0 : x.distKm), 0));
+  wk.totalMin = wk.workouts.reduce((s, x) => s + (x.durationMin || 0), 0);
+  saveState();
+  closeModal('modalWorkout');
+  renderAll();
+  toast('已刪除課表');
+  await deleteSingleIcuWorkout(removed);
+}
+
+function toggleManualSleepForm() {
+  const box = document.getElementById('manualSleepBox');
+  if (box) box.style.display = box.style.display === 'none' ? 'flex' : 'none';
+}
+
+function saveManualTodaySleep(wIdx, woIdx) {
+  const hEl = document.getElementById('inManualSleepH');
+  const mEl = document.getElementById('inManualSleepM');
+  const hrs = Math.max(0, Math.min(18, Number(hEl?.value || 0) + (Number(mEl?.value || 0) / 60)));
+  if (!isFinite(hrs) || hrs <= 0) { toast('請輸入有效睡眠時數'); return; }
+  const today = todayStr();
+  state.wellness.sleepHrs = +hrs.toFixed(2);
+  state.wellness.updatedDates = { ...(state.wellness.updatedDates || {}), sleep: today, sleepManualDate: today };
+  state.wellness.readiness = computeReadiness(state.wellness);
+  const wo = state.weeks[wIdx]?.workouts[woIdx];
+  if (wo) delete wo.aiPreCache;
+  saveState(); renderAll();
+  toast(`已補登今日睡眠 ${fmtSleep(state.wellness.sleepHrs)}`);
+  openWorkoutDetail(wIdx, woIdx);
+}
+
+async function forceRefreshTodaySleep(wIdx, woIdx) {
+  const wo = state.weeks[wIdx]?.workouts[woIdx]; if (!wo) return;
+  toast('正在向 Intervals.icu 查詢今日睡眠...');
+  const res = await silentSyncDayFromIntervals(todayStr());
+  delete wo.aiPreCache;
+  saveState(); renderAll();
+  if (res.sleepHrs != null || res.sleepScore != null) {
+    toast('已抓取到今日最新睡眠數據！');
+  } else {
+    toast('Intervals.icu 今日尚無睡眠紀錄（請先開啟 HealthFit 同步）');
+  }
+  openWorkoutDetail(wIdx, woIdx);
+}
+
+/* ==================== LINK ACTIVITY MODAL (14 DAYS) ==================== */
+let linkModalContext = null;
+
+async function fetchRecentRunsForLinking(days = 14) {
+  if (!state.icuId || !state.icuKey) return state.activities.slice(-15).reverse();
+  const auth = 'Basic ' + btoa('API_KEY:' + state.icuKey);
+  const encId = encodeURIComponent(state.icuId);
+  const today = todayStr(), oldest = addDays(today, -days);
+  try {
+    const res = await fetchWithTimeout(`https://intervals.icu/api/v1/athlete/${encId}/activities?oldest=${oldest}&newest=${today}&_ts=${Date.now()}`, {
+      headers: { Authorization: auth }, cache: 'no-store'
+    }, 14000);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const acts = await res.json();
+    if (!Array.isArray(acts)) return [];
+    return acts.filter(a => /run/i.test(a.type || '')).map(a => {
+      const sec = a.moving_time || a.elapsed_time || 0;
+      const distKm = +((a.distance || 0) / 1000).toFixed(2);
+      return {
+        id: a.id,
+        name: a.name || 'Run',
+        type: a.type || 'Run',
+        trainer: Boolean(a.trainer),
+        isIndoor: Boolean(a.trainer) || isIndoorRun(a),
+        date: (a.start_date_local || '').slice(0, 10),
+        distKm,
+        durationMin: Math.round(sec / 60),
+        avgPaceSec: distKm > 0 ? Math.round(sec / distKm) : 0,
+        avgHR: a.average_heartrate ? Math.round(a.average_heartrate) : null,
+        load: Math.round(a.icu_training_load || 0),
+        rpe: a.icu_rpe ?? null,
+        feel: a.feel ?? null,
+        hrZones: a.icu_hr_zone_times || null
+      };
+    }).sort((a, b) => b.date.localeCompare(a.date));
+  } catch (e) {
+    return (state.activities || []).filter(a => a.date >= oldest).sort((a, b) => b.date.localeCompare(a.date));
+  }
+}
+
+async function openLinkActivityModal(wIdx, woIdx) {
+  const pop = document.getElementById('detMenuPop'); if (pop) pop.classList.remove('open');
+  linkModalContext = { wIdx, woIdx };
+  const wo = state.weeks[wIdx]?.workouts[woIdx]; if (!wo) return;
+  const body = document.getElementById('modalLinkActivityBody');
+  body.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);font-size:13px">正在抓取近 14 天 Intervals.icu 跑步紀錄...</div>`;
+  document.getElementById('modalLinkActivity').classList.add('open');
+
+  const list = await fetchRecentRunsForLinking(14);
+  window._linkCandidates = list;
+  const curId = wo.realActivity?.id || null;
+
+  let html = `<div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.5">選擇要配對至「<strong style="color:var(--text)">${escapeHtml(wo.title)}</strong>（${wo.date || wo.day}）」的真實跑步紀錄：</div>`;
+  if (curId) {
+    html += `<button class="btn btn-danger-soft btn-sm" style="width:100%;margin-bottom:12px" onclick="unlinkActivityFromWorkout(${wIdx}, ${woIdx})">解除目前已連結的活動</button>`;
+  }
+  if (!list.length) {
+    html += `<div class="empty-telemetry">近 14 天找不到跑步活動，請確認 Intervals.icu 已同步。</div>`;
+  } else {
+    html += list.map((a, idx) => {
+      const isCur = curId && a.id === curId;
+      const sameDay = a.date === wo.date;
+      return `
+        <div class="link-act-item ${isCur ? 'linked' : ''}" onclick="linkActivityToWorkout(${wIdx}, ${woIdx}, ${idx})">
+          <div class="row-between">
+            <strong style="font-size:14px">${escapeHtml(a.name || '跑步')}</strong>
+            <span style="font-size:11.5px;color:${isCur ? 'var(--green)' : 'var(--muted)'};font-weight:700">${isCur ? '✓ 目前連結' : a.date}</span>
+          </div>
+          <div style="font-size:12.5px;color:var(--text);margin-top:4px">${a.distKm} km · ${fmtDur(a.durationMin)} · 均配 ${fmtPace(a.avgPaceSec) || '--'}/km${a.avgHR ? ` · 均心率 ${a.avgHR} bpm` : ''}</div>
+          <div class="link-act-badges">
+            <span class="link-act-badge ${a.isIndoor ? 'indoor' : 'outdoor'}">${a.isIndoor ? '室內跑步機' : '戶外跑步'}</span>
+            ${sameDay ? `<span class="link-act-badge" style="color:var(--amber)">同日紀錄</span>` : ''}
+            ${a.load ? `<span class="link-act-badge">負荷 ${a.load}</span>` : ''}
+            ${a.rpe != null ? `<span class="link-act-badge">RPE ${a.rpe}</span>` : ''}
+          </div>
+        </div>`;
+    }).join('');
+  }
+  body.innerHTML = html;
+}
+
+async function linkActivityToWorkout(wIdx, woIdx, candIdx) {
+  const wo = state.weeks[wIdx]?.workouts[woIdx];
+  const act = (window._linkCandidates || [])[candIdx];
+  if (!wo || !act) return;
+  const wasCompleted = Boolean(wo.completed);
+  wo.realActivity = { ...act };
+  wo.completed = true;
+  delete wo.aiPostCache;
+  if (!wasCompleted) {
+    const sh = findMatchingShoe(wo.title);
+    if (sh && act.distKm) sh.km = +((Number(sh.km) || 0) + act.distKm).toFixed(1);
+  }
+  saveState();
+  closeModal('modalLinkActivity');
+  renderRunTab();
+  toast('已連結活動，正在解析分段與 streams.csv...');
+  await openWorkoutDetail(wIdx, woIdx, { forceTelemetry: true, forceAI: true });
+}
+
+function unlinkActivityFromWorkout(wIdx, woIdx) {
+  const wo = state.weeks[wIdx]?.workouts[woIdx]; if (!wo) return;
+  const prevDist = wo.realActivity?.distKm || wo.distKm;
+  if (wo.completed) {
+    const sh = findMatchingShoe(wo.title);
+    if (sh && prevDist) sh.km = Math.max(0, +((Number(sh.km) || 0) - prevDist).toFixed(1));
+  }
+  delete wo.realActivity;
+  delete wo.aiPostCache;
+  wo.completed = false;
+  saveState();
+  closeModal('modalLinkActivity');
+  renderAll();
+  toast('已解除活動連結');
+  openWorkoutDetail(wIdx, woIdx);
+}
+
+async function refreshWorkoutAICoach(wIdx, woIdx) {
+  const wo = state.weeks[wIdx]?.workouts[woIdx]; if (!wo) return;
+  if (wo.realActivity) delete wo.aiPostCache;
+  else delete wo.aiPreCache;
+  saveState();
+  await openWorkoutDetail(wIdx, woIdx, { forceAI: true });
+}
+
+async function openWorkoutDetail(wIdx, woIdx, opts = {}) {
+  const wo = state.weeks[wIdx]?.workouts[woIdx]; if (!wo) return;
+  activeDetailPos = { wIdx, woIdx };
   const today = todayStr();
   const isFutureDate = Boolean(wo.date && wo.date > today);
   const sh = findMatchingShoe(wo.title);
@@ -2862,18 +3899,40 @@ async function openWorkoutDetail(wIdx, woIdx) {
 
   const initCoachCls = wo.realActivity ? 'coach-post' : (wo.completed ? 'coach-manual' : 'coach-pre');
   const initCoachColor = wo.realActivity ? 'var(--green)' : (wo.completed ? 'var(--amber)' : 'var(--blue)');
-  const initCoachTitle = wo.realActivity ? 'COACHING · 跑後 AI 講評' : (wo.completed ? 'COACHING · 等待裝置同步' : 'COACHING · 跑前叮嚀');
+  const initCoachTitle = wo.realActivity ? 'COACHING · 跑後深度 AI 講評' : (wo.completed ? 'COACHING · 等待連結活動' : 'COACHING · 跑前 AI 叮嚀');
 
   document.getElementById('modalWorkoutBody').innerHTML = `
-    <div class="modal-topbar"><button class="icon-btn" onclick="closeModal('modalWorkout')">‹</button><div class="modal-title">${wo.day}${wo.date ? ' · ' + wo.date : ''}</div><div style="width:34px"></div></div>
+    <div class="modal-topbar">
+      <button class="icon-btn" onclick="closeModal('modalWorkout')">‹</button>
+      <div class="modal-title">${wo.day}${wo.date ? ' · ' + wo.date : ''}</div>
+      <div class="kmenu-wrap">
+        <button class="icon-btn" onclick="toggleWorkoutMenu(event)" title="更多選項">⋯</button>
+        <div class="kmenu-pop" id="detMenuPop">
+          <button type="button" class="kmenu-item" onclick="toggleTreadmillMode(${wIdx},${woIdx})">
+            <span>🏃 跑步機模式 (km/h)</span>
+            <span class="kmenu-pill ${wo.treadmillMode ? 'on' : ''}">${wo.treadmillMode ? '開' : '關'}</span>
+          </button>
+          <button type="button" class="kmenu-item" onclick="openLinkActivityModal(${wIdx},${woIdx})">
+            <span>⌚ ${wo.realActivity ? '更換／解除連結活動' : '連結 Intervals.icu 活動'}</span>
+          </button>
+          <button type="button" class="kmenu-item" ${isFutureDate ? 'disabled style="opacity:0.4"' : ''} onclick="document.getElementById('detMenuPop').classList.remove('open');toggleComplete(${wIdx},${woIdx})">
+            <span>✓ ${wo.completed ? '取消手動完成' : '手動標記完成'}</span>
+          </button>
+          <button type="button" class="kmenu-item danger" onclick="deleteWorkoutItem(${wIdx},${woIdx})">
+            <span>🗑 刪除這堂課表</span>
+          </button>
+        </div>
+      </div>
+    </div>
     <div style="font-size:11px;font-weight:800;color:var(--green);letter-spacing:0.6px">${wo.priority ? 'PRIORITY · 重點課表' : 'AEROBIC · 有氧基礎'}</div>
     <h2 style="font-size:24px;font-weight:900;margin:4px 0 8px">${escapeHtml(wo.title)}</h2>
     <div class="kotcha-hero-meta">
       <div class="kotcha-hero-item"><small>Duration</small><strong>${fmtDur(wo.durationMin)}</strong></div>
       <div class="kotcha-hero-item"><small>Distance</small><strong>${wo.distKm} km</strong></div>
     </div>
-    <div class="kotcha-watch-row">⌚ <span id="detSyncLine">${state.icuId ? '已連結 Intervals.icu（背景自動同步中）' : '尚未連結 Intervals.icu'}</span></div>
+    <div class="kotcha-watch-row">⌚ <span id="detSyncLine">${wo.realActivity ? `已連結：${escapeHtml(wo.realActivity.name || wo.realActivity.date)}` : (state.icuId ? '已連結 Intervals.icu（點右上角 ⋯ 可手動連結活動）' : '尚未連結 Intervals.icu')}</span></div>
 
+    <div id="detLinkHint" style="display:none"></div>
     <div id="detEnvBanner" style="display:none"></div>
     <div id="detProposalBox" style="${wo.proposalAccepted ? 'display:block' : 'display:none'}">
       ${wo.proposalAccepted ? `<div class="pk-wrap" style="border-color:var(--green-border)"><div class="pk-settled">✓ 已套用教練建議調整</div>${wo.originalSnapshot ? `<button class="btn btn-ghost btn-sm" style="width:100%;margin-top:8px" onclick="undoWorkoutProposal(${wIdx}, ${woIdx})">還原原訂課表</button>` : ''}</div>` : ''}
@@ -2886,8 +3945,12 @@ async function openWorkoutDetail(wIdx, woIdx) {
     ${sh ? `<div class="card" style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:var(--muted)">👟 建議穿著跑鞋</span><strong style="font-size:13px;color:var(--green)">${escapeHtml(sh.name)}（${(+sh.km||0).toFixed(1)} km）</strong></div>` : ''}
 
     <div class="card ${initCoachCls}" id="detCoachCard">
-      <div class="row-between"><div style="font-size:11px;font-weight:800;color:${initCoachColor};letter-spacing:0.8px" id="detCoachTitle">${initCoachTitle}</div></div>
+      <div class="row-between">
+        <div style="font-size:11px;font-weight:800;color:${initCoachColor};letter-spacing:0.8px" id="detCoachTitle">${initCoachTitle}</div>
+        ${(wo.realActivity || !wo.completed) && state.geminiKey ? `<button type="button" class="coach-refresh-btn" onclick="refreshWorkoutAICoach(${wIdx},${woIdx})">↻ 重新分析</button>` : ''}
+      </div>
       <div style="font-size:13.5px;line-height:1.65;margin-top:8px" id="detCoachText">分析中...</div>
+      <div id="detCoachMeta" class="review-meta"></div>
       <div id="detCoachFb"></div>
     </div>
 
@@ -2899,47 +3962,84 @@ async function openWorkoutDetail(wIdx, woIdx) {
 
   document.getElementById('modalWorkout').classList.add('open');
 
-  // 1) Silent sync with Intervals.icu (capture sleepScore + sleepSecs fallback)
-  const { activity, sleepScore, sleepHrs } = await silentSyncDayFromIntervals(wo.date);
-  if (activity) {
-    wo.realActivity = activity;
-    wo.completed = true;
-    saveState();
-    const syncLine = document.getElementById('detSyncLine');
-    if (syncLine) syncLine.textContent = '已由 Intervals.icu 自動配對實跑紀錄';
-    const teleBox = document.getElementById('detTelemetryBox');
-    if (teleBox) teleBox.innerHTML = renderRealTelemetryHTML(wo);
-    renderRunTab();
-  } else {
-    const syncLine = document.getElementById('detSyncLine');
-    if (syncLine && state.icuId) syncLine.textContent = 'Ready on your watch · 已就緒';
+  // 點擊空白處關閉右上角選單
+  const mw = document.getElementById('modalWorkout');
+  mw.onclick = (e) => {
+    if (!e.target.closest('.kmenu-wrap')) {
+      const p = document.getElementById('detMenuPop');
+      if (p) p.classList.remove('open');
+    }
+  };
+
+  // 1) 若已連結活動但缺深度分段 telemetry，立即抓 /activity + /intervals + /streams.csv
+  if (wo.realActivity && wo.realActivity.id && (opts.forceTelemetry || !wo.realActivity.telemetry)) {
+    const deep = await fetchDeepActivityTelemetry(wo.realActivity.id, wo.realActivity, wo);
+    if (deep) {
+      wo.realActivity = { ...deep.activity, telemetry: deep.telemetry };
+      saveState();
+      const teleBox = document.getElementById('detTelemetryBox');
+      if (teleBox) teleBox.innerHTML = renderRealTelemetryHTML(wo);
+    }
   }
 
-  // 2) Live Env & Sleep display (DO NOT silently rewrite INSTRUCTIONS paces!)
+  // 2) 靜默刷新今日睡眠與當日未連結活動提示（絕不盲綁活動！）
+  const { candidateRunCount, sleepScore, sleepHrs, sleepDate } = await silentSyncDayFromIntervals(wo.date);
+  if (!wo.realActivity && candidateRunCount > 0) {
+    const hint = document.getElementById('detLinkHint');
+    if (hint) {
+      hint.style.display = 'block';
+      hint.innerHTML = `<div class="link-hint-bar"><span>⌚ 偵測到 ${wo.date} 有 ${candidateRunCount} 筆跑步紀錄</span><button type="button" class="btn btn-green btn-sm" onclick="openLinkActivityModal(${wIdx},${woIdx})">選擇連結</button></div>`;
+    }
+  }
+
+  // 3) 環境與今日新鮮睡眠（嚴格比對今天與資料日期）
   let envData = null;
   if (wo.date && !wo.realActivity) {
     const diffD = Math.round((new Date(wo.date + 'T00:00:00') - new Date(today + 'T00:00:00')) / 86400000);
     if (diffD >= 0 && diffD <= 5) {
-      envData = await fetchEnvAndSleep(wo.date, sleepScore, sleepHrs);
-      const sleepLbl = envData.sleepScore != null ? '睡眠分數' : '睡眠時數';
-      const sleepVal = envData.sleepScore != null ? String(envData.sleepScore) : (envData.sleepHrs != null ? fmtSleep(envData.sleepHrs) : '--');
+      const isTodayWo = (wo.date === today);
+      const freshSlp = getTodayFreshSleep(state.wellness);
+      const useSlpScore = isTodayWo ? (sleepDate === today ? sleepScore : freshSlp.sleepScore) : null;
+      const useSlpHrs = isTodayWo ? (sleepDate === today ? sleepHrs : freshSlp.sleepHrs) : null;
+
+      envData = await fetchEnvAndSleep(wo.date, useSlpScore, useSlpHrs, Boolean(wo.treadmillMode));
+      const sleepLbl = envData.sleepScore != null ? '今日睡眠分' : '今日睡眠';
+      const sleepVal = envData.sleepScore != null
+        ? String(envData.sleepScore)
+        : (envData.sleepHrs != null ? fmtSleep(envData.sleepHrs) : (isTodayWo ? '未同步' : '--'));
+      const staleNote = (isTodayWo && envData.sleepHrs == null && envData.sleepScore == null)
+        ? `<div class="sleep-actions-row">
+            <button type="button" class="coach-refresh-btn" onclick="forceRefreshTodaySleep(${wIdx},${woIdx})">↻ 重新同步今日睡眠</button>
+            <button type="button" class="coach-refresh-btn" onclick="toggleManualSleepForm()">✎ 手動補登（最後手段）</button>
+           </div>
+           <div style="font-size:11px;color:var(--muted);margin-top:5px">${freshSlp.lastDate ? `上次睡眠停在 ${freshSlp.lastDate}，為避免誤判已排除；請先開 HealthFit 同步後按重新同步。` : '尚未偵測到今日睡眠，請先開 HealthFit 同步。'}</div>
+           <div class="sleep-manual-box" id="manualSleepBox" style="display:none">
+             <span style="font-size:12px;color:var(--muted)">昨晚睡了</span>
+             <input id="inManualSleepH" type="number" min="0" max="16" placeholder="小時" value="6">
+             <span style="font-size:12px;color:var(--muted)">時</span>
+             <input id="inManualSleepM" type="number" min="0" max="59" placeholder="分" value="30">
+             <span style="font-size:12px;color:var(--muted)">分</span>
+             <button type="button" class="btn btn-green btn-sm" onclick="saveManualTodaySleep(${wIdx},${woIdx})">套用</button>
+           </div>`
+        : '';
+
       const envEl = document.getElementById('detEnvBanner');
       if (envEl) {
         envEl.style.display = 'block';
         envEl.innerHTML = `<div class="env-banner">
-          <div class="row-between"><strong style="font-size:12.5px;color:var(--blue)">🌤️ 環境與恢復指標</strong><span style="font-size:11px;font-weight:800;color:${envData.adjSec > 0 ? 'var(--amber)' : 'var(--green)'}">${envData.adjSec > 0 ? '建議檢視微調' : '狀態正常'}</span></div>
+          <div class="row-between"><strong style="font-size:12.5px;color:var(--blue)">${wo.treadmillMode ? '🏃 室內跑步機與恢復指標' : '🌤️ 環境與恢復指標'}</strong><span style="font-size:11px;font-weight:800;color:${envData.adjSec > 0 ? 'var(--amber)' : 'var(--green)'}">${envData.adjSec > 0 ? '建議檢視微調' : '狀態正常'}</span></div>
           <div class="env-grid">
             <div class="env-cell"><small>氣溫</small><strong>${envData.temp ?? '--'}°C</strong></div>
             <div class="env-cell"><small>濕度</small><strong>${envData.hum ?? '--'}%</strong></div>
-            <div class="env-cell"><small>PM2.5</small><strong>${envData.pm25 ?? '--'}</strong></div>
-            <div class="env-cell"><small>${sleepLbl}</small><strong>${sleepVal}</strong></div>
+            <div class="env-cell"><small>PM2.5</small><strong>${wo.treadmillMode ? '室內' : (envData.pm25 ?? '--')}</strong></div>
+            <div class="env-cell"><small>${sleepLbl}</small><strong style="${sleepVal==='未同步'?'color:var(--amber);font-size:11px':''}">${sleepVal}</strong></div>
           </div>
           <div style="font-size:12px;color:var(--text);margin-top:8px;line-height:1.45">${escapeHtml(envData.advice.join(' '))}</div>
+          ${staleNote}
           <span class="env-time-tag">${escapeHtml(envData.sourceTime)}</span>
         </div>`;
       }
 
-      // Item 8: Render Kotcha Before/After Proposal Card if today warrants adjustment
       const prop = buildWorkoutProposal(wo, envData);
       if (prop) {
         window._activeProposal = prop;
@@ -2952,41 +4052,68 @@ async function openWorkoutDetail(wIdx, woIdx) {
     }
   }
 
-  // 3) Dual-State AI Coaching (Option A visual distinction + zero raw asterisks + zero ±20s text)
+  // 4) Dual-State Deep AI Coaching with Cache
   const cCard = document.getElementById('detCoachCard');
   const cTitle = document.getElementById('detCoachTitle');
   const cText = document.getElementById('detCoachText');
+  const cMeta = document.getElementById('detCoachMeta');
   const cFb = document.getElementById('detCoachFb');
   if (!cTitle || !cText || !cCard) return;
 
   if (wo.realActivity) {
     cCard.className = 'card coach-post';
     cTitle.style.color = 'var(--green)';
-    cTitle.textContent = 'COACHING · 跑後 AI 講評';
+    cTitle.textContent = 'COACHING · 跑後深度 AI 講評';
+    if (cFb) cFb.innerHTML = `<div class="feedback-row"><button class="fb-btn ${wo.fb==='up'?'active':''}" onclick="setWorkoutFB(${wIdx},${woIdx},'up')">👍</button><button class="fb-btn ${wo.fb==='down'?'active':''}" onclick="setWorkoutFB(${wIdx},${woIdx},'down')">👎</button></div>`;
+    const cached = wo.aiPostCache;
+    if (!opts.forceAI && cached && cached.actId === wo.realActivity.id && cached.text) {
+      cText.innerHTML = renderSafeMarkdown(cached.text);
+      if (cMeta) cMeta.textContent = `已快取 · ${cached.ts}（模型：${cached.model || 'AI 教練'}）`;
+      return;
+    }
     const act = wo.realActivity;
     const diff = wo.paceSec ? (act.avgPaceSec - wo.paceSec) : 0;
-    const fallback = `完成 ${act.distKm} km（耗時 ${fmtDur(act.durationMin)}，均速 ${fmtPace(act.avgPaceSec)} /km${act.avgHR ? `，均心率 ${act.avgHR} bpm` : ''}）。${Math.abs(diff) <= 15 ? '配速掌握相當穩定，貼近今日目標。' : (diff < -15 ? '實際配速略快於目標，留意恢復與後續課表品質。' : '實際配速略慢於目標，可搭配當日體感、氣溫與心率評估。')}`;
-    cText.innerHTML = renderSafeMarkdown(fallback);
-    if (cFb) cFb.innerHTML = `<div class="feedback-row"><button class="fb-btn ${wo.fb==='up'?'active':''}" onclick="setWorkoutFB(${wIdx},${woIdx},'up')">👍</button><button class="fb-btn ${wo.fb==='down'?'active':''}" onclick="setWorkoutFB(${wIdx},${woIdx},'down')">👎</button></div>`;
+    const fallback = `完成 ${act.distKm} km（耗時 ${fmtDur(act.durationMin)}，均配 ${fmtPace(act.avgPaceSec)} /km${act.avgHR ? `，均心率 ${act.avgHR} bpm` : ''}）。${Math.abs(diff) <= 15 ? '配速掌握穩定，貼近今日目標。' : (diff < -15 ? '實際配速略快於目標，留意恢復與後續課表品質。' : '實際配速略慢於目標，請搭配分段心率與體感評估。')}`;
+    cText.innerHTML = renderSafeMarkdown(state.geminiKey ? '正在結合分段心率與跑姿數據深度剖析中...' : fallback);
     if (state.geminiKey) {
-      const res = await callGemini(`你是馬拉松教練，請用繁體中文 2–3 句精簡點評這堂剛完成的訓練（勿使用星號或範圍配速）：\n課表：${wo.title}（目標 ${wo.distKm}km、${fmtPace(wo.paceSec)}/km）\n實跑：${act.distKm}km、${act.durationMin}分、均速 ${fmtPace(act.avgPaceSec)}/km、均心率 ${act.avgHR || '無'} bpm。`);
-      if (res.ok && document.getElementById('detCoachText')) document.getElementById('detCoachText').innerHTML = renderSafeMarkdown(res.text);
+      const res = await callGemini(buildPostRunContextText(wo));
+      if (res.ok) {
+        wo.aiPostCache = { text: res.text, model: res.model, ts: new Date().toLocaleTimeString('zh-Hant', { hour:'2-digit', minute:'2-digit' }), actId: act.id };
+        saveState();
+        if (document.getElementById('detCoachText')) document.getElementById('detCoachText').innerHTML = renderSafeMarkdown(res.text);
+        if (document.getElementById('detCoachMeta')) document.getElementById('detCoachMeta').textContent = `深度分析完成 · ${wo.aiPostCache.ts}（模型：${res.model}）`;
+      } else if (document.getElementById('detCoachText')) {
+        document.getElementById('detCoachText').innerHTML = renderSafeMarkdown(fallback);
+      }
     }
   } else if (wo.completed) {
     cCard.className = 'card coach-manual';
     cTitle.style.color = 'var(--amber)';
-    cTitle.textContent = 'COACHING · 等待裝置同步';
-    cText.innerHTML = renderSafeMarkdown('已手動標記完成，但尚未從 Intervals.icu 同步到穿戴裝置實跑紀錄。待同步真實紀錄後，才會生成跑後 AI 講評與真實圖表。');
+    cTitle.textContent = 'COACHING · 等待連結活動';
+    cText.innerHTML = renderSafeMarkdown('已手動標記完成，但尚未連結穿戴裝置活動。點右上角 ⋯ → 連結活動，即可解析分段心率、跑姿力學並產出深度 AI 講評。');
   } else {
     cCard.className = 'card coach-pre';
     cTitle.style.color = 'var(--blue)';
-    cTitle.textContent = 'COACHING · 跑前叮嚀';
+    cTitle.textContent = 'COACHING · 跑前 AI 叮嚀';
+    const modeKey = wo.treadmillMode ? 'tm' : 'out';
+    const cached = wo.aiPreCache;
+    if (!opts.forceAI && cached && cached.mode === modeKey && cached.date === today && cached.text) {
+      cText.innerHTML = renderSafeMarkdown(cached.text);
+      if (cMeta) cMeta.textContent = `已快取 · ${cached.ts}（模型：${cached.model || 'AI 教練'}）`;
+      return;
+    }
     const fallbackPre = `${wo.lead || '依目標配速穩定執行。'}\n${envData ? envData.advice[0] : (state.hrz.z2 ? `輕鬆段心率請壓在 ${state.hrz.z2} bpm 以下。` : '')}`;
-    cText.innerHTML = renderSafeMarkdown(fallbackPre);
-    if (state.geminiKey && envData) {
-      const slpInfo = envData.sleepScore != null ? `睡眠分數 ${envData.sleepScore}` : (envData.sleepHrs != null ? `睡眠 ${fmtSleep(envData.sleepHrs)}` : '睡眠資料未知');
-      const res = await callGemini(`你是馬拉松教練，請用繁體中文寫 2 句精簡「跑前叮嚀」（勿使用星號或正負區間配速）：\n課表：${wo.title}（${wo.distKm}km，目標 ${fmtPace(wo.paceSec)}/km）\n環境：${envData.temp ?? '未知'}°C、濕度 ${envData.hum ?? '未知'}%、PM2.5 ${envData.pm25 ?? '未知'}、${slpInfo}。`);
-      if (res.ok && document.getElementById('detCoachText')) document.getElementById('detCoachText').innerHTML = renderSafeMarkdown(res.text);
+    cText.innerHTML = renderSafeMarkdown(state.geminiKey ? '正在結合近 7 天跑量、前 3 天負荷與今日環境評估中...' : fallbackPre);
+    if (state.geminiKey) {
+      const res = await callGemini(buildPreRunContextText(wo, envData));
+      if (res.ok) {
+        wo.aiPreCache = { text: res.text, model: res.model, ts: new Date().toLocaleTimeString('zh-Hant', { hour:'2-digit', minute:'2-digit' }), mode: modeKey, date: today };
+        saveState();
+        if (document.getElementById('detCoachText')) document.getElementById('detCoachText').innerHTML = renderSafeMarkdown(res.text);
+        if (document.getElementById('detCoachMeta')) document.getElementById('detCoachMeta').textContent = `個人化評估 · ${wo.aiPreCache.ts}（模型：${res.model}）`;
+      } else if (document.getElementById('detCoachText')) {
+        document.getElementById('detCoachText').innerHTML = renderSafeMarkdown(fallbackPre);
+      }
     }
   }
 }
@@ -3274,14 +4401,21 @@ function renderProgressTab() {
     planCard.innerHTML = `<div class="row-between"><div><div style="font-size:11px;color:var(--muted)">比賽日預測完賽 (${ip.label} · Tier ${state.planTier||2})</div><div style="font-size:26px;font-weight:900;margin:2px 0">${fmtDur(mp.durMin)}</div><div style="font-size:12px;color:var(--muted)">目前基準：${fmtDur(mp.baseMin)}</div><div style="font-size:12px;font-weight:700;color:var(--green);margin-top:4px">● 剩餘 ${mp.effWeeks} 有效週${mp.isMultiBlock ? ' · 多週期長備賽' : ''}（預估進步 ${mp.gainPct}%）</div></div></div>`;
   }
   const wl = state.wellness, rCard = document.getElementById('progReadinessCard');
-  if (wl.readiness == null && wl.rhr == null && wl.sleepHrs == null && wl.hrv == null) {
+  const freshSlp = getTodayFreshSleep(wl);
+  const liveReady = computeReadiness(wl);
+  wl.readiness = liveReady;
+  if (liveReady == null && wl.rhr == null && wl.sleepHrs == null && wl.hrv == null) {
     rCard.classList.remove('amber-top');
     rCard.innerHTML = `<div style="font-size:13px;color:var(--muted);text-align:center;padding:12px 0">尚未同步 Intervals.icu 睡眠與恢復數據</div>`;
   } else {
-    rCard.classList.toggle('amber-top', wl.readiness != null && wl.readiness < 55);
-    const slpDt = wl.updatedDates?.sleep || '';
-    const readyDateHint = slpDt ? (slpDt === todayStr() ? `今日 ${slpDt}` : `沿用 ${slpDt}（今日未同步）`) : (wl.updatedDates?.rhr || '');
-    rCard.innerHTML = `<div class="row-between"><div style="font-size:36px;font-weight:900;color:${wl.readiness!=null&&wl.readiness<55?'var(--amber)':'var(--green)'};line-height:1">${wl.readiness??'--'}</div>${readyDateHint ? `<span style="font-size:11px;color:var(--muted)">最近有效值：${readyDateHint}</span>` : ''}</div><div class="grid-2" style="gap:12px;margin-top:10px"><div><div class="row-between" style="font-size:12px"><span style="color:var(--muted)">RHR</span><strong>${wl.rhr!=null?wl.rhr+' bpm':'--'}</strong></div><div class="bar-track"><div class="bar-fill" style="width:${wl.rhr!=null?80:0}%"></div></div></div><div><div class="row-between" style="font-size:12px"><span style="color:var(--muted)">HRV</span><strong>${wl.hrv!=null?wl.hrv+' ms':'--'}</strong></div><div class="bar-track"><div class="bar-fill" style="width:${wl.hrv!=null?65:0}%"></div></div></div><div><div class="row-between" style="font-size:12px"><span style="color:var(--muted)">睡眠</span><strong>${fmtSleep(wl.sleepHrs)}</strong></div><div class="bar-track"><div class="bar-fill ${wl.sleepHrs!=null&&wl.sleepHrs<5.5?'red':''}" style="width:${wl.sleepHrs!=null?Math.min(100,Math.round(wl.sleepHrs/8*100)):0}%"></div></div></div><div><div class="row-between" style="font-size:12px"><span style="color:var(--muted)">ACWR</span><strong>${wl.acwr!=null?wl.acwr.toFixed(2):'--'}</strong></div><div class="bar-track"><div class="bar-fill" style="width:${wl.acwr!=null?75:0}%"></div></div></div></div>`;
+    rCard.classList.toggle('amber-top', liveReady != null && liveReady < 55);
+    const readyDateHint = freshSlp.sleepFresh
+      ? `今日睡眠已同步 (${freshSlp.today}${freshSlp.isManual ? ' · 手動' : ''})`
+      : (freshSlp.lastDate ? `今日睡眠尚未同步（上次 ${freshSlp.lastDate.slice(5)} · 不納入今日評分）` : '今日睡眠尚未同步');
+    const slpDisplay = freshSlp.sleepFresh ? fmtSleep(freshSlp.sleepHrs) : '今日未同步';
+    const slpBarW = freshSlp.sleepFresh ? Math.min(100, Math.round(freshSlp.sleepHrs / 8 * 100)) : 0;
+    const slpRed = freshSlp.sleepFresh && freshSlp.sleepHrs < 5.5;
+    rCard.innerHTML = `<div class="row-between"><div style="font-size:36px;font-weight:900;color:${liveReady!=null&&liveReady<55?'var(--amber)':'var(--green)'};line-height:1">${liveReady??'--'}</div><span style="font-size:11px;color:var(--muted);text-align:right">${readyDateHint}</span></div><div class="grid-2" style="gap:12px;margin-top:10px"><div><div class="row-between" style="font-size:12px"><span style="color:var(--muted)">RHR</span><strong>${wl.rhr!=null?wl.rhr+' bpm':'--'}</strong></div><div class="bar-track"><div class="bar-fill" style="width:${wl.rhr!=null?80:0}%"></div></div></div><div><div class="row-between" style="font-size:12px"><span style="color:var(--muted)">HRV</span><strong>${wl.hrv!=null?wl.hrv+' ms':'--'}</strong></div><div class="bar-track"><div class="bar-fill" style="width:${wl.hrv!=null?65:0}%"></div></div></div><div><div class="row-between" style="font-size:12px"><span style="color:var(--muted)">睡眠</span><strong style="${freshSlp.sleepFresh?'':'color:var(--muted);font-size:11px'}">${slpDisplay}</strong></div><div class="bar-track"><div class="bar-fill ${slpRed?'red':''}" style="width:${slpBarW}%"></div></div></div><div><div class="row-between" style="font-size:12px"><span style="color:var(--muted)">ACWR</span><strong>${wl.acwr!=null?wl.acwr.toFixed(2):'--'}</strong></div><div class="bar-track"><div class="bar-fill" style="width:${wl.acwr!=null?75:0}%"></div></div></div></div>`;
   }
   const metrics = [
     { name: '長期負荷', val: wl.ctl ?? '--', sub: wl.ctl != null ? '已同步' : '待匯入', pts: state.wellnessSeries.map(d=>d.ctl).filter(v=>v!=null), id: 'fmCTL' },
@@ -3388,6 +4522,7 @@ function renderMeTab() {
 }
 
 function renderSettingsTab() {
+  normalizeRunDaysState(state);
   document.getElementById('inIcuId').value = state.icuId || '';
   document.getElementById('inIcuKey').value = state.icuKey || '';
   document.getElementById('inRaceType').value = state.raceType || 'FM';
@@ -3467,7 +4602,8 @@ function latestNonNull(list, field) {
 
 async function fetchIcuJson(url, auth) {
   try {
-    const res = await fetchWithTimeout(url, { headers: { Authorization: auth } }, 15000);
+    const sep = url.includes('?') ? '&' : '?';
+    const res = await fetchWithTimeout(`${url}${sep}_ts=${Date.now()}`, { headers: { Authorization: auth }, cache: 'no-store' }, 15000);
     if (!res.ok) {
       const txt = await res.text().catch(() => '');
       return { ok: false, status: res.status, err: txt.slice(0, 80) };
@@ -3572,6 +4708,18 @@ async function syncIntervalsICU() {
       const acts = aRes.data;
       if (Array.isArray(acts)) {
         const runs = acts.filter(a => /run/i.test(a.type || ''));
+        const oldest14 = addDays(today, -14);
+        state.recentNonRunLoads = acts
+          .filter(a => !/run/i.test(a.type || '') && (a.start_date_local || '').slice(0, 10) >= oldest14)
+          .map(a => ({
+            date: (a.start_date_local || '').slice(0, 10),
+            type: a.type || 'Workout',
+            name: a.name || a.type || '訓練',
+            durationMin: Math.round((a.moving_time || a.elapsed_time || 0) / 60),
+            load: Math.round(a.icu_training_load || 0),
+            rpe: a.icu_rpe ?? null,
+            feel: a.feel ?? null
+          }));
         state.activities = runs.map(a => {
           const sec = a.moving_time || a.elapsed_time || 0;
           return {
@@ -3585,7 +4733,10 @@ async function syncIntervalsICU() {
             durationMin: Math.round(sec / 60),
             elevM: Math.round(a.total_elevation_gain || 0),
             load: Math.round(a.icu_training_load || 0),
-            avgHR: a.average_heartrate || null
+            avgHR: a.average_heartrate || null,
+            rpe: a.icu_rpe ?? null,
+            feel: a.feel ?? null,
+            hrZones: a.icu_hr_zone_times || null
           };
         });
         const recent6w = state.activities.filter(a => a.date && a.date >= oldestWell);
@@ -3782,6 +4933,9 @@ document.getElementById('btnSeeFullPlan').addEventListener('click', () => { swit
 document.getElementById('openPacesEditor').addEventListener('click', openPacesEditor);
 document.getElementById('openHRZEditor').addEventListener('click', openHRZEditor);
 document.getElementById('btnSyncIcu').addEventListener('click', syncIntervalsICU);
+document.getElementById('btnRefreshLinkActs').addEventListener('click', () => {
+  if (linkModalContext) openLinkActivityModal(linkModalContext.wIdx, linkModalContext.woIdx);
+});
 
 document.getElementById('btnSaveGeminiKey').addEventListener('click', () => { state.geminiKey = document.getElementById('inGeminiKey').value.trim(); saveState(); renderSettingsTab(); toast(state.geminiKey ? '已儲存 AI 教練金鑰' : '已清除金鑰'); });
 document.getElementById('btnClearGeminiKey').addEventListener('click', () => { state.geminiKey = ''; document.getElementById('inGeminiKey').value = ''; resetGeminiCache(true); renderSettingsTab(); toast('已清除 AI 教練金鑰與模型快取'); });
@@ -3818,8 +4972,8 @@ document.getElementById('btnRebuildPlan').addEventListener('click', () => {
   state.weeks = buildTrainingPlan(state);
   state.currentWeekIdx = 0; state.selectedWeekIdx = 0;
   saveState(); renderAll(); switchTab('run');
-  toast(`已生成 ${state.weeks.length} 週計畫（Tier ${state.planTier}）`);
-  autoPushPlanToIntervals();
+  toast(`已生成 ${state.weeks.length} 週計畫（Tier ${state.planTier}），正在清空並重推課表...`);
+  autoPushPlanToIntervals([], { fullRebuild: true });
 });
 
 document.getElementById('btnSavePaces').addEventListener('click', () => {
@@ -3912,6 +5066,12 @@ window.runCoachSelfCheck = function() {
     const wThu = buildTrainingPlan(state);
     const afterRace = wThu[wThu.length - 1].workouts.filter(x => x.date > '2026-12-31');
     results.push({ case: 'no_post_race_shakeout', afterCount: afterRace.length, pass: afterRace.length === 0 });
+
+    const staleSlp = getTodayFreshSleep({ sleepHrs: 2.35, updatedDates: { sleep: '2026-12-21' } });
+    results.push({ case: 'stale_sleep_excluded', isFresh: staleSlp.isFresh, sleepHrs: staleSlp.sleepHrs, pass: !staleSlp.isFresh && staleSlp.sleepHrs === null });
+
+    const csvParsed = parseStreamsCsv('time,heartrate,velocity_smooth,cadence,stance_time,vertical_oscillation\n0,120,2.5,85,250,82\n1,125,2.6,86,248,80\n2,130,2.7,87,245,79');
+    results.push({ case: 'streams_csv_parser', cad0: csvParsed?.cad?.[0], gct0: csvParsed?.gct?.[0], vo0: csvParsed?.vo?.[0], pass: csvParsed?.cad?.[0] === 170 && csvParsed?.gct?.[0] === 250 && csvParsed?.vo?.[0] === 8.2 });
   } finally {
     Object.assign(state, snap);
   }
