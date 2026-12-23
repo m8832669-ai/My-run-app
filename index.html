@@ -800,7 +800,7 @@
       <div class="field-group">
         <label>模型選擇（預設自動優先最新免費可用模型）</label>
         <select class="field-select" id="inGeminiPreferredModel">
-          <option value="">自動選用最新可用（優先 Helium → Hydrogen → 3.8 Flash）</option>
+          <option value="">自動選用最新可用（優先 Hydrogen → 3.8 Flash → Helium）</option>
           <option value="gemini-helium">Gemini Helium（gemini-helium · 最新主力）</option>
           <option value="gemini-4-hydrogen">Gemini 4 Hydrogen（gemini-4-hydrogen）</option>
           <option value="gemini-3.8-flash">Gemini 3.8 Flash（gemini-3.8-flash）</option>
@@ -1011,7 +1011,7 @@
 
 <script>
 const STORAGE_KEY = 'runcoach_v9';
-const APP_VERSION = 'v9.0.0';
+const APP_VERSION = 'v10.0.0';
 let cachedGeminiModels = [];
 
 function emptyState() {
@@ -1063,6 +1063,7 @@ function emptyState() {
     lastModelAttempts: [],
     diag: { paceTrace: null, planTrace: null, syncTrace: null },
     lastSync: '',
+    lastSyncError: '',
     streak: 0,
     totalDistKm: 0,
     planCreatedAt: '',
@@ -1444,9 +1445,9 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
 }
 
 const GEMINI_DEFAULT_CANDIDATES = [
-  'gemini-helium',
   'gemini-4-hydrogen',
   'gemini-3.8-flash',
+  'gemini-helium',
   'gemini-3.6-flash',
   'gemini-4-neon',
   'gemini-4-carbon',
@@ -1455,10 +1456,10 @@ const GEMINI_DEFAULT_CANDIDATES = [
 
 function scoreGeminiModel(name) {
   const n = String(name || '').toLowerCase();
-  if (n === 'gemini-helium') return 600;
-  if (/^gemini-helium/.test(n)) return 590;
-  if (n === 'gemini-4-hydrogen') return 565;
-  if (n === 'gemini-3.8-flash') return 545;
+  if (n === 'gemini-4-hydrogen') return 600;
+  if (n === 'gemini-3.8-flash') return 575;
+  if (n === 'gemini-helium') return 555;
+  if (/^gemini-helium/.test(n)) return 545;
   if (n === 'gemini-3.7-flash') return 535;
   if (n === 'gemini-3.6-flash') return 525;
   if (n === 'gemini-4-neon') return 520;
@@ -1560,7 +1561,7 @@ async function callGemini(promptText, opts = {}) {
             state.geminiModel = model;
             state.lastModelAttempts = attempts.concat({ model, status: 200 });
             saveState();
-            return { ok: true, text, model, attempts: state.lastModelAttempts, available: cachedGeminiModels.filter(m => !window._geminiBlacklist.has(m)).slice(0, 4) };
+            return { ok: true, text, model, attempts: state.lastModelAttempts, available: cachedGeminiModels.filter(m => m !== model && !window._geminiBlacklist.has(m)).slice(0, 3) };
           }
           attempts.push({ model, status: 'EMPTY' });
           shouldFallback = true;
@@ -1578,7 +1579,9 @@ async function callGemini(promptText, opts = {}) {
           }
         }
       } catch (e) {
-        attempts.push({ model, status: e.name === 'AbortError' ? 'TIMEOUT' : 'ERR' });
+        const isTimeout = e.name === 'AbortError';
+        attempts.push({ model, status: isTimeout ? 'TIMEOUT' : 'ERR' });
+        if (isTimeout) window._geminiBlacklist.add(model);
         sawBusy = true; shouldFallback = true;
       }
     }
@@ -2020,9 +2023,16 @@ function buildTrainingPlan(st) {
   const dayOrder = ['週一','週二','週三','週四','週五','週六','週日'];
   const minD = st.raceType === 'HM' ? 2 : 3;
   const daysCount = Math.max(minD, Math.min(6, Number(st.daysPerWeek) || 4));
-  let chosenDays = (st.runDays && st.runDays.length === daysCount)
-    ? [...st.runDays].sort((a,b) => dayOrder.indexOf(a) - dayOrder.indexOf(b))
-    : ['週一','週三','週五','週日','週二','週六'].slice(0, daysCount).sort((a,b) => dayOrder.indexOf(a) - dayOrder.indexOf(b));
+  let baseSelected = Array.isArray(st.runDays) ? st.runDays.filter(d => dayOrder.includes(d)) : [];
+  if (baseSelected.length > daysCount) {
+    baseSelected = baseSelected.sort((a,b) => dayOrder.indexOf(a) - dayOrder.indexOf(b)).slice(0, daysCount);
+  } else if (baseSelected.length < daysCount) {
+    for (const d of ['週日','週三','週五','週一','週六','週二','週四']) {
+      if (baseSelected.length >= daysCount) break;
+      if (!baseSelected.includes(d)) baseSelected.push(d);
+    }
+  }
+  let chosenDays = baseSelected.sort((a,b) => dayOrder.indexOf(a) - dayOrder.indexOf(b));
   const monSlots = chosenDays.map(d => dayOrder.indexOf(d));
 
   const fmCaps = { 2: 32, 3: 44, 4: 58, 5: 72, 6: 86 };
@@ -2090,7 +2100,11 @@ function buildTrainingPlan(st) {
     const bRaceDayMonIdx = parsedBRace ? ((parsedBRace.getDay() + 6) % 7) : -1;
     const lrSlot = isRaceWeek ? raceDayMonIdx : (hasBRace ? bRaceDayMonIdx : monSlots[monSlots.length - 1]);
     let activeSlots = [...monSlots];
-    if (isRaceWeek && !activeSlots.includes(raceDayMonIdx)) activeSlots.push(raceDayMonIdx);
+    if (isRaceWeek) {
+      // 比賽週不得在比賽日之後再排「賽前輕鬆喚醒慢跑」
+      activeSlots = activeSlots.filter(s => s < raceDayMonIdx);
+      activeSlots.push(raceDayMonIdx);
+    }
     if (hasBRace && !activeSlots.includes(bRaceDayMonIdx)) activeSlots.push(bRaceDayMonIdx);
     activeSlots.sort((a,b) => a - b);
 
@@ -3429,9 +3443,14 @@ function renderSettingsTab() {
   const p = state.paces;
   document.getElementById('setPaceSummary').textContent = (p.z2 || p.t || p.v) ? `Zone 2 ${p.z2||'--'} / 門檻 ${p.t||'--'} / VO2max ${p.v||'--'}` : '尚未計算（同步或手動填寫）';
   document.getElementById('setHRZSummary').textContent = state.hrz.z1 ? `Z1 <${state.hrz.z1} · Z2 ≤${state.hrz.z2} · Z4 ≤${state.hrz.z4}（${state.hrz.method}）` : '優先依 LTHR 計算，無資料自動改用 HRR';
+  const syncEl = document.getElementById('syncStatus');
   const stTrace = state.diag?.syncTrace;
-  const traceHint = stTrace ? `（12週 ${stTrace.totalRuns} 筆 / 戶外 ${stTrace.outdoorRuns} 筆 · LTHR ${stTrace.lthr ?? '--'} · ${stTrace.paceSource}）` : '';
-  document.getElementById('syncStatus').textContent = state.lastSync ? `上次同步：${state.lastSync}${traceHint}` : '尚未同步';
+  if (state.lastSyncError) {
+    syncEl.innerHTML = `<span style="color:#fda4af">${escapeHtml(state.lastSyncError)}</span>`;
+  } else {
+    const traceHint = stTrace ? `（12週 ${stTrace.totalRuns} 筆 / 戶外 ${stTrace.outdoorRuns} 筆 · LTHR ${stTrace.lthr ?? '--'} · ${stTrace.paceSource}）` : '';
+    syncEl.textContent = state.lastSync ? `上次同步：${state.lastSync}${traceHint}` : '尚未同步';
+  }
   document.getElementById('geminiKeyStatus').textContent = state.geminiKey ? `已儲存 Gemini API Key（${state.geminiModel ? '目前自動選用：'+state.geminiModel : '連線時自動偵測最新可用模型'}）` : '尚未設定金鑰';
 
   document.querySelectorAll('#qualityPrefs .q-chip').forEach(btn => btn.classList.toggle('active', (state.runDays||[]).includes(btn.dataset.day)));
@@ -3446,6 +3465,20 @@ function latestNonNull(list, field) {
   return { val: null, date: '' };
 }
 
+async function fetchIcuJson(url, auth) {
+  try {
+    const res = await fetchWithTimeout(url, { headers: { Authorization: auth } }, 15000);
+    if (!res.ok) {
+      const txt = await res.text().catch(() => '');
+      return { ok: false, status: res.status, err: txt.slice(0, 80) };
+    }
+    const data = await res.json();
+    return { ok: true, status: res.status, data };
+  } catch (e) {
+    return { ok: false, status: e.name === 'AbortError' ? 'TIMEOUT' : 'NET', err: e.message || '連線失敗' };
+  }
+}
+
 async function syncIntervalsICU() {
   const id = (document.getElementById('inIcuId').value || state.icuId).trim();
   const key = (document.getElementById('inIcuKey').value || state.icuKey).trim();
@@ -3454,18 +3487,36 @@ async function syncIntervalsICU() {
 
   const status = document.getElementById('syncStatus');
   status.textContent = '同步基本資料、跑步紀錄與恢復指標中...';
+  setTopSync('busy', '同步中');
   const auth = 'Basic ' + btoa('API_KEY:' + key);
+  const encId = encodeURIComponent(id);
   const today = todayStr(), oldestWell = addDays(today, -42), oldestAct = addDays(today, -84);
 
   let athleteLthr = null, athleteMaxHR = null, athleteThresholdMs = null;
   try {
     const [athRes, wRes, aRes] = await Promise.all([
-      fetch(`https://intervals.icu/api/v1/athlete/${id}`, { headers: { Authorization: auth } }).catch(()=>null),
-      fetch(`https://intervals.icu/api/v1/athlete/${id}/wellness?oldest=${oldestWell}&newest=${today}`, { headers: { Authorization: auth } }).catch(()=>null),
-      fetch(`https://intervals.icu/api/v1/athlete/${id}/activities?oldest=${oldestAct}&newest=${today}`, { headers: { Authorization: auth } }).catch(()=>null)
+      fetchIcuJson(`https://intervals.icu/api/v1/athlete/${encId}`, auth),
+      fetchIcuJson(`https://intervals.icu/api/v1/athlete/${encId}/wellness?oldest=${oldestWell}&newest=${today}`, auth),
+      fetchIcuJson(`https://intervals.icu/api/v1/athlete/${encId}/activities?oldest=${oldestAct}&newest=${today}`, auth)
     ]);
-    if (athRes && athRes.ok) {
-      const ath = await athRes.json();
+    const epSummary = `athlete:${athRes.status} / wellness:${wRes.status} / activities:${aRes.status}`;
+    const anyAuthErr = [athRes, wRes, aRes].some(r => r.status === 401 || r.status === 403);
+    const allFailed = !athRes.ok && !wRes.ok && !aRes.ok;
+    if (anyAuthErr || allFailed) {
+      let reason = `同步失敗（${epSummary}）`;
+      if (anyAuthErr) reason = `驗證失敗（${epSummary}）：API Key 無效、含多餘空白，或與 Athlete ID (${id}) 不符。可重新複製 API Key，或將 Athlete ID 改填 0 測試。`;
+      else if ([athRes, wRes, aRes].some(r => r.status === 404)) reason = `找不到帳號（${epSummary}）：請確認 Athlete ID (${id}) 是否正確，或改填 0。`;
+      else reason = `無法連線至 Intervals.icu（${epSummary}）：請檢查網路或 Safari 跨站／內容阻擋設定。`;
+      state.lastSyncError = reason;
+      state.diag = { ...(state.diag || {}), syncTrace: { totalRuns: 0, outdoorRuns: 0, lthr: null, hasThresholdPace: false, paceSource: '同步失敗', endpoints: epSummary } };
+      saveState(); renderAll(); setTopSync('err', '同步失敗');
+      toast('Intervals.icu 同步失敗，請查看設定頁紅字');
+      return;
+    }
+    state.lastSyncError = '';
+
+    if (athRes.ok) {
+      const ath = athRes.data;
       if (ath.name && !state.userName) state.userName = ath.name;
       if (ath.sex && !state.sex) state.sex = (ath.sex === 'M' || ath.sex === 'F') ? ath.sex : '';
       if (ath.icu_date_of_birth && !state.age) { const y = Number(ath.icu_date_of_birth.slice(0,4)); if (y > 1920) state.age = String(new Date().getFullYear() - y); }
@@ -3478,8 +3529,8 @@ async function syncIntervalsICU() {
         }
       }
     }
-    if (wRes && wRes.ok) {
-      const list = await wRes.json();
+    if (wRes.ok) {
+      const list = wRes.data;
       if (Array.isArray(list) && list.length) {
         state.wellnessSeries = list.map(d => ({
           date: d.id,
@@ -3517,8 +3568,8 @@ async function syncIntervalsICU() {
     const derivedHRZ = computeHRZones(athleteLthr, athleteMaxHR || Number(state.maxHR), state.wellness.rhr);
     if (derivedHRZ) state.hrz = derivedHRZ;
 
-    if (aRes && aRes.ok) {
-      const acts = await aRes.json();
+    if (aRes.ok) {
+      const acts = aRes.data;
       if (Array.isArray(acts)) {
         const runs = acts.filter(a => /run/i.test(a.type || ''));
         state.activities = runs.map(a => {
@@ -3568,8 +3619,12 @@ async function syncIntervalsICU() {
     }
     cascadeUpdateRemainingWeeks();
     state.lastSync = new Date().toLocaleTimeString('zh-Hant', { hour: '2-digit', minute: '2-digit' });
-    saveState(); renderAll(); toast('同步完成，已更新最新數值與配速');
-  } catch (err) { status.textContent = '同步失敗：' + err.message; toast('同步失敗'); }
+    saveState(); renderAll(); setTopSync('ok', '已同步');
+    toast(aRes.ok ? '同步完成，已更新最新數值與配速' : `部分同步完成（${epSummary}）`);
+  } catch (err) {
+    state.lastSyncError = '同步失敗：' + err.message;
+    saveState(); renderSettingsTab(); setTopSync('err', '同步失敗'); toast('同步失敗');
+  }
 }
 
 /* ==================== MODAL & EVENT BINDINGS ==================== */
@@ -3639,6 +3694,17 @@ function bindAutoSave() {
         const minD = state.raceType === 'HM' ? 2 : 3;
         val = Math.max(minD, Math.min(6, Number(val) || 4));
         el.value = String(val);
+        const dayOrder = ['週一','週二','週三','週四','週五','週六','週日'];
+        let curDays = Array.isArray(state.runDays) ? state.runDays.filter(d => dayOrder.includes(d)) : [];
+        if (curDays.length > val) {
+          curDays = curDays.sort((a,b) => dayOrder.indexOf(a) - dayOrder.indexOf(b)).slice(0, val);
+        } else if (curDays.length < val) {
+          for (const d of ['週日','週三','週五','週一','週六','週二','週四']) {
+            if (curDays.length >= val) break;
+            if (!curDays.includes(d)) curDays.push(d);
+          }
+        }
+        state.runDays = curDays.sort((a,b) => dayOrder.indexOf(a) - dayOrder.indexOf(b));
       }
       if (key === 'raceType' && val === 'FM' && Number(state.daysPerWeek) < 3) {
         state.daysPerWeek = 3;
@@ -3725,7 +3791,7 @@ document.getElementById('btnTestGeminiKey').addEventListener('click', async () =
   const res = await callGemini('請只回覆四個字：連線成功', { forceRediscover: true });
   const attTxt = (res.attempts && res.attempts.length) ? `<br><span style="color:var(--muted)">嘗試軌跡：${res.attempts.map(a=>`${a.model}(${a.status})`).join(' → ')}</span>` : '';
   if (res.ok) {
-    const extra = res.available && res.available.length > 1 ? `<br><span style="color:var(--muted)">其他可用最新模型：${res.available.slice(1).join('、')}</span>` : '';
+    const extra = res.available && res.available.length ? `<br><span style="color:var(--muted)">其他可用最新模型：${res.available.join('、')}</span>` : '';
     st.innerHTML = `<span style="color:var(--green)">✓ 連線成功（已自動選用：${res.model}）</span>${extra}${attTxt}`;
     toast('AI 連線正常');
   } else {
@@ -3841,7 +3907,11 @@ window.runCoachSelfCheck = function() {
     const ranked = ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.8-flash', 'gemini-helium', 'gemini-4-hydrogen', 'gemini-3.1-flash-image', 'gemini-4-argon']
       .filter(isEligibleTextGeminiModel)
       .sort((a, b) => scoreGeminiModel(b) - scoreGeminiModel(a));
-    results.push({ case: 'latest_model_ranking', top3: ranked.slice(0, 3), pass: ranked[0] === 'gemini-helium' && ranked[1] === 'gemini-4-hydrogen' && ranked[2] === 'gemini-3.8-flash' });
+    results.push({ case: 'latest_model_ranking', top3: ranked.slice(0, 3), pass: ranked[0] === 'gemini-4-hydrogen' && ranked[1] === 'gemini-3.8-flash' && ranked[2] === 'gemini-helium' });
+    state.raceDate = '2026-12-31'; state.runDays = ['週一','週三','週五']; state.daysPerWeek = 3;
+    const wThu = buildTrainingPlan(state);
+    const afterRace = wThu[wThu.length - 1].workouts.filter(x => x.date > '2026-12-31');
+    results.push({ case: 'no_post_race_shakeout', afterCount: afterRace.length, pass: afterRace.length === 0 });
   } finally {
     Object.assign(state, snap);
   }
