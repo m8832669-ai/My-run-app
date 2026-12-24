@@ -1503,7 +1503,7 @@
 <script>
 const STORAGE_KEY = 'runcoach_v9';
 const AUTH_BACKUP_KEY = 'rc_auth_backup_v15';
-const APP_VERSION = 'v15.0.0';
+const APP_VERSION = 'v15.0.1';
 let cachedGeminiModels = [];
 
 function emptyState() {
@@ -1587,13 +1587,13 @@ function emptyState() {
   };
 }
 
+const WEEK_DAYS_MON = ['週一','週二','週三','週四','週五','週六','週日'];
+
 let state = loadState();
 let activeMatrixMetric = 'load';
 let activeReviewType = 'weekly';
 let carouselIdx = 0;
 let carouselTimer = null;
-
-const WEEK_DAYS_MON = ['週一','週二','週三','週四','週五','週六','週日'];
 
 function buildTemplateFromRunDays(runDays, raceType, daysCount) {
   const minD = raceType === 'HM' ? 2 : 3;
