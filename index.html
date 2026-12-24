@@ -1178,7 +1178,7 @@
     <div class="card">
       <div class="field-group">
         <label>運動員編號 (Athlete ID)</label>
-        <input class="field-input" id="inIcuId" name="rc_athlete_ref" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="例如：i856332">
+        <input class="field-input" id="inIcuId" name="rc_athlete_ref" type="text" readonly onpointerdown="this.removeAttribute('readonly')" onfocus="this.removeAttribute('readonly')" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="填 0（自動對應本人）或 i 開頭編號">
       </div>
       <div class="field-group">
         <label>Intervals.icu API 金鑰</label>
@@ -1502,7 +1502,8 @@
 
 <script>
 const STORAGE_KEY = 'runcoach_v9';
-const APP_VERSION = 'v14.0.0';
+const AUTH_BACKUP_KEY = 'rc_auth_backup_v15';
+const APP_VERSION = 'v15.0.0';
 let cachedGeminiModels = [];
 
 function emptyState() {
@@ -1787,12 +1788,152 @@ function toggleSecretField(inputId, btn) {
   const isMasked = el.classList.toggle('masked');
   if (btn) btn.textContent = isMasked ? '👁' : '🙈';
 }
+/* ==================== V15: SECRET FIREWALL & FIELD VALIDATION ==================== */
+function isValidIcuId(val) {
+  const s = String(val || '').trim();
+  if (!s) return true;
+  return /^(0|i?\d{1,12})$/i.test(s);
+}
+
+function detectSecretPattern(val) {
+  const s = String(val || '');
+  if (!s || s.length < 12) return null;
+  if (/AQ\.[A-Za-z0-9_\-]{12,}/.test(s)) return 'Google Cloud / Gemini API Key (AQ.)';
+  if (/AIza[0-9A-Za-z\-_]{20,}/.test(s)) return 'Google API Key (AIza)';
+  if (/gh[pousr]_[A-Za-z0-9_]{20,}/.test(s)) return 'GitHub Token (ghp_)';
+  if (/github_pat_[A-Za-z0-9_]{20,}/.test(s)) return 'GitHub Fine-Grained Token';
+  return null;
+}
+
+function validateKeyPlacement(fieldKey, val) {
+  const s = String(val || '').trim();
+  if (!s) return { ok: true };
+  if (fieldKey === 'icuId') {
+    const sec = detectSecretPattern(s);
+    if (sec) return { ok: false, msg: `⚠ 已攔截：這看起來是 ${sec}，請勿貼在運動員編號欄！運動員編號請填 0 或 i 開頭短碼。` };
+    if (!isValidIcuId(s)) return { ok: false, msg: '⚠ 運動員編號格式無效：請填 0（自動對應本人）或 i 開頭數字編號。' };
+  }
+  if (fieldKey === 'geminiKey' && /^(gh[pousr]_|github_pat_)/i.test(s)) {
+    return { ok: false, msg: '⚠ 貼錯格了：這是 GitHub Token，請貼到「跨裝置雲端同步」欄位。' };
+  }
+  if (fieldKey === 'ghToken' && (/^AQ\./.test(s) || /^AIza/.test(s))) {
+    return { ok: false, msg: '⚠ 貼錯格了：這是 Gemini API Key，請貼到「AI 教練金鑰」欄位。' };
+  }
+  if (fieldKey === 'icuKey') {
+    const sec = detectSecretPattern(s);
+    if (sec) return { ok: false, msg: `⚠ 貼錯格了：這看起來是 ${sec}，不是 Intervals.icu API 金鑰。` };
+  }
+  return { ok: true };
+}
+
+function scanPayloadForSecrets(obj, path = 'root') {
+  const knownSecrets = [state.geminiKey, state.icuKey, state.ghToken]
+    .map(k => String(k || '').trim())
+    .filter(k => k.length >= 14);
+
+  const walk = (node, p) => {
+    if (typeof node === 'string') {
+      const pat = detectSecretPattern(node);
+      if (pat) return { blocked: true, path: p, reason: pat };
+      for (const ks of knownSecrets) {
+        if (node.includes(ks)) return { blocked: true, path: p, reason: '偵測到本機私密金鑰' };
+      }
+      return null;
+    }
+    if (Array.isArray(node)) {
+      for (let i = 0; i < node.length; i++) {
+        const hit = walk(node[i], `${p}[${i}]`);
+        if (hit) return hit;
+      }
+    } else if (node && typeof node === 'object') {
+      for (const [k, v] of Object.entries(node)) {
+        const hit = walk(v, `${p}.${k}`);
+        if (hit) return hit;
+      }
+    }
+    return null;
+  };
+  return walk(obj, path) || { blocked: false };
+}
+
+/* ==================== V15: STORAGE SLIMMING & AUTH BACKUP ==================== */
+function saveAuthBackup(st) {
+  try {
+    const safeIcuId = isValidIcuId(st.icuId) ? (st.icuId || '') : '0';
+    const backup = {
+      ghToken: st.ghToken || '',
+      ghGistId: st.ghGistId || '',
+      icuId: safeIcuId,
+      icuKey: st.icuKey || '',
+      geminiKey: st.geminiKey || '',
+      geminiPreferredModel: st.geminiPreferredModel || '',
+      onboardingDone: Boolean(st.onboardingDone),
+      ts: Date.now()
+    };
+    localStorage.setItem(AUTH_BACKUP_KEY, JSON.stringify(backup));
+  } catch (_) {}
+}
+
+function loadAuthBackup() {
+  try {
+    const raw = localStorage.getItem(AUTH_BACKUP_KEY);
+    if (!raw) return null;
+    const b = JSON.parse(raw);
+    return (b && typeof b === 'object') ? b : null;
+  } catch (_) { return null; }
+}
+
+function slimStateForStorage(st, aggressive = false) {
+  // 1) 移除課表中重複儲存的逐秒 series（activityArchive 已有）
+  if (Array.isArray(st.weeks)) {
+    st.weeks.forEach(w => (w.workouts || []).forEach(wo => {
+      if (wo.realActivity?.telemetry?.series && wo.realActivity.telemetry.series.length > 0) {
+        if (aggressive) delete wo.realActivity.telemetry.series;
+      }
+    }));
+  }
+  // 2) activityArchive 只保留最近 N 筆的逐秒 series，舊紀錄保留分段摘要與 AI 講評（點開可再補抓）
+  if (st.activityArchive && typeof st.activityArchive === 'object') {
+    const keepN = aggressive ? 0 : 10;
+    const entries = Object.entries(st.activityArchive)
+      .sort((a, b) => String(b[1]?.date || b[1]?.updatedAt || '').localeCompare(String(a[1]?.date || a[1]?.updatedAt || '')));
+    entries.forEach(([, rec], idx) => {
+      if (idx >= keepN && rec && rec.telemetry && rec.telemetry.series) {
+        delete rec.telemetry.series;
+      }
+    });
+  }
+  // 3) 若容量告急，額外精簡非核心快取
+  if (aggressive) {
+    if (Array.isArray(st.chat) && st.chat.length > 16) st.chat = st.chat.slice(-16);
+    if (Array.isArray(st.activities) && st.activities.length > 180) st.activities = st.activities.slice(-180);
+    if (Array.isArray(st.wellnessSeries) && st.wellnessSeries.length > 180) st.wellnessSeries = st.wellnessSeries.slice(-180);
+  }
+}
+
+function sanitizeLoadedState(st) {
+  if (st.icuId && !isValidIcuId(st.icuId)) {
+    st.icuId = '0';
+  }
+  // 若主存檔缺金鑰但輕量備份鍵有，自動補回
+  const bak = loadAuthBackup();
+  if (bak) {
+    if (!st.ghToken && bak.ghToken) st.ghToken = bak.ghToken;
+    if (!st.ghGistId && bak.ghGistId) st.ghGistId = bak.ghGistId;
+    if (!st.icuId && bak.icuId && isValidIcuId(bak.icuId)) st.icuId = bak.icuId;
+    if (!st.icuKey && bak.icuKey) st.icuKey = bak.icuKey;
+    if (!st.geminiKey && bak.geminiKey) st.geminiKey = bak.geminiKey;
+    if (!st.geminiPreferredModel && bak.geminiPreferredModel) st.geminiPreferredModel = bak.geminiPreferredModel;
+  }
+  return normalizeRunDaysState(st);
+}
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object') return normalizeRunDaysState({ ...emptyState(), ...parsed });
+      if (parsed && typeof parsed === 'object') return sanitizeLoadedState({ ...emptyState(), ...parsed });
     }
     for (const oldKey of ['runcoach_v8', 'runcoach_v6', 'runcoach_v5_datafirst', 'runcoach_v4_clean', 'runcoach_v3_state']) {
       const oldRaw = localStorage.getItem(oldKey);
@@ -1823,13 +1964,27 @@ function loadState() {
         st.runHour = p.runHour || st.runHour;
         st.lat = p.lat ?? st.lat;
         st.lon = p.lon ?? st.lon;
-        return normalizeRunDaysState(st);
+        return sanitizeLoadedState(st);
       }
     }
   } catch (e) {}
-  return emptyState();
+  return sanitizeLoadedState(emptyState());
 }
-function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+function saveState() {
+  if (state.icuId && !isValidIcuId(state.icuId)) state.icuId = '0';
+  saveAuthBackup(state);
+  slimStateForStorage(state, false);
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    // QuotaExceededError 自動深度瘦身重試，絕不讓課表與設定漏存
+    try {
+      slimStateForStorage(state, true);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (_) {}
+  }
+}
 function toast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg;
@@ -4891,19 +5046,47 @@ async function forceRefreshTodaySleep(wIdx, woIdx) {
 /* ==================== LINK ACTIVITY MODAL (14 DAYS) ==================== */
 let linkModalContext = null;
 
-async function fetchRecentRunsForLinking(days = 14) {
-  if (!state.icuId || !state.icuKey) return state.activities.slice(-15).reverse();
+function dedupeRunCandidates(list, curId = null) {
+  const byId = new Map();
+  const byFp = new Map();
+  const out = [];
+  for (const raw of (list || [])) {
+    if (!raw) continue;
+    const distKm = Number(raw.distKm) || 0;
+    const durMin = Number(raw.durationMin) || 0;
+    const avgPaceSec = raw.avgPaceSec || (distKm > 0 && durMin > 0 ? Math.round((durMin * 60) / distKm) : 0);
+    const a = { ...raw, distKm, durationMin: durMin, avgPaceSec };
+    if (a.id && byId.has(a.id)) continue;
+    const fp = `${a.date || ''}_${distKm.toFixed(1)}_${a.load || 0}`;
+    if (byFp.has(fp)) {
+      const prevIdx = byFp.get(fp);
+      // 若這筆是目前已連結的 id，優先保留它
+      if (curId && a.id === curId) out[prevIdx] = a;
+      continue;
+    }
+    if (a.id) byId.set(a.id, out.length);
+    byFp.set(fp, out.length);
+    out.push(a);
+  }
+  return out.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+}
+
+async function fetchRecentRunsForLinking(days = 14, curId = null) {
+  const today = todayStr(), oldest = addDays(today, -days);
+  const cacheList = () => dedupeRunCandidates((state.activities || []).filter(a => a.date >= oldest), curId);
+  if (!state.icuId || !state.icuKey || !isValidIcuId(state.icuId)) {
+    return { list: cacheList(), fromCache: true, reason: '本機尚未填妥有效的 Intervals.icu 運動員編號或 API 金鑰' };
+  }
   const auth = 'Basic ' + btoa('API_KEY:' + state.icuKey);
   const encId = encodeURIComponent(state.icuId);
-  const today = todayStr(), oldest = addDays(today, -days);
   try {
     const res = await fetchWithTimeout(`https://intervals.icu/api/v1/athlete/${encId}/activities?oldest=${oldest}&newest=${today}&_ts=${Date.now()}`, {
       headers: { Authorization: auth }, cache: 'no-store'
     }, 14000);
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const acts = await res.json();
-    if (!Array.isArray(acts)) return [];
-    return acts.filter(a => /run/i.test(a.type || '')).map(a => {
+    if (!Array.isArray(acts)) return { list: [], fromCache: false, reason: '' };
+    const mapped = acts.filter(a => /run/i.test(a.type || '')).map(a => {
       const sec = a.moving_time || a.elapsed_time || 0;
       const distKm = +((a.distance || 0) / 1000).toFixed(2);
       return {
@@ -4922,9 +5105,10 @@ async function fetchRecentRunsForLinking(days = 14) {
         feel: a.feel ?? null,
         hrZones: a.icu_hr_zone_times || null
       };
-    }).sort((a, b) => b.date.localeCompare(a.date));
+    });
+    return { list: dedupeRunCandidates(mapped, curId), fromCache: false, reason: '' };
   } catch (e) {
-    return (state.activities || []).filter(a => a.date >= oldest).sort((a, b) => b.date.localeCompare(a.date));
+    return { list: cacheList(), fromCache: true, reason: `Intervals.icu 連線失敗 (${e.message || '逾時'})，暫時顯示本機快取` };
   }
 }
 
@@ -4936,11 +5120,15 @@ async function openLinkActivityModal(wIdx, woIdx) {
   body.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);font-size:13px">正在抓取近 14 天 Intervals.icu 跑步紀錄...</div>`;
   document.getElementById('modalLinkActivity').classList.add('open');
 
-  const list = await fetchRecentRunsForLinking(14);
-  window._linkCandidates = list;
   const curId = wo.realActivity?.id || null;
+  const { list, fromCache, reason } = await fetchRecentRunsForLinking(14, curId);
+  window._linkCandidates = list;
 
-  let html = `<div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.5">選擇要配對至「<strong style="color:var(--text)">${escapeHtml(wo.title)}</strong>（${wo.date || wo.day}）」的真實跑步紀錄：</div>`;
+  let html = '';
+  if (fromCache) {
+    html += `<div class="brace-status-warn" style="margin-bottom:10px">⚠ ${escapeHtml(reason)}。請至「我 → ⚙ 設定 → 連線與同步」確認編號與金鑰後再點右上角 ↻ 重抓。</div>`;
+  }
+  html += `<div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.5">選擇要配對至「<strong style="color:var(--text)">${escapeHtml(wo.title)}</strong>（${wo.date || wo.day}）」的真實跑步紀錄：</div>`;
   if (curId) {
     html += `<button class="btn btn-danger-soft btn-sm" style="width:100%;margin-bottom:12px" onclick="unlinkActivityFromWorkout(${wIdx}, ${woIdx})">解除目前已連結的活動</button>`;
   }
@@ -6771,12 +6959,12 @@ function stripHeavyTelemetryForCloud(weeks) {
 function buildCloudGistFiles(nextRev) {
   const nowIso = new Date().toISOString();
   const core = {
-    schema: 'runcoach_v14_core',
+    schema: 'runcoach_v15_core',
     appVersion: APP_VERSION,
     rev: nextRev,
     updatedAt: nowIso,
     deviceName: getDeviceLabel(),
-    icuId: state.icuId || '',
+    icuId: isValidIcuId(state.icuId) ? (state.icuId || '') : '',
     profile: {
       userName: state.userName || '',
       age: state.age || '',
@@ -6861,11 +7049,18 @@ function buildCloudGistFiles(nextRev) {
     bucket.pastPlans.push(p);
   });
 
+  // V15 上傳前金鑰防火牆：任何欄位夾帶金鑰格式一律阻斷上傳
+  const coreScan = scanPayloadForSecrets(core, 'core');
+  if (coreScan.blocked) return { blocked: true, scan: coreScan, files: null, core };
+  for (const [yr, payload] of Object.entries(byYear)) {
+    const hScan = scanPayloadForSecrets(payload, `history_${yr}`);
+    if (hScan.blocked) return { blocked: true, scan: hScan, files: null, core };
+  }
   const files = { 'core.json': { content: JSON.stringify(core) } };
   Object.entries(byYear).forEach(([yr, payload]) => {
     files[`history_${yr}.json`] = { content: JSON.stringify(payload) };
   });
-  return { files, core };
+  return { blocked: false, files, core };
 }
 
 async function fetchGitHubApi(url, token, opts = {}) {
@@ -6944,7 +7139,7 @@ function applyCloudBundleToLocal(bundle, opts = {}) {
     if (ws.streak != null && !state.streak) state.streak = ws.streak;
     if (ws.totalDistKm != null && !state.totalDistKm) state.totalDistKm = ws.totalDistKm;
   }
-  if (c.icuId && !state.icuId) state.icuId = c.icuId;
+  if (c.icuId && isValidIcuId(c.icuId) && !state.icuId) state.icuId = c.icuId;
 
   if (c.paces) state.paces = c.paces;
   if (c.hrz) state.hrz = c.hrz;
@@ -7079,6 +7274,8 @@ async function resolveCloudConflict(choice) {
 async function connectGitHubGist(fromOnboarding = false) {
   const tokEl = document.getElementById(fromOnboarding ? 'onbGhToken' : 'inGhToken');
   const tok = (tokEl ? tokEl.value : state.ghToken || '').trim();
+  const tokChk = validateKeyPlacement('ghToken', tok);
+  if (!tokChk.ok) { toast(tokChk.msg); return; }
   state.ghToken = tok;
   saveState();
   const statusEl = document.getElementById(fromOnboarding ? 'onbGhHint' : 'cloudSyncStatus');
@@ -7134,7 +7331,9 @@ async function connectGitHubGist(fromOnboarding = false) {
       }
     } else {
       // 找不到既有 Gist → 自動建立 Private Gist 並上傳目前設定
-      const { files } = buildCloudGistFiles(1);
+      const built = buildCloudGistFiles(1);
+      if (built.blocked) throw new Error(`安全攔截：${built.scan.path} 偵測到 ${built.scan.reason}，已中止上傳！`);
+      const files = built.files;
       const createRes = await fetchGitHubApi('https://api.github.com/gists', tok, {
         method: 'POST',
         body: JSON.stringify({
@@ -7187,7 +7386,9 @@ async function pushToGitHubGist(opts = {}) {
       }
     }
     const nextRev = Math.max(remoteRev, state.cloudBaseRev || 0) + 1;
-    const { files } = buildCloudGistFiles(nextRev);
+    const built = buildCloudGistFiles(nextRev);
+    if (built.blocked) throw new Error(`安全攔截：${built.scan.path} 偵測到 ${built.scan.reason}，已中止上傳！`);
+    const files = built.files;
     const patchRes = await fetchGitHubApi(`https://api.github.com/gists/${state.ghGistId}`, tok, {
       method: 'PATCH',
       body: JSON.stringify({ files })
@@ -7409,7 +7610,7 @@ function renderOnboardingModal() {
 
       <div class="sec-title">Intervals.icu 連線</div>
       <div class="card">
-        <div class="field-group"><label>運動員編號 (Athlete ID)</label><input class="field-input" id="onbIcuId" name="onb_ath" type="text" autocomplete="off" spellcheck="false" value="${escapeHtml(onbDraft.icuId)}" placeholder="例如：i856332"></div>
+        <div class="field-group"><label>運動員編號 (Athlete ID)</label><input class="field-input" id="onbIcuId" name="onb_ath" type="text" readonly onpointerdown="this.removeAttribute('readonly')" onfocus="this.removeAttribute('readonly')" autocomplete="off" autocorrect="off" autocapitalize="off" data-lpignore="true" data-1p-ignore="true" spellcheck="false" value="${escapeHtml(onbDraft.icuId || '0')}" placeholder="填 0（自動對應本人）或 i 開頭編號"></div>
         <div class="field-group"><label>Intervals.icu API 金鑰</label><div class="secret-wrap"><input class="field-input secret-input masked" id="onbIcuKey" name="onb_icu_tok" type="text" readonly onpointerdown="this.removeAttribute('readonly')" onfocus="this.removeAttribute('readonly')" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" spellcheck="false" value="${escapeHtml(onbDraft.icuKey)}" placeholder="貼上 Intervals.icu API Key"><button type="button" class="secret-toggle" onclick="toggleSecretField('onbIcuKey',this)">👁</button></div></div>
         <button type="button" class="btn btn-green btn-sm" style="width:100%" id="btnOnbSync" onclick="onbSyncIcu()">立即同步基本資料與跑量</button>
         <div id="onbSyncHint" style="font-size:11.5px;color:var(--muted);margin-top:7px">${state.lastSync ? `已同步（${state.activities.length} 筆跑步 · 門檻 ${state.paces.t || '--'}）` : '選填：也可先略過直接手動設定計畫'}</div>
@@ -7499,10 +7700,15 @@ function renderOnboardingModal() {
 }
 
 function captureOnbStep1() {
-  onbDraft.ghToken = (document.getElementById('onbGhToken')?.value || '').trim();
-  onbDraft.icuId = (document.getElementById('onbIcuId')?.value || '').trim();
-  onbDraft.icuKey = (document.getElementById('onbIcuKey')?.value || '').trim();
-  onbDraft.geminiKey = (document.getElementById('onbGemKey')?.value || '').trim();
+  const rawGh = (document.getElementById('onbGhToken')?.value || '').trim();
+  const rawId = (document.getElementById('onbIcuId')?.value || '').trim();
+  const rawIcuK = (document.getElementById('onbIcuKey')?.value || '').trim();
+  const rawGem = (document.getElementById('onbGemKey')?.value || '').trim();
+  onbDraft.ghToken = validateKeyPlacement('ghToken', rawGh).ok ? rawGh : '';
+  onbDraft.icuId = validateKeyPlacement('icuId', rawId).ok ? (rawId || '0') : '0';
+  onbDraft.icuKey = validateKeyPlacement('icuKey', rawIcuK).ok ? rawIcuK : '';
+  onbDraft.geminiKey = validateKeyPlacement('geminiKey', rawGem).ok ? rawGem : '';
+  if (!validateKeyPlacement('icuId', rawId).ok) toast(validateKeyPlacement('icuId', rawId).msg);
   onbDraft.userName = (document.getElementById('onbName')?.value || '').trim();
   onbDraft.sex = document.getElementById('onbSex')?.value || '';
   onbDraft.birthdate = document.getElementById('onbBirth')?.value || '';
@@ -7829,10 +8035,15 @@ async function fetchIcuJson(url, auth) {
 
 async function syncIntervalsICU(opts = {}) {
   const isSilent = Boolean(opts && opts.silent);
-  const id = (document.getElementById('inIcuId')?.value || state.icuId || '').trim();
-  const key = (document.getElementById('inIcuKey')?.value || state.icuKey || '').trim();
+  const rawId = (document.getElementById('inIcuId')?.value || state.icuId || '0').trim() || '0';
+  const rawKey = (document.getElementById('inIcuKey')?.value || state.icuKey || '').trim();
+  const idChk = validateKeyPlacement('icuId', rawId);
+  if (!idChk.ok) { if (!isSilent) toast(idChk.msg); return; }
+  const keyChk = validateKeyPlacement('icuKey', rawKey);
+  if (!keyChk.ok) { if (!isSilent) toast(keyChk.msg); return; }
+  const id = rawId, key = rawKey;
   state.icuId = id; state.icuKey = key; saveState();
-  if (!id || !key) { if (!isSilent) toast('請先填入 Athlete ID 與 API Key'); return; }
+  if (!id || !key) { if (!isSilent) toast('請先填入 Athlete ID（可填 0）與 API Key'); return; }
 
   const status = document.getElementById('syncStatus');
   status.textContent = '同步基本資料、跑步紀錄與恢復指標中...';
@@ -8099,6 +8310,14 @@ function bindAutoSave() {
 
   const commitField = (el, key) => {
     let val = el.value.trim ? el.value.trim() : el.value;
+    if (key === 'icuId' || key === 'icuKey' || key === 'ghToken' || key === 'geminiKey') {
+      const chk = validateKeyPlacement(key, val);
+      if (!chk.ok) {
+        toast(chk.msg);
+        el.value = state[key] || (key === 'icuId' ? '0' : '');
+        return;
+      }
+    }
     if (key === 'lat' || key === 'lon') val = Number(val) || (key === 'lat' ? 22.9997 : 120.2270);
     if (key === 'geminiPreferredModel') resetGeminiCache(false);
     if (key === 'raceDate') {
@@ -8203,10 +8422,13 @@ document.getElementById('btnRefreshLinkActs').addEventListener('click', () => {
   if (linkModalContext) openLinkActivityModal(linkModalContext.wIdx, linkModalContext.woIdx);
 });
 
-document.getElementById('btnSaveGeminiKey').addEventListener('click', () => { state.geminiKey = document.getElementById('inGeminiKey').value.trim(); saveState(); renderSettingsTab(); toast(state.geminiKey ? '已儲存 AI 教練金鑰' : '已清除金鑰'); });
+document.getElementById('btnSaveGeminiKey').addEventListener('click', () => { const v = document.getElementById('inGeminiKey').value.trim(); const chk = validateKeyPlacement('geminiKey', v); if (!chk.ok) { toast(chk.msg); return; } state.geminiKey = v; saveState(); renderSettingsTab(); toast(state.geminiKey ? '已儲存 AI 教練金鑰' : '已清除金鑰'); });
 document.getElementById('btnClearGeminiKey').addEventListener('click', () => { state.geminiKey = ''; document.getElementById('inGeminiKey').value = ''; resetGeminiCache(true); renderSettingsTab(); toast('已清除 AI 教練金鑰與模型快取'); });
 document.getElementById('btnTestGeminiKey').addEventListener('click', async () => {
-  state.geminiKey = document.getElementById('inGeminiKey').value.trim(); saveState();
+  const v = document.getElementById('inGeminiKey').value.trim();
+  const chk = validateKeyPlacement('geminiKey', v);
+  if (!chk.ok) { toast(chk.msg); return; }
+  state.geminiKey = v; saveState();
   const st = document.getElementById('geminiKeyStatus'); st.textContent = '測試連線中...';
   const res = await callGemini('請只回覆四個字：連線成功', { forceRediscover: true });
   const attTxt = (res.attempts && res.attempts.length) ? `<br><span style="color:var(--muted)">嘗試軌跡：${res.attempts.map(a=>`${a.model}(${a.status})`).join(' → ')}</span>` : '';
@@ -8244,7 +8466,7 @@ document.getElementById('inBackupFile').addEventListener('change', (e) => {
   if (f) importBackupJsonFile(f);
   e.target.value = '';
 });
-document.getElementById('btnResetAll').addEventListener('click', () => { if (!confirm('確定要清除所有本機資料嗎？（不會刪除 GitHub 雲端 Gist）')) return; localStorage.removeItem(STORAGE_KEY); state = emptyState(); pendingCloudConflict = null; closeModal('modalMeSettings'); renderAll(); openOnboardingModal(1, 'onboarding'); toast('已清空並重啟引導'); });
+document.getElementById('btnResetAll').addEventListener('click', () => { if (!confirm('確定要清除所有本機資料嗎？（不會刪除 GitHub 雲端 Gist）')) return; localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(AUTH_BACKUP_KEY); state = emptyState(); pendingCloudConflict = null; closeModal('modalMeSettings'); renderAll(); openOnboardingModal(1, 'onboarding'); toast('已清空並重啟引導'); });
 document.getElementById('btnOpenAI').addEventListener('click', () => { renderChat(); document.getElementById('modalAI').classList.add('open'); });
 document.getElementById('btnSendChat').addEventListener('click', sendChat);
 document.getElementById('chatInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendChat(); });
@@ -8356,10 +8578,15 @@ window.runCoachSelfCheck = function() {
     const isCold = detectColdStartPeriod('2026-11-01', { count: 16, dist: 208.9, ctlStart: 0, ctlEnd: 24 }, 'monthly');
     results.push({ case: 'ctl_cold_start_detected', isCold, pass: isCold === true });
 
-    // 4) Cloud Gist split files exclude secrets
+    // 4) Cloud Gist split files exclude secrets + v15 secret firewall
     const built = buildCloudGistFiles(2);
     const coreTxt = built.files['core.json'].content;
-    results.push({ case: 'gist_excludes_secrets', pass: !coreTxt.includes('ghToken') && !coreTxt.includes('geminiKey') && !coreTxt.includes('icuKey') });
+    const fwBlock = scanPayloadForSecrets({ note: 'AQ.Ab8RN6TestSecretKey123456' }, 'test');
+    const idReject = !validateKeyPlacement('icuId', 'AQ.Ab8RN6TestSecretKey123456').ok && validateKeyPlacement('icuId', '0').ok && validateKeyPlacement('icuId', 'i856332').ok;
+    const dedupOk = dedupeRunCandidates([{ id:'a1', date:'2026-12-23', distKm:15.61, durationMin:100, load:123 }, { id:'a2', date:'2026-12-23', distKm:15.61, durationMin:100, load:123 }]).length === 1;
+    results.push({ case: 'gist_excludes_secrets', pass: !built.blocked && !coreTxt.includes('ghToken') && !coreTxt.includes('geminiKey') && !coreTxt.includes('icuKey') });
+    results.push({ case: 'v15_secret_firewall_and_icuid_guard', pass: fwBlock.blocked && idReject });
+    results.push({ case: 'v15_link_activity_dedupe', pass: dedupOk });
 
     // 5) streams.csv parser
     const csvParsed = parseStreamsCsv('time,heartrate,velocity_smooth,cadence,stance_time,vertical_oscillation\n0,120,2.5,85,250,82\n1,125,2.6,86,248,80\n2,130,2.7,87,245,79');
@@ -8392,13 +8619,18 @@ renderAll();
 setSlide(0);
 // 啟動時自動背景比對 GitHub 雲端與刷新 Intervals.icu 恢復指標
 if (state.ghToken && state.ghGistId) {
-  checkCloudSyncOnForeground();
+  if (!state.weeks || !state.weeks.length) {
+    // 主存檔若被瀏覽器清理但輕量金鑰備份仍在，直接從雲端無縫還原，不跳回初始設定
+    pullFromGitHubGist({ force: true, manual: false });
+  } else {
+    checkCloudSyncOnForeground();
+  }
 }
 if (state.icuId && state.icuKey) {
   checkIcuAutoSyncOnForeground();
 }
-// 首次開啟空程式自動彈出 2 頁引導精靈
-if (!state.onboardingDone && (!state.weeks || !state.weeks.length)) {
+// 僅在完全沒有計畫且沒有雲端連線憑證時，才彈出初次引導精靈
+if (!state.onboardingDone && (!state.weeks || !state.weeks.length) && !(state.ghToken && state.ghGistId)) {
   openOnboardingModal(1, 'onboarding');
 }
 </script>
