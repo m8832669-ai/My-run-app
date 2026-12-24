@@ -71,8 +71,9 @@
   .sync-dot.ok { background: var(--green); box-shadow: 0 0 6px var(--green); }
   .sync-dot.busy { background: var(--amber); }
   .sync-dot.err { background: var(--red); }
-  .icon-btn { width: 34px; height: 34px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; color: var(--text); font-size: 15px; }
-  .icon-btn:active { transform: scale(0.95); }
+  .icon-btn { width: 40px; height: 40px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; color: var(--text); font-size: 18px; position: relative; flex-shrink: 0; }
+  .icon-btn::after { content: ''; position: absolute; inset: -4px; }
+  .icon-btn:active { transform: scale(0.94); }
 
   .tab-page { display: none; animation: fadeIn 0.2s ease; }
   .tab-page.active { display: block; }
@@ -456,6 +457,9 @@
   #modalCloudConflict { z-index: 122; }
   .modal-inner { max-width: 480px; margin: 0 auto; }
   .modal-topbar { display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: rgba(7,9,13,0.92); backdrop-filter: blur(10px); padding: 8px 0 14px; z-index: 10; }
+  .modal-topbar .icon-btn { width: 46px; height: 46px; font-size: 24px; font-weight: 700; line-height: 1; border-color: var(--border-strong); }
+  .modal-topbar .icon-btn::after { content: ''; position: absolute; inset: -6px; }
+  .modal-topbar .kmenu-pop { top: 54px; }
   .modal-title { font-size: 17px; font-weight: 800; }
 
   .chat-modal { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 110; flex-direction: column; }
@@ -934,7 +938,7 @@
   <header class="topbar" id="mainTopbar">
     <div class="brand">
       <img src="Icon.JPEG" alt="RunCoach" onerror="this.style.display='none'">
-      <span>RunCoach</span><span style="font-size:10px;font-weight:700;color:var(--green);background:var(--green-soft);padding:2px 6px;border-radius:6px;border:1px solid var(--green-border)">v15.3</span>
+      <span>RunCoach</span><span style="font-size:10px;font-weight:700;color:var(--green);background:var(--green-soft);padding:2px 6px;border-radius:6px;border:1px solid var(--green-border)">v15.3.1</span>
     </div>
     <div class="topbar-right">
       <div class="sync-pill" id="topSyncPill"><span class="sync-dot" id="topSyncDot"></span><span id="topSyncTxt">待連線</span></div>
@@ -1194,7 +1198,7 @@
     <div class="modal-topbar">
       <button class="icon-btn" onclick="closeModal('modalMeSettings')">‹</button>
       <div class="modal-title">設定</div>
-      <div style="width:34px"></div>
+      <div style="width:46px"></div>
     </div>
     <div class="sec-title">帳號與個人資料</div>
     <div class="card">
@@ -1336,7 +1340,7 @@
     <div class="modal-topbar">
       <button class="icon-btn" onclick="closeModal('modalAccount')">‹</button>
       <div class="modal-title">帳號與身體資料</div>
-      <div style="width:34px"></div>
+      <div style="width:46px"></div>
     </div>
     <div class="card">
       <div class="field-group"><label>名稱</label><input class="field-input" id="accName" type="text"></div>
@@ -1358,7 +1362,7 @@
     <div class="modal-topbar">
       <button class="icon-btn" onclick="closeModal('modalShoes')">‹</button>
       <div class="modal-title">跑鞋管理</div>
-      <div style="width:34px"></div>
+      <div style="width:46px"></div>
     </div>
     <div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.5">新增跑鞋時只需填寫「初始里程」，之後每當對應課表標記為完成，系統會自動累加里程。</div>
     <div id="shoesListBox"></div>
@@ -1412,7 +1416,7 @@
 <div class="modal-overlay" id="modalReorder" style="padding-bottom:96px">
   <div class="modal-inner">
     <div class="modal-topbar">
-      <div style="width:34px"></div>
+      <div style="width:46px"></div>
       <div class="modal-title">調換本週課表</div>
       <button class="icon-btn" onclick="closeReorderDiscard()">✕</button>
     </div>
@@ -1428,7 +1432,7 @@
     <div class="modal-topbar">
       <button class="icon-btn" onclick="closeModal('modalPaces')">‹</button>
       <div class="modal-title">我的配速</div>
-      <div style="width:34px"></div>
+      <div style="width:46px"></div>
     </div>
     <div id="efSuggestionBox"></div>
     <div class="card">
@@ -1456,7 +1460,7 @@
     <div class="modal-topbar">
       <button class="icon-btn" onclick="closeModal('modalHRZ')">‹</button>
       <div class="modal-title">心率區間</div>
-      <div style="width:34px"></div>
+      <div style="width:46px"></div>
     </div>
     <div class="card">
       <div style="font-size:12px;color:var(--green);font-weight:700;margin-bottom:10px" id="hrzMethodBadge">目前計算方式：尚未同步</div>
@@ -1475,7 +1479,7 @@
     <div class="modal-topbar">
       <button class="icon-btn" onclick="closeModal('modalPastPlan')">‹</button>
       <div class="modal-title" id="pastPlanModalTitle">過去計畫</div>
-      <div style="width:34px"></div>
+      <div style="width:46px"></div>
     </div>
     <div id="modalPastPlanBody"></div>
   </div>
@@ -1485,7 +1489,7 @@
     <div class="modal-topbar">
       <button class="icon-btn" onclick="closeModal('modalReview')">‹</button>
       <div class="modal-title" id="reviewModalTitle">訓練回顧</div>
-      <div style="width:34px"></div>
+      <div style="width:46px"></div>
     </div>
     <div id="modalReviewBody"></div>
   </div>
@@ -1496,7 +1500,7 @@
 <div class="modal-overlay" id="modalDeleteBRace">
   <div class="modal-inner">
     <div class="modal-topbar">
-      <div style="width:34px"></div>
+      <div style="width:46px"></div>
       <div class="modal-title">取消 B 級賽事</div>
       <button class="icon-btn" onclick="closeModal('modalDeleteBRace')">✕</button>
     </div>
@@ -1514,7 +1518,7 @@
 <div class="modal-overlay" id="modalCloudConflict">
   <div class="modal-inner">
     <div class="modal-topbar">
-      <div style="width:34px"></div>
+      <div style="width:46px"></div>
       <div class="modal-title">雲端同步衝突比對</div>
       <button class="icon-btn" onclick="closeModal('modalCloudConflict')">✕</button>
     </div>
@@ -1550,7 +1554,7 @@ window.onerror = function(msg, url, line) {
 const STORAGE_KEY = 'runcoach_v9';
 const AUTH_BACKUP_KEY = 'rc_auth_backup_v15';
 const LOCAL_SECRETS_KEY = 'rc_local_secrets';
-const APP_VERSION = 'v15.3';
+const APP_VERSION = 'v15.3.1';
 let cachedGeminiModels = [];
 
 function emptyState() {
@@ -2591,10 +2595,12 @@ function getAIStylePromptDirective() {
   return `\n【跑者偏好的教練風格校正（務必遵守）】${parts.join('；')}。`;
 }
 
-/* ==================== SCIENTIFIC SCHEDULING ENGINE (V15.3) ==================== */
-function computePhaseAllocation(totalWeeks) {
+/* ==================== SCIENTIFIC SCHEDULING ENGINE (V15.3.1) ==================== */
+function computePhaseAllocation(totalWeeks, raceType = 'FM') {
   if (totalWeeks <= 2) return { base: 0, build: 0, specific: 0, taper: totalWeeks };
-  if (totalWeeks <= 4) return { base: 0, build: 0, specific: totalWeeks - 2, taper: 2 };
+  // 短備賽期（全馬 <=6 週、半馬 <=4 週）：直接切專項＋2 週減量，不再硬塞建構週
+  const directSpecMax = raceType === 'HM' ? 4 : 6;
+  if (totalWeeks <= directSpecMax) return { base: 0, build: 0, specific: totalWeeks - 2, taper: 2 };
   if (totalWeeks <= 7) { const t = 2, r = totalWeeks - t, b = r <= 2 ? 1 : 2; return { base: 0, build: b, specific: r - b, taper: t }; }
   if (totalWeeks <= 10) { const t = 2, ba = totalWeeks >= 9 ? totalWeeks - 8 : 0, r = totalWeeks - t - ba, b = Math.ceil(r / 2); return { base: ba, build: b, specific: r - b, taper: t }; }
   if (totalWeeks <= 13) return { base: totalWeeks - 9, build: 4, specific: 3, taper: 2 };
@@ -2602,18 +2608,28 @@ function computePhaseAllocation(totalWeeks) {
   return { base: totalWeeks - 13, build: 7, specific: 4, taper: 2 };
 }
 
+// v15.3.1 由下而上單次時間上限表（對齊 Kotcha 2h45 長跑 / 100' 主品質，次品質 <= 主品質，廢除固定 km 封頂）
 function getIntensityParams(intensity) {
   if (intensity === 'steady') return {
-    label: 'Easy', slope: 1.05, deloadCycle: 3, capMult: 0.85, durScale: 0.88,
-    lrStep: 1.4, easyMinMin: 30, easyMaxMin: 55, peakFloorMult: 1.08, wkGain: 0.0030, maxGain: 0.075
+    label: 'Easy', slope: 1.05, deloadCycle: 3, durScale: 0.88,
+    lrStep: 1.4,
+    longCapMinFM: 150, longCapMinHM: 110, longAbsCapMinFM: 165, longAbsCapMinHM: 125,
+    qCapMin: 80, easyMinMin: 30, easyMaxMin: 65,
+    peakFloorMult: 1.08, wkGain: 0.0030, maxGain: 0.075
   };
   if (intensity === 'intense') return {
-    label: 'Hard', slope: 1.09, deloadCycle: 4, capMult: 1.15, durScale: 1.12,
-    lrStep: 2.2, easyMinMin: 30, easyMaxMin: 75, peakFloorMult: 1.20, wkGain: 0.0060, maxGain: 0.155
+    label: 'Hard', slope: 1.09, deloadCycle: 4, durScale: 1.12,
+    lrStep: 2.2,
+    longCapMinFM: 165, longCapMinHM: 120, longAbsCapMinFM: 180, longAbsCapMinHM: 135,
+    qCapMin: 100, easyMinMin: 30, easyMaxMin: 85,
+    peakFloorMult: 1.20, wkGain: 0.0060, maxGain: 0.155
   };
   return {
-    label: 'Normal', slope: 1.07, deloadCycle: 4, capMult: 1.00, durScale: 1.00,
-    lrStep: 1.8, easyMinMin: 30, easyMaxMin: 65, peakFloorMult: 1.14, wkGain: 0.0045, maxGain: 0.115
+    label: 'Normal', slope: 1.07, deloadCycle: 4, durScale: 1.00,
+    lrStep: 1.8,
+    longCapMinFM: 165, longCapMinHM: 120, longAbsCapMinFM: 180, longAbsCapMinHM: 135,
+    qCapMin: 90, easyMinMin: 30, easyMaxMin: 75,
+    peakFloorMult: 1.14, wkGain: 0.0045, maxGain: 0.115
   };
 }
 
@@ -2662,31 +2678,141 @@ function isLatePhase(weekInPhase, totalPhaseWeeks) {
   return weekInPhase >= Math.ceil(totalPhaseWeeks * 0.6);
 }
 
-// v15.3 專項期清池 ＋ 賽前紅線（全馬 <=3 週拿掉乳酸清除，半馬 <=2 週；專項期徹底拿掉 400m/800m 與細碎短交替）
-function getWeekdayQualityPool(tier, phase, late, weeksToRace = 99, raceType = 'FM') {
+// v15.3.1 四大目的桶定義（有氧打底 / 門檻排酸 / 天花板速度 / 馬配經濟與喚醒）
+const QUALITY_PURPOSE_BUCKETS = {
+  aerobic:   ['progression_light', 'progression', 'fartlek_light'],
+  threshold: ['sub_t_bridge', 'sub_threshold', 'cruise_intervals', 'tempo_short', 'tempo_lt', 'alternations_float'],
+  ceiling:   ['int_400', 'int_800', 'vo2max_bridge'],
+  marathon:  ['mp_micro_adapt', 'mp_adapt_short', 'mp_intervals', 'mp_adapt', 'taper_dual_sharpen', 'taper_mp_maintain', 'race_shakeout']
+};
+
+function getRoleBucket(role) {
+  for (const [bucket, list] of Object.entries(QUALITY_PURPOSE_BUCKETS)) {
+    if (list.includes(role)) return bucket;
+  }
+  return 'threshold';
+}
+
+// 依階段、Tier 與距賽紅線組出允許的目的桶清單：
+// 硬紅線：全馬距賽 <=6 週（半馬 <=4 週）或建構後期，自動封鎖 ceiling 桶（400m / 800m / VO2max）
+// 專項尾段：全馬距賽 <=3 週（半馬 <=2 週），拿掉乳酸清除，全面收斂為大塊 MP 區塊
+function getWeekdayQualityBucketPlan(tier, phase, late, weeksToRace = 99, raceType = 'FM') {
+  const speedCutoff = raceType === 'HM' ? 4 : 6;
   const altCutoff = raceType === 'HM' ? 2 : 3;
+  const allowCeiling = !late && weeksToRace > speedCutoff;
+
   if (phase === 'base') {
-    if (tier === 1) return late ? ['fartlek_light', 'progression_light'] : ['progression_light'];
-    if (tier === 2) return late ? ['sub_t_bridge', 'fartlek_light', 'progression'] : ['progression'];
-    return late ? ['sub_t_bridge', 'fartlek_light', 'progression'] : ['progression'];
-  }
-  if (phase === 'build') {
-    if (tier === 1) return late ? ['mp_micro_adapt', 'tempo_short', 'progression'] : ['progression', 'tempo_short'];
-    if (tier === 2) return ['sub_threshold', 'alternations_float', 'int_400', 'cruise_intervals', 'tempo_lt', 'int_800'];
-    return ['sub_threshold', 'alternations_float', 'int_400', 'cruise_intervals', 'tempo_lt', 'int_800', 'vo2max_bridge'];
-  }
-  if (phase === 'specific') {
-    if (tier === 1) return ['mp_adapt_short'];
-    if (weeksToRace <= altCutoff) {
-      // 專項尾段（全馬賽前 <=3 週／半馬 <=2 週）：拿掉乳酸清除，相變為大塊 MP 區塊
-      return ['mp_intervals', 'mp_adapt'];
+    if (tier === 1) {
+      return late
+        ? [{ bucket: 'aerobic', roles: ['fartlek_light', 'progression_light'] }]
+        : [{ bucket: 'aerobic', roles: ['progression_light'] }];
     }
-    // 專項前～中段（賽前 8–4 週）：無 400m/800m 與短交替，僅留大塊 MP ＋ 長段緊浮動乳酸清除
-    return ['mp_intervals', 'alternations_float', 'mp_adapt'];
+    if (tier === 2) {
+      return late
+        ? [{ bucket: 'threshold', roles: ['sub_t_bridge'] }, { bucket: 'aerobic', roles: ['fartlek_light', 'progression'] }]
+        : [{ bucket: 'aerobic', roles: ['progression'] }];
+    }
+    return late
+      ? [{ bucket: 'threshold', roles: ['sub_t_bridge', 'alternations_float'] }, { bucket: 'aerobic', roles: ['fartlek_light', 'progression'] }]
+      : [{ bucket: 'aerobic', roles: ['progression'] }];
   }
-  if (phase === 'taper') return tier === 3 ? ['taper_dual_sharpen'] : ['taper_mp_maintain'];
-  if (phase === 'race') return ['race_shakeout'];
+
+  if (phase === 'build') {
+    if (tier === 1) {
+      return late
+        ? [{ bucket: 'marathon', roles: ['mp_micro_adapt'] }, { bucket: 'threshold', roles: ['tempo_short'] }, { bucket: 'aerobic', roles: ['progression'] }]
+        : [{ bucket: 'aerobic', roles: ['progression'] }, { bucket: 'threshold', roles: ['tempo_short'] }];
+    }
+    if (tier === 2) {
+      if (allowCeiling) {
+        return [
+          { bucket: 'threshold', roles: ['sub_threshold', 'alternations_float', 'cruise_intervals', 'tempo_lt'] },
+          { bucket: 'ceiling', roles: ['int_400', 'int_800'] }
+        ];
+      }
+      return [
+        { bucket: 'threshold', roles: ['sub_threshold', 'cruise_intervals', 'alternations_float', 'tempo_lt'] },
+        { bucket: 'marathon', roles: ['mp_intervals'] }
+      ];
+    }
+    // Tier 3：建構前段開 vo2max_bridge 速度橋樑，建構後期或距賽 <= 6 週即刻封鎖短間歇轉向門檻＋MP
+    if (allowCeiling) {
+      return [
+        { bucket: 'threshold', roles: ['sub_threshold', 'alternations_float', 'cruise_intervals', 'tempo_lt'] },
+        { bucket: 'ceiling', roles: ['int_800', 'vo2max_bridge', 'int_400'] }
+      ];
+    }
+    return [
+      { bucket: 'threshold', roles: ['sub_threshold', 'cruise_intervals', 'alternations_float', 'tempo_lt'] },
+      { bucket: 'marathon', roles: ['mp_intervals'] }
+    ];
+  }
+
+  if (phase === 'specific') {
+    if (tier === 1) return [{ bucket: 'marathon', roles: ['mp_adapt_short'] }];
+    if (weeksToRace <= altCutoff) {
+      return [{ bucket: 'marathon', roles: ['mp_intervals', 'mp_adapt'] }];
+    }
+    if (tier === 2) {
+      return [
+        { bucket: 'marathon', roles: ['mp_intervals', 'mp_adapt'] },
+        { bucket: 'threshold', roles: ['alternations_float'] }
+      ];
+    }
+    return [
+      { bucket: 'marathon', roles: ['mp_intervals', 'mp_adapt'] },
+      { bucket: 'threshold', roles: ['alternations_float', 'cruise_intervals'] }
+    ];
+  }
+
+  if (phase === 'taper') {
+    return [{ bucket: 'marathon', roles: tier === 3 ? ['taper_dual_sharpen'] : ['taper_mp_maintain'] }];
+  }
+  if (phase === 'race') {
+    return [{ bucket: 'marathon', roles: ['race_shakeout'] }];
+  }
   return [];
+}
+
+function getWeekdayQualityPool(tier, phase, late, weeksToRace = 99, raceType = 'FM') {
+  return getWeekdayQualityBucketPlan(tier, phase, late, weeksToRace, raceType).flatMap(b => b.roles);
+}
+
+function pickQualityFromBuckets({ bucketPlan, phase, phaseBucketCursor, bucketCursor, lastWeekdayQ, lastBucket, usedThisWeekRoles, usedThisWeekBuckets, blockCeiling }) {
+  const usable = bucketPlan.filter(b => b.roles.length > 0 && !(blockCeiling && b.bucket === 'ceiling'));
+  if (!usable.length) return null;
+
+  // 若當週已抽過某桶且有其他桶可用，優先錯開目的桶（讓週三與週五目的互補）
+  const pickOrder = [];
+  const startIdx = (phaseBucketCursor[phase] || 0) % usable.length;
+  for (let i = 0; i < usable.length; i++) {
+    pickOrder.push(usable[(startIdx + i) % usable.length]);
+  }
+  pickOrder.sort((a, b) => {
+    const aUsedW = usedThisWeekBuckets.has(a.bucket) ? 1 : 0;
+    const bUsedW = usedThisWeekBuckets.has(b.bucket) ? 1 : 0;
+    if (aUsedW !== bUsedW) return aUsedW - bUsedW;
+    const aIsCeilRepeat = (a.bucket === 'ceiling' && lastBucket === 'ceiling') ? 1 : 0;
+    const bIsCeilRepeat = (b.bucket === 'ceiling' && lastBucket === 'ceiling') ? 1 : 0;
+    return aIsCeilRepeat - bIsCeilRepeat;
+  });
+
+  const chosenBucketObj = pickOrder[0];
+  phaseBucketCursor[phase] = (phaseBucketCursor[phase] || 0) + 1;
+  const bKey = chosenBucketObj.bucket;
+  const roles = chosenBucketObj.roles;
+  let cursor = bucketCursor[bKey] || 0;
+  let picked = roles[cursor % roles.length];
+  cursor++;
+  for (let g = 0; g < roles.length; g++) {
+    const clash = (roles.length > 1) && (picked === lastWeekdayQ || usedThisWeekRoles.has(picked));
+    if (clash) {
+      picked = roles[cursor % roles.length];
+      cursor++;
+    } else break;
+  }
+  bucketCursor[bKey] = cursor;
+  return { role: picked, bucket: bKey };
 }
 
 function getWeekendLongRunType(tier, phase, late, isQualityLrWeek, isDeload) {
@@ -2723,7 +2849,7 @@ function getPlanPaceSet(st) {
   };
 }
 
-// ==================== V15.3: 3 DETERMINISTIC INTERVAL SPLITTERS ====================
+// ==================== V15.3.1: 3 DETERMINISTIC INTERVAL SPLITTERS ====================
 
 // 切分器 A：延長單段優先 (EXTENSION_FIRST) — Sub-T / 巡航 T / MP 間歇
 function splitExtensionFirst(W, dMin, dMax, progressP, step, nMin, nMax, prevState = null, dCapFloor = null) {
@@ -2741,9 +2867,9 @@ function splitExtensionFirst(W, dMin, dMax, progressP, step, nMin, nMax, prevSta
       const tot = N * d;
       if (prevState) {
         const { n: pN, d: pd, tot: ptot } = prevState;
-        if (tot > Math.max(ptot * 1.20, ptot + 6)) continue;
+        if (tot > Math.max(ptot * 1.22, ptot + 8)) continue;
         if (tot < ptot * 0.90) continue;
-        if (d > pd + 4) continue;
+        if (d > pd + 5) continue;
         if (d < pd && N <= pN) continue;
         if (d < pd - 2) continue;
       }
@@ -2767,7 +2893,6 @@ function splitTimeGatedVO2(targetKm, vo2Sec, mode = 'long') {
   if (mode === '400') {
     const repSec = 0.4 * vo2Sec;
     if (repSec > 165) {
-      // 超慢速退回時間制 90 秒
       const n = Math.max(6, Math.min(12, Math.round(targetKm / 0.35)));
       return { isTimeBased: true, sets: n > 8 ? [Math.ceil(n / 2), Math.floor(n / 2)] : [n], totalReps: n, unitLabel: '90 秒 @ VO2max', restLabel: '90 秒輕鬆慢跑', repMin: 1.5, restMin: 1.5, setBreakMin: 3 };
     }
@@ -2776,14 +2901,12 @@ function splitTimeGatedVO2(targetKm, vo2Sec, mode = 'long') {
     return { isTimeBased: false, distM: 400, sets, totalReps: n, unitLabel: '400m @ VO2max', restLabel: '200m 或 90 秒輕鬆慢跑', repMin: repSec / 60, restMin: 1.5, setBreakMin: 3 };
   }
 
-  // 長 VO2max 候選池補入 600m，單趟時間嚴格過濾 [120s, 300s]
   const pool = [600, 800, 1000, 1200];
   const valid = pool.filter(L => {
     const t = (L / 1000) * vo2Sec;
     return t >= 120 && t <= 300;
   });
   if (!valid.length) {
-    // 若連 600m 都超標，自動退回時間制 3–4 分鐘
     const durM = vo2Sec >= 370 ? 3 : 4;
     const estKmPerRep = (durM * 60) / vo2Sec;
     const n = Math.max(4, Math.min(6, Math.round(targetKm / estKmPerRep)));
@@ -2791,7 +2914,6 @@ function splitTimeGatedVO2(targetKm, vo2Sec, mode = 'long') {
     return { isTimeBased: true, sets: [n], totalReps: n, unitLabel: `${durM} 分鐘 @ VO2max`, restLabel: `${rMin} 分鐘慢跑恢復`, repMin: durM, restMin: rMin, setBreakMin: 3 };
   }
 
-  // 優先挑選不超過單組上限 6 趟的距離（例：6×800m=4.8km 升到 5.0km 時優先切換 5×1000m）
   const setCap = 6;
   let chosenL = valid.includes(800) ? 800 : valid[0];
   let n = Math.max(4, Math.min(10, Math.round((targetKm * 1000) / chosenL)));
@@ -2802,7 +2924,7 @@ function splitTimeGatedVO2(targetKm, vo2Sec, mode = 'long') {
       n = Math.round((targetKm * 1000) / chosenL);
     }
   }
-  const sets = n > setCap ? [Math.ceil(n / 2), Math.floor(n / 2)] : [n]; // 非對稱拆組如 4+3，不硬湊 8 趟
+  const sets = n > setCap ? [Math.ceil(n / 2), Math.floor(n / 2)] : [n];
   const repMin = ((chosenL / 1000) * vo2Sec) / 60;
   const restMin = Math.max(1.5, Math.min(3.0, +(repMin * 0.65).toFixed(1)));
   return {
@@ -2816,9 +2938,9 @@ function splitTimeGatedVO2(targetKm, vo2Sec, mode = 'long') {
 // 切分器 C：快慢耦合升檔 (ALTERNATION_COUPLING) — 乳酸清除／交替跑（統一時間制）
 const ALT_GEARS = [[2, 2], [3, 2], [4, 3], [5, 3]];
 
-function splitAlternationsCoupling(T_target, prevState = null, minGearIdx = 0, maxN = 8) {
+function splitAlternationsCoupling(T_target, prevState = null, minGearIdx = 0, maxN = 8, isDeload = false) {
   let allowedGears = [];
-  if (!prevState) {
+  if (!prevState || isDeload) {
     allowedGears = minGearIdx > 0 ? [minGearIdx, Math.min(ALT_GEARS.length - 1, minGearIdx + 1)] : (T_target >= 30 ? [0, 1] : [0]);
   } else {
     const baseG = Math.max(minGearIdx, prevState.g);
@@ -2826,21 +2948,22 @@ function splitAlternationsCoupling(T_target, prevState = null, minGearIdx = 0, m
     if (baseG + 1 < ALT_GEARS.length) allowedGears.push(baseG + 1);
   }
 
+  const nFloor = isDeload ? 3 : 4;
   const candidates = [];
   for (const g of allowedGears) {
     const [df, dr] = ALT_GEARS[g];
     const cycle = df + dr;
-    for (let N = 4; N <= maxN; N++) {
+    for (let N = nFloor; N <= maxN; N++) {
       const tot = N * cycle;
       const fast = N * df;
-      if (prevState && g >= prevState.g) {
+      if (prevState && !isDeload && g >= prevState.g) {
         if (tot > Math.max(prevState.tot * 1.18, prevState.tot + 5)) continue;
         if (fast > Math.max(prevState.fast * 1.22, prevState.fast + 4)) continue;
         if (tot < prevState.tot * (g > prevState.g ? 0.90 : 0.98)) continue;
         if (fast < prevState.fast) continue;
       }
       const err = Math.abs(tot - T_target);
-      const gearBonus = (prevState && g > prevState.g && prevState.n >= maxN) ? -2.0 : 0;
+      const gearBonus = (prevState && !isDeload && g > prevState.g && prevState.n >= maxN) ? -2.0 : 0;
       const crowdPen = N >= maxN ? 1.5 : 0;
       candidates.push({ score: err + crowdPen + gearBonus, g, n: N, df, dr, tot, fast });
     }
@@ -2848,7 +2971,7 @@ function splitAlternationsCoupling(T_target, prevState = null, minGearIdx = 0, m
   if (!candidates.length) {
     const g = allowedGears[0];
     const [df, dr] = ALT_GEARS[g];
-    const N = Math.max(4, Math.min(maxN, Math.round(T_target / (df + dr))));
+    const N = Math.max(nFloor, Math.min(maxN, Math.round(T_target / (df + dr))));
     return { g, n: N, df, dr, tot: N * (df + dr), fast: N * df };
   }
   candidates.sort((a, b) => a.score - b.score);
@@ -2856,7 +2979,7 @@ function splitAlternationsCoupling(T_target, prevState = null, minGearIdx = 0, m
   return { g: b.g, n: b.n, df: b.df, dr: b.dr, tot: b.tot, fast: b.fast };
 }
 
-// 精準分段距離加總（修正漸加速與多段配速距離虛胖）
+// 精準分段距離與時長加總（統一所有品質長跑與多段課表，消除內外頁落差與時間低估）
 function calcStepsExactKm(steps, fallbackPaceSec) {
   let km = 0;
   const parsePart = (txt, pSec) => {
@@ -2885,12 +3008,41 @@ function calcStepsExactKm(steps, fallbackPaceSec) {
   return +km.toFixed(1);
 }
 
-function buildWorkoutItem({ id, date, dayLabel, role, phase, tier, paces, targetKm, extIdx, scaleFactor, st, isBRace = false, easyMinMin = 30, easyMaxMin = 65, progressP = 0.5, splitMemory = null, weeksToRace = 99 }) {
+function calcStepsExactMin(steps, fallbackPaceSec) {
+  let min = 0;
+  const parsePartMin = (txt, pSec) => {
+    const s = String(txt || '');
+    const mMin = /([\d.]+)\s*分鐘/.exec(s);
+    if (mMin) return parseFloat(mMin[1]);
+    const mSec = /([\d.]+)\s*秒/.exec(s);
+    if (mSec) return parseFloat(mSec[1]) / 60;
+    const mKm = /([\d.]+)\s*km/i.exec(s);
+    if (mKm) return (parseFloat(mKm[1]) * pSec) / 60;
+    const mM = /(\d+)\s*m\b/i.exec(s);
+    if (mM) return ((parseFloat(mM[1]) / 1000) * pSec) / 60;
+    return 0;
+  };
+  (steps || []).forEach(st => {
+    const p = st.paceSec || fallbackPaceSec || 390;
+    if (st.repeat) {
+      const wMin = parsePartMin(st.workDur, p);
+      const rPace = st.restPaceSec || (p + 65);
+      const rMin = parsePartMin(st.restDur, rPace) || 1.5;
+      min += st.repeat * (wMin + rMin);
+    } else {
+      min += parsePartMin(st.duration || st.label, p);
+    }
+  });
+  return Math.round(min);
+}
+
+function buildWorkoutItem({ id, date, dayLabel, role, phase, tier, paces, targetKm, extIdx, scaleFactor, st, isBRace = false, easyMinMin = 30, easyMaxMin = 75, qCapMin = 90, lrCapMin = 165, isDeload = false, progressP = 0.5, splitMemory = null, weeksToRace = 99 }) {
   const stridesCount = tier === 1 ? 4 : (tier === 2 ? 5 : 6);
   const kmFromMin = (min, sec) => +(min * 60 / sec).toFixed(1);
   const minFromKm = (km, sec) => Math.round(km * sec / 60);
   const sc = Math.max(0.6, Math.min(1.25, scaleFactor || 1.0));
   const mem = splitMemory || {};
+  const maxMainMin = Math.max(20, (qCapMin || 90) - 25);
 
   if (isBRace) {
     const bDist = Number(st.bRaceDist) || 21.1;
@@ -2922,9 +3074,7 @@ function buildWorkoutItem({ id, date, dayLabel, role, phase, tier, paces, target
 
   if (role === 'recovery' || role === 'post_race_easy') {
     const isPostLock = role === 'post_race_easy';
-    const minD = isPostLock ? 30 : 30;
-    const maxD = isPostLock ? 45 : 45;
-    const dur = Math.min(maxD, Math.max(minD, minFromKm(targetKm, isPostLock ? paces.easySec : paces.recSec)));
+    const dur = Math.min(45, Math.max(30, minFromKm(targetKm, isPostLock ? paces.easySec : paces.recSec)));
     const pSec = isPostLock ? paces.easySec : paces.recSec;
     const km = kmFromMin(dur, pSec);
     return {
@@ -2940,7 +3090,9 @@ function buildWorkoutItem({ id, date, dayLabel, role, phase, tier, paces, target
 
   if (role === 'easy_strides' || role === 'race_easy') {
     const isRaceWk = role === 'race_easy';
-    const dur = isRaceWk ? 25 : Math.min(easyMaxMin || 65, Math.max(easyMinMin || 30, minFromKm(targetKm, paces.easySec)));
+    const stridesMin = isRaceWk ? 0 : Math.round(stridesCount * 1.2);
+    const maxMainEasy = Math.max(30, (easyMaxMin || 75) - stridesMin);
+    const dur = isRaceWk ? 25 : Math.min(maxMainEasy, Math.max(easyMinMin || 30, minFromKm(targetKm, paces.easySec)));
     const km = +(kmFromMin(dur, paces.easySec) + (isRaceWk ? 0 : stridesCount * 0.1)).toFixed(1);
     const steps = [{ kind: 'main', duration: `${dur} 分鐘`, paceSec: paces.easySec, note: '穩定 Zone 2 有氧底盤（不含額外暖收）' }];
     if (!isRaceWk) {
@@ -2948,29 +3100,31 @@ function buildWorkoutItem({ id, date, dayLabel, role, phase, tier, paces, target
     }
     return {
       id, date, day: dayLabel, title: isRaceWk ? '賽前輕鬆喚醒慢跑' : `有氧輕鬆跑 + ${stridesCount} 趟 Strides`, type: 'easy',
-      durationMin: dur + (isRaceWk ? 0 : Math.round(stridesCount * 1.2)), distKm: km, pace: fmtPace(paces.easySec), paceSec: paces.easySec, elevM: 12,
+      durationMin: dur + stridesMin, distKm: km, pace: fmtPace(paces.easySec), paceSec: paces.easySec, elevM: 12,
       priority: false, completed: false, lead: isRaceWk ? '輕鬆維持雙腿彈性，不累積疲勞。' : '穩定累積 Zone 2 有氧底盤，尾段以 Strides 維持神經彈性。',
       steps
     };
   }
 
-  // 去週末化命名：支援輪班人員排在平日
+  // 純有氧長跑（嚴守時間上限 lrCapMin）
   if (role === 'lr_pure' || role === 'taper_medium_lr') {
-    const dur = minFromKm(targetKm, paces.easySec);
+    const cappedKm = Math.min(+targetKm.toFixed(1), kmFromMin(lrCapMin || 165, paces.easySec));
+    const finalKm = Math.max(8, +cappedKm.toFixed(1));
+    const dur = minFromKm(finalKm, paces.easySec);
     return {
       id, date, day: dayLabel, title: role === 'taper_medium_lr' ? '減量期中長跑 (Z2)' : '長距離有氧 (Z2)', type: 'long',
-      durationMin: dur, distKm: +targetKm.toFixed(1), pace: fmtPace(paces.easySec), paceSec: paces.easySec, elevM: 28,
+      durationMin: dur, distKm: finalKm, pace: fmtPace(paces.easySec), paceSec: paces.easySec, elevM: 28,
       priority: true, completed: false, lead: '全程穩定 Zone 2 有氧長跑（不含額外暖收），練習規律補給。',
-      steps: [{ kind: 'main', duration: `${targetKm.toFixed(1)} km`, paceSec: paces.easySec, note: '穩定心率不漂移' }]
+      steps: [{ kind: 'main', duration: `${finalKm.toFixed(1)} km`, paceSec: paces.easySec, note: '穩定心率不漂移' }]
     };
   }
 
+  // 品質長跑（全數改為逐段配速精準計算總時長與總距離，並受 lrCapMin 單次時間護欄約束）
   if (role.startsWith('lr_')) {
     const cdKm = kmFromMin(10, paces.recSec);
     const usableKm = Math.max(8, targetKm - cdKm);
     let title = '核心長跑', lead = '前半段有氧兼暖身，後段執行專項強度，僅尾段加 10 分鐘收操。', mainP = paces.mpSec, steps = [];
     if (role === 'lr_progression') {
-      // v15.3 假日／核心長跑 4 段漸加速：88% -> 92% -> 96% -> 100% MP（對齊 Dylan Belles）
       title = '長跑後段漸加速（4 段）';
       mainP = paces.mpSec;
       const baseKm = +(usableKm * 0.48).toFixed(1);
@@ -2995,16 +3149,6 @@ function buildWorkoutItem({ id, date, dayLabel, role, phase, tier, paces, target
         }),
         { kind: 'cooldown', label: '10 分鐘收操', paceSec: paces.recSec }
       ];
-      const exactKm = calcStepsExactKm(steps, paces.easySec);
-      const exactMin = Math.round(
-        (baseKm * paces.easySec) / 60 +
-        pcts.reduce((s, pct) => s + (segKm * paceAtPctMP(paces.mpSec, pct)) / 60, 0) + 10
-      );
-      return {
-        id, date, day: dayLabel, title, type: 'long',
-        durationMin: exactMin, distKm: exactKm,
-        pace: fmtPace(mainP), paceSec: mainP, elevM: 32, priority: true, completed: false, lead, steps
-      };
     } else if (role === 'lr_build_subt') {
       title = '核心長跑：後段加次閾值'; mainP = paces.subTSec;
       const eKm = +(usableKm * 0.7).toFixed(1), sKm = +(usableKm - eKm).toFixed(1);
@@ -3015,9 +3159,9 @@ function buildWorkoutItem({ id, date, dayLabel, role, phase, tier, paces, target
       ];
     } else if (role === 'lr_build_mp_bridge') {
       title = '核心長跑：混微量馬配 [後期過渡]'; mainP = paces.mpSec;
-      const reps = extIdx > 0 ? 4 : 3;
-      const mpKm = +(reps * kmFromMin(10, paces.mpSec)).toFixed(1);
-      const eKm = Math.max(4, +(usableKm - mpKm).toFixed(1));
+      const reps = Math.max(2, Math.min(5, Math.round((extIdx > 0 ? 4 : 3) * sc)));
+      const workAndRestKm = +(reps * (kmFromMin(10, paces.mpSec) + kmFromMin(2, paces.easySec))).toFixed(1);
+      const eKm = Math.max(4, +(usableKm - workAndRestKm).toFixed(1));
       steps = [
         { kind: 'warmup', label: `${eKm} km 有氧暖身巡航`, paceSec: paces.easySec },
         { kind: 'interval', repeat: reps, workDur: '10 分鐘 @ MP', restDur: '2 分鐘輕鬆慢跑', restPaceSec: paces.easySec, paceSec: paces.mpSec, note: '提早微劑量接觸馬拉松配速' },
@@ -3033,22 +3177,40 @@ function buildWorkoutItem({ id, date, dayLabel, role, phase, tier, paces, target
         { kind: 'cooldown', label: '10 分鐘收操', paceSec: paces.recSec }
       ];
     }
+
+    // 單次長跑時間護欄：若逐段精算總時間超過 lrCapMin，縮減前段有氧巡航公里數確保不超時
+    let exactMin = calcStepsExactMin(steps, paces.easySec);
+    if (lrCapMin && exactMin > lrCapMin) {
+      const overMin = exactMin - lrCapMin;
+      const wuStep = steps.find(x => x.kind === 'warmup');
+      if (wuStep) {
+        const mKm = /([\d.]+)\s*km/i.exec(wuStep.label);
+        if (mKm) {
+          const curWuKm = parseFloat(mKm[1]);
+          const trimKm = (overMin * 60) / paces.easySec;
+          const nextWuKm = Math.max(3.0, +(curWuKm - trimKm).toFixed(1));
+          wuStep.label = wuStep.label.replace(/[\d.]+\s*km/i, `${nextWuKm} km`);
+        }
+      }
+      exactMin = calcStepsExactMin(steps, paces.easySec);
+    }
+    const exactKm = calcStepsExactKm(steps, paces.easySec);
     return {
       id, date, day: dayLabel, title, type: 'long',
-      durationMin: minFromKm(targetKm, (paces.easySec + mainP) / 2), distKm: +targetKm.toFixed(1),
+      durationMin: exactMin, distKm: exactKm,
       pace: fmtPace(mainP), paceSec: mainP, elevM: 32, priority: true, completed: false, lead, steps
     };
   }
 
-  // Weekday Quality Workouts: Default 15m warm-up + 10m cool-down (may be padded later by 0-easy backfill)
+  // 平日品質課：預設 15 分暖身 + 10 分收操，且受 qCapMin（80/90/100'）護欄約束
   const wu = { kind: 'warmup', label: '15 分鐘暖身', paceSec: paces.easySec };
   const cd = { kind: 'cooldown', label: '10 分鐘收操', paceSec: paces.recSec };
   let title = '品質課表', lead = '穩定控制配速在目標區間內，切忌前段衝爆。', mainSteps = [], mainMin = 24, mainP = paces.subTSec;
 
   if (role === 'progression' || role === 'progression_light') {
-    // v15.3 平日 3 段漸加速：90% -> 95% -> 100% MP，每段標出時間與配速、精準加總距離
     title = role === 'progression_light' ? '漸進加速跑（輕量 · 3 段）' : '漸進加速跑（3 段）';
-    const seg = Math.max(8, Math.min(16, Math.round((role === 'progression_light' ? 10 : 12) * sc)));
+    const maxSeg = Math.min(20, Math.floor(maxMainMin / 3));
+    const seg = Math.max(8, Math.min(maxSeg, Math.round(((role === 'progression_light' ? 10 : 12) + Math.min(3, extIdx) * 2) * sc)));
     const pcts = [90, 95, 100];
     const tags = ['穩定有氧', '中強有氧', '目標馬配'];
     mainMin = seg * 3;
@@ -3064,17 +3226,18 @@ function buildWorkoutItem({ id, date, dayLabel, role, phase, tier, paces, target
     }));
   } else if (role === 'fartlek_light') {
     title = '輕量 Fartlek [後期過渡]';
-    const reps = Math.max(6, Math.round((8 + Math.min(2, extIdx) * 2) * sc));
+    const maxReps = Math.max(6, Math.floor(maxMainMin / 2));
+    const reps = Math.max(6, Math.min(maxReps, Math.round((8 + Math.min(3, extIdx) * 2) * sc)));
     mainMin = reps * 2; mainP = paces.subTSec;
     mainSteps = [{ kind: 'interval', repeat: reps, workDur: '1 分鐘輕快跑', restDur: '1 分鐘輕鬆慢跑 (1:1)', restPaceSec: paces.easySec, paceSec: paces.subTSec, note: '無痛銜接建構期節奏' }];
   } else if (role === 'sub_t_bridge' || role === 'sub_threshold') {
-    // 切分器 A：Sub-T（d: 6..12, step=1, 初期解鎖門檻 8' 起跳, N: 2..4, 跑休比 5:1 clamp 60-120s）
     const isBridge = role === 'sub_t_bridge';
     title = isBridge ? '短段 Sub-T 銜接 [後期過渡]' : 'Sub-Threshold 次門檻間歇';
-    const baseW = isBridge ? (18 + Math.min(1, extIdx) * 4) : (22 + extIdx * 3.5);
-    const targetW = Math.max(18, Math.min(42, Math.round(baseW * sc)));
-    const split = splitExtensionFirst(targetW, 6, 12, progressP, 1, 2, 4, mem.sub_t || null, 8);
-    mem.sub_t = split;
+    const baseW = isBridge ? (18 + Math.min(1, extIdx) * 4) : (24 + extIdx * 4);
+    const maxW = Math.min(48, Math.floor(maxMainMin * 0.82));
+    const targetW = Math.max(16, Math.min(maxW, Math.round(baseW * sc)));
+    const split = splitExtensionFirst(targetW, 6, 12, progressP, 1, 2, 4, isDeload ? null : (mem.sub_t || null), 8);
+    if (!isDeload) mem.sub_t = split;
     const restSec = Math.max(60, Math.min(120, Math.round(split.d * 60 * 0.20)));
     const restMin = +(restSec / 60).toFixed(1);
     mainMin = Math.round(split.n * (split.d + restMin));
@@ -3082,11 +3245,11 @@ function buildWorkoutItem({ id, date, dayLabel, role, phase, tier, paces, target
     lead = '聚焦 LT1–LT2 核心區間累積，延長單段優先，維持受控呼吸與 5:1 短休。';
     mainSteps = [{ kind: 'interval', repeat: split.n, workDur: `${split.d} 分鐘 @ Sub-T`, restDur: `${restMin} 分鐘輕鬆慢跑（5:1 短休）`, restPaceSec: paces.easySec, paceSec: paces.subTSec, note: '不越過乳酸閾值爆掉' }];
   } else if (role === 'cruise_intervals') {
-    // 切分器 A：巡航 T-Pace（d: 5..10, step=1, N: 3..5, 跑休比 5:1）
     title = '巡航間歇 (T-Pace)';
-    const targetW = Math.max(18, Math.min(36, Math.round((20 + extIdx * 3) * sc)));
-    const split = splitExtensionFirst(targetW, 5, 10, progressP, 1, 3, 5, mem.cruise_t || null, 6);
-    mem.cruise_t = split;
+    const maxW = Math.min(42, Math.floor(maxMainMin * 0.82));
+    const targetW = Math.max(16, Math.min(maxW, Math.round((22 + extIdx * 3.5) * sc)));
+    const split = splitExtensionFirst(targetW, 5, 10, progressP, 1, 3, 5, isDeload ? null : (mem.cruise_t || null), 6);
+    if (!isDeload) mem.cruise_t = split;
     const restSec = Math.max(60, Math.min(120, Math.round(split.d * 60 * 0.20)));
     const restMin = +(restSec / 60).toFixed(1);
     mainMin = Math.round(split.n * (split.d + restMin));
@@ -3095,11 +3258,11 @@ function buildWorkoutItem({ id, date, dayLabel, role, phase, tier, paces, target
     mainSteps = [{ kind: 'interval', repeat: split.n, workDur: `${split.d} 分鐘 @ T-Pace`, restDur: `${restMin} 分鐘短休慢跑（5:1 短休）`, restPaceSec: paces.easySec, paceSec: paces.tSec }];
   } else if (role === 'tempo_lt' || role === 'tempo_short') {
     title = role === 'tempo_short' ? '乳酸門檻節奏跑（短段）' : '乳酸門檻節奏跑';
-    const dur = Math.max(15, Math.min(36, Math.round(((role === 'tempo_short' ? 18 : 22) + Math.min(3, extIdx) * 3) * sc)));
+    const maxDur = Math.min(role === 'tempo_short' ? 32 : 45, maxMainMin);
+    const dur = Math.max(15, Math.min(maxDur, Math.round(((role === 'tempo_short' ? 18 : 24) + Math.min(4, extIdx) * 3.5) * sc)));
     mainMin = dur; mainP = paces.tSec + 6;
     mainSteps = [{ kind: 'main', duration: `${dur} 分鐘`, paceSec: mainP, note: '穩定連續輸出，訓練配速感與專注力' }];
   } else if (role === 'int_400' || role === 'int_800' || role === 'vo2max_bridge') {
-    // 切分器 B：單趟時間濾網 [2:00, 5:00] ＋ 滿組換距離或非對稱拆大組
     const is400 = role === 'int_400';
     const targetKm = is400
       ? Math.max(2.4, Math.min(4.8, (3.2 + Math.min(2, extIdx) * 0.6) * sc))
@@ -3108,7 +3271,7 @@ function buildWorkoutItem({ id, date, dayLabel, role, phase, tier, paces, target
     mainP = paces.vo2Sec;
     if (is400) {
       title = vo2Split.isTimeBased ? '短間歇速度經濟（時間制）' : '400m 速度經濟間歇';
-      lead = '建構期少量穿插短距離間歇，提升跑步經濟性與速度天花板，切忌首趟衝爆。';
+      lead = '建構前段少量穿插短距離間歇，提升跑步經濟性與速度天花板，切忌首趟衝爆。';
     } else {
       title = vo2Split.isTimeBased ? 'VO2max 時間制間歇' : `${vo2Split.distM}m VO2max 間歇`;
       lead = '單趟控制在 2–5 分鐘有效攝氧區間，組間確實慢跑恢復再起下一趟。';
@@ -3125,32 +3288,42 @@ function buildWorkoutItem({ id, date, dayLabel, role, phase, tier, paces, target
       mainMin = Math.round(vo2Split.totalReps * (vo2Split.repMin + vo2Split.restMin) + vo2Split.setBreakMin);
     }
   } else if (role === 'mp_intervals') {
-    // 切分器 A：MP 間歇（d: 10..20, step=2 消除+50%斷崖, N: 2..3, 固定 2' 慢跑；若承接專項交替跑則以連續總時長為錨點）
+    // 單段上限放寬至 25'（支援 2×25'、3×20'），受 maxMainMin 單次時間護欄保護
     title = '馬配間歇 (MP Intervals)';
-    const anchorW = (phase === 'specific' && mem.lastAltTotalMin && !mem.mp_int)
-      ? Math.max(30, Math.min(54, mem.lastAltTotalMin))
-      : Math.max(26, Math.min(60, Math.round((28 + extIdx * 5) * sc)));
-    const split = splitExtensionFirst(anchorW, 10, 20, progressP, 2, 2, 3, mem.mp_int || null, 10);
-    mem.mp_int = split;
+    const maxW = Math.min(64, Math.max(24, maxMainMin - 6));
+    const maxSingleD = Math.min(25, Math.max(12, Math.floor((maxMainMin - 4) / 2)));
+    const anchorW = (!isDeload && phase === 'specific' && mem.lastAltTotalMin && !mem.mp_int)
+      ? Math.max(30, Math.min(maxW, mem.lastAltTotalMin))
+      : Math.max(22, Math.min(maxW, Math.round((30 + extIdx * 6) * sc)));
+    const split = splitExtensionFirst(anchorW, 10, maxSingleD, progressP, 1, 2, 3, isDeload ? null : (mem.mp_int || null), 10);
+    if (!isDeload) mem.mp_int = split;
     mainMin = split.n * (split.d + 2);
     mainP = paces.mpSec;
-    lead = '隨專項期漸進拉長單段（每次步進 2 分鐘），鎖定比賽日配速經濟性。';
+    lead = '隨專項期漸進拉長單段（最高支援 2×25 分或 3×20 分），鎖定比賽日配速經濟性。';
     mainSteps = [{ kind: 'interval', repeat: split.n, workDur: `${split.d} 分鐘 @ MP`, restDur: '2 分鐘輕鬆慢跑', restPaceSec: paces.easySec, paceSec: paces.mpSec }];
   } else if (role === 'mp_adapt' || role === 'mp_adapt_short' || role === 'mp_micro_adapt') {
+    // 主段上限放寬至 75'（受 qCapMin 護欄約束，Hard 100' 最高可達 75' 主段 + 25' 暖收）
     title = role === 'mp_micro_adapt' ? '微量馬配適應 [後期過渡]' : (role === 'mp_adapt_short' ? '馬拉松配速適應（短段）' : '馬拉松配速適應');
-    const dur = Math.max(15, Math.min(48, Math.round(((role === 'mp_micro_adapt' ? 18 : role === 'mp_adapt_short' ? 22 : 30) + Math.min(3, extIdx) * 4) * sc)));
+    const roleMax = role === 'mp_micro_adapt' ? 30 : (role === 'mp_adapt_short' ? 40 : 75);
+    const maxDur = Math.min(roleMax, maxMainMin);
+    const baseD = role === 'mp_micro_adapt' ? 18 : (role === 'mp_adapt_short' ? 22 : 34);
+    const dur = Math.max(15, Math.min(maxDur, Math.round((baseD + Math.min(5, extIdx) * 6) * sc)));
     mainMin = dur; mainP = paces.mpSec;
     mainSteps = [{ kind: 'main', duration: `${dur} 分鐘`, paceSec: paces.mpSec, note: '穩定維持比賽配速肌肉張力' }];
   } else if (role === 'alternations_float') {
-    // 切分器 C：乳酸清除／交替跑（統一時間制、Tier 天花板、快段限速防+50%暴衝、階段收緊 Float）
+    // 減量週解除 0.85 地板與防退步鎖，且不覆寫進度記憶
     const isSpec = phase === 'specific';
     const tierRanges = { 1: [20, 35], 2: [24, 48], 3: [30, 60] };
-    const [tMin, tMax] = tierRanges[tier] || tierRanges[2];
-    const baseT = Math.min(tMax, Math.round((tMin * Math.pow(1.12, extIdx)) * Math.min(1.1, Math.max(0.85, sc))));
-    const minGear = isSpec ? 2 : 0; // 專項期鎖定長段 4'/3' 或 5'/3'
-    const alt = splitAlternationsCoupling(baseT, mem.alt || null, minGear, 8);
-    mem.alt = alt;
-    mem.lastAltTotalMin = alt.tot;
+    const [tMin, rawTMax] = tierRanges[tier] || tierRanges[2];
+    const tMax = Math.min(rawTMax, maxMainMin);
+    const altScale = isDeload ? Math.min(0.75, sc) : Math.min(1.15, Math.max(0.85, sc));
+    const baseT = Math.max(16, Math.min(tMax, Math.round((tMin * Math.pow(1.12, extIdx)) * altScale)));
+    const minGear = isSpec ? 2 : 0;
+    const alt = splitAlternationsCoupling(baseT, isDeload ? null : (mem.alt || null), minGear, 8, isDeload);
+    if (!isDeload) {
+      mem.alt = alt;
+      mem.lastAltTotalMin = alt.tot;
+    }
     const fastP = isSpec ? paces.subTSpecSec : paces.subTSec;
     const floatP = isSpec ? paces.floatTightSec : (phase === 'base' ? paces.floatLooseSec : paces.floatStdSec);
     const floatTag = isSpec ? '緊浮動 95% MP' : (phase === 'base' ? '鬆浮動 87% MP' : '標準浮動 92% MP');
@@ -3168,14 +3341,18 @@ function buildWorkoutItem({ id, date, dayLabel, role, phase, tier, paces, target
       paceSec: fastP
     }];
   } else if (role === 'taper_dual_sharpen') {
+    // 還原 Tier 3 專屬雙段配速喚醒（MP + 短段 T-Pace），與一般 MP 維持明確區隔
     title = '減量期：雙段配速喚醒';
-    mainMin = 24; mainP = paces.mpSec;
+    mainMin = 20; mainP = paces.mpSec;
+    lead = 'Tier 3 專屬雙段神經喚醒：先穩住 10 分鐘馬配鎖定比賽觸感，再接 2 趟短門檻維持雙腿彈性，低疲勞不耗竭。';
     mainSteps = [
-      { kind: 'interval', repeat: 2, workDur: '10 分鐘 @ MP', restDur: '2 分鐘慢跑', restPaceSec: paces.easySec, paceSec: paces.mpSec, note: '低疲勞維持比賽配速觸感' }
+      { kind: 'main', duration: '10 分鐘', paceSec: paces.mpSec, note: '鎖定比賽配速節奏' },
+      { kind: 'main', duration: '2 分鐘', paceSec: paces.easySec, note: '輕鬆慢跑過渡' },
+      { kind: 'interval', repeat: 2, workDur: '3 分鐘 @ T-Pace', restDur: '1 分鐘慢跑', restPaceSec: paces.easySec, paceSec: paces.tSec, note: '低量高質神經喚醒' }
     ];
   } else if (role === 'taper_mp_maintain') {
     title = '減量期：短程馬配維持';
-    mainMin = 22; mainP = paces.mpSec;
+    mainMin = 24; mainP = paces.mpSec;
     mainSteps = [{ kind: 'interval', repeat: 2, workDur: '10 分鐘 @ MP', restDur: '2 分鐘慢跑', restPaceSec: paces.easySec, paceSec: paces.mpSec, note: '低疲勞維持配速記憶' }];
   } else {
     title = '比賽週：輕快節奏啟動跑';
@@ -3185,18 +3362,19 @@ function buildWorkoutItem({ id, date, dayLabel, role, phase, tier, paces, target
 
   const allSteps = [wu, ...mainSteps, cd];
   const exactKm = calcStepsExactKm(allSteps, mainP);
+  const exactMin = calcStepsExactMin(allSteps, mainP);
   return {
     id, date, day: dayLabel, title, type: 'quality',
-    durationMin: 25 + mainMin,
+    durationMin: exactMin > 0 ? exactMin : (25 + mainMin),
     distKm: exactKm > 0 ? exactKm : +(kmFromMin(15, paces.easySec) + kmFromMin(10, paces.recSec) + kmFromMin(mainMin, mainP)).toFixed(1),
     pace: fmtPace(mainP), paceSec: mainP, elevM: 12, priority: true, completed: false, lead,
     steps: allSteps
   };
 }
 
-function buildMultiBlockPhaseMap(totalWeeks) {
+function buildMultiBlockPhaseMap(totalWeeks, raceType = 'FM') {
   if (totalWeeks <= 24) {
-    const alloc = computePhaseAllocation(totalWeeks);
+    const alloc = computePhaseAllocation(totalWeeks, raceType);
     const pm = [];
     for (let i = 0; i < alloc.base; i++) pm.push({ phase: 'base', weekInPhase: i + 1, totalPhaseWeeks: alloc.base, blockLabel: '', isBlockStart: false });
     for (let i = 0; i < alloc.build; i++) pm.push({ phase: 'build', weekInPhase: i + 1, totalPhaseWeeks: alloc.build, blockLabel: '', isBlockStart: false });
@@ -3220,7 +3398,7 @@ function buildMultiBlockPhaseMap(totalWeeks) {
     for (let i = 0; i < buildLen; i++) pm.push({ phase: 'build', weekInPhase: i + 1, totalPhaseWeeks: buildLen, blockLabel: lbl, isBlockStart: false });
     rem -= len; blkIdx++;
   }
-  const alloc = computePhaseAllocation(mainWks);
+  const alloc = computePhaseAllocation(mainWks, raceType);
   const mLbl = '主備賽';
   for (let i = 0; i < alloc.base; i++) pm.push({ phase: 'base', weekInPhase: i + 1, totalPhaseWeeks: alloc.base, blockLabel: mLbl, isBlockStart: (i === 0) });
   for (let i = 0; i < alloc.build; i++) pm.push({ phase: 'build', weekInPhase: i + 1, totalPhaseWeeks: alloc.build, blockLabel: mLbl, isBlockStart: (alloc.base === 0 && i === 0) });
@@ -3235,8 +3413,8 @@ function buildMultiBlockPhaseMap(totalWeeks) {
 function getBRaceLockDays(bRaceDist) {
   const d = Number(bRaceDist) || 21.1;
   if (d <= 10.5) return 4;
-  if (d <= 25) return 6; // 半馬鎖 5–7 天（週日完賽鎖至週六，週三強制純 Z2 輕鬆跑）
-  return 14;             // 全馬鎖 14 天
+  if (d <= 25) return 6;
+  return 14;
 }
 
 function buildTrainingPlan(st) {
@@ -3274,12 +3452,14 @@ function buildTrainingPlan(st) {
     }
   }
 
+  const raceType = st.raceType || 'FM';
+  const isHM = raceType === 'HM';
   const mp = getDerivedMarathonPaceAndDur(st);
-  const tier = determineTier(st.raceType || 'FM', mp.durMin);
+  const tier = determineTier(raceType, mp.durMin);
   st.planTier = tier;
   const paces = getPlanPaceSet(st);
   const ip = getIntensityParams(st.intensity);
-  const phaseMap = buildMultiBlockPhaseMap(totalWeeks);
+  const phaseMap = buildMultiBlockPhaseMap(totalWeeks, raceType);
 
   normalizeRunDaysState(st);
   const dayOrder = WEEK_DAYS_MON;
@@ -3293,20 +3473,34 @@ function buildTrainingPlan(st) {
   const initKm = Math.max(Number(st.initMileage) || Math.round((st.totalDistKm || 180) / 6) || 30, daysCount * 4);
   const initLr = Number(st.initLongRun) || 16;
 
-  // v15.3 巔峰跑量起點保底（杜絕 60km 起點卻排成 52km 巔峰）
-  const fmCaps = { 2: 34, 3: 48, 4: 64, 5: 76, 6: 90 };
-  const basePeakCap = Math.round((fmCaps[daysCount] || 64) * (st.raceType === 'HM' ? 0.72 : 1.0) * ip.capMult);
+  // v15.3.1 長跑單次時間上限（預設全馬 Easy 150' / Normal & Hard 165' (2h45)，高起點最多連動開放至 180'）
+  const baseLrCapMin = isHM ? ip.longCapMinHM : ip.longCapMinFM;
+  const absLrCapMin = isHM ? ip.longAbsCapMinHM : ip.longAbsCapMinFM;
+  const initLrEstMin = (initLr * paces.easySec) / 60;
+  const effectiveLrCapMin = Math.min(absLrCapMin, Math.max(baseLrCapMin, Math.round(initLrEstMin * 1.05)));
+  st.longCapMin = effectiveLrCapMin;
+  const sanityDistCapKm = isHM ? 22 : 38;
+  const hardLrCap = +Math.min(sanityDistCapKm, (effectiveLrCapMin * 60) / paces.easySec).toFixed(1);
+  const lrShareCap = daysCount >= 5 ? 0.38 : 0.48;
+
+  // v15.3.1 由下而上推算物理週跑量上限（以每日單次時間上限 ÷ 該角色代表配速加總，徹底廢除固定 fmCaps 表）
+  const qRepPaceSec = Math.round(paces.easySec * 0.30 + paces.mpSec * 0.70);
+  const lrRepPaceSec = Math.round(paces.easySec * 0.80 + paces.mpSec * 0.20);
+  let maxWeeklyKmByTime = 0;
+  monSlots.forEach(s => {
+    const r = tpl[s];
+    if (r === 'long') {
+      maxWeeklyKmByTime += Math.min(sanityDistCapKm, (effectiveLrCapMin * 60) / lrRepPaceSec);
+    } else if (r === 'quality1' || r === 'quality2') {
+      maxWeeklyKmByTime += (ip.qCapMin * 60) / qRepPaceSec;
+    } else {
+      maxWeeklyKmByTime += (ip.easyMaxMin * 60) / paces.easySec;
+    }
+  });
+  maxWeeklyKmByTime = +maxWeeklyKmByTime.toFixed(1);
   const shortPlanScale = totalWeeks <= 5 ? 1.04 : ip.peakFloorMult;
   const peakFloorKm = Math.round(initKm * shortPlanScale);
-  const peakCap = Math.max(basePeakCap, peakFloorKm);
-
-  // v15.3 長跑天花板起點連動（不凍結 25km 起點，同時守住 32km / 3h30 絕對保護線）
-  const isHM = st.raceType === 'HM';
-  const stdHrKm = +((isHM ? 2.0 : 3.0) * 3600 / paces.easySec).toFixed(1);
-  const absHrKm = +((isHM ? 2.5 : 3.5) * 3600 / paces.easySec).toFixed(1);
-  const absDistKm = isHM ? 20 : 32;
-  const hardLrCap = +Math.min(absDistKm, absHrKm, Math.max(stdHrKm, +(initLr * 1.15).toFixed(1))).toFixed(1);
-  const lrShareCap = daysCount >= 5 ? 0.38 : 0.48;
+  const peakCap = Math.max(daysCount * 5, Math.round(maxWeeklyKmByTime));
 
   // 近 30 天實跑最長單次作為滾動 +10% 護欄起點
   const d30Ago = addDays(todayIso, -30);
@@ -3316,14 +3510,16 @@ function buildTrainingPlan(st) {
   const rollingSingleHist = [Math.max(initLr, recent30MaxAct || initLr)];
   const rollingWeekHist = [initKm, initKm];
 
-  let runningBaseKm = initKm;
+  let runningBaseKm = Math.min(initKm, peakCap);
   let runningBaseLr = Math.min(initLr, +(runningBaseKm * lrShareCap).toFixed(1), hardLrCap);
   let peakAchievedKm = runningBaseKm;
 
-  const poolCursor = { base: 0, build: 0, specific: 0, taper: 0, race: 0 };
+  // 4 個目的桶獨立游標＋階段輪替游標
+  const phaseBucketCursor = { base: 0, build: 0, specific: 0, taper: 0, race: 0 };
+  const bucketCursor = { aerobic: 0, threshold: 0, ceiling: 0, marathon: 0 };
   const extCounts = {};
   const splitMemory = {};
-  let lastWeekdayQ = null, qualityLrToggle = 0;
+  let lastWeekdayQ = null, lastBucket = null, qualityLrToggle = 0;
   let weeksSinceDeload = 0;
   let prevWeekWasDeload = false;
 
@@ -3336,7 +3532,6 @@ function buildTrainingPlan(st) {
     const isRaceWeek = (w === raceWeekIdx);
     const hasBRace = (w === bRaceWeekIdx);
 
-    // 若 B 賽後扣掉鎖定期距主賽 <= 3 週，強制取消剩餘巔峰並轉入恢復/短段喚醒/減量
     if (!isRaceWeek && bRaceForcesTaperAfter && bRaceWeekIdx >= 0 && w > bRaceWeekIdx) {
       phase = 'taper';
     }
@@ -3344,18 +3539,15 @@ function buildTrainingPlan(st) {
     const late = (phase === 'base' || phase === 'build') ? isLatePhase(pInfo.weekInPhase, pInfo.totalPhaseWeeks) : false;
     const isTaper = !isRaceWeek && (phase === 'taper' || totalWeeks <= 2);
 
-    // 跨期避免連續兩週減量：上週已減量（或剛跑 B 賽），本週強制跳過二次減量並順延週期
     const naturalDeloadDue = !isRaceWeek && !isTaper && !hasBRace && totalWeeks > 4 && (w < totalWeeks - 3) && (weeksSinceDeload + 1 >= ip.deloadCycle);
     const isDeload = naturalDeloadDue && !prevWeekWasDeload;
     const isBlockBridge = Boolean(pInfo.isBlockStart && w > 0 && !isDeload && !isTaper && !isRaceWeek);
 
     if (isBlockBridge) {
-      // 換期銜接週：90–95% 基準量、不排硬品質，並維持 extIdx 延續深度
       runningBaseKm = Math.max(daysCount * 5, +(runningBaseKm * 0.92).toFixed(1));
       runningBaseLr = Math.max(10, +(runningBaseLr * 0.90).toFixed(1));
     }
 
-    // 檢查本週是否完全或部分處於 B 賽後品質鎖定區間
     const isDateInBRaceLock = (dt) => {
       if (!bRaceDateStr || !bRaceLockDays || !dt) return false;
       return dt > bRaceDateStr && dt <= bRaceLockEndStr;
@@ -3369,7 +3561,6 @@ function buildTrainingPlan(st) {
       }
     }
 
-    // 計算滾動 30 天（近 4 週）最長單次 × 1.10 與雙週滾動 +20% 上限
     const max30Single = Math.max(...rollingSingleHist.slice(-4), initLr);
     const singleSessionCapKm = +(max30Single * 1.10).toFixed(1);
     const prev2Sum = (rollingWeekHist[rollingWeekHist.length - 1] || initKm) + (rollingWeekHist[rollingWeekHist.length - 2] || initKm);
@@ -3452,26 +3643,27 @@ function buildTrainingPlan(st) {
     }
     if (q2Available && weekdayQBudget >= 2 && !chosenQ.includes(tplQ2Slot)) chosenQ.push(tplQ2Slot);
 
-    const pool = getWeekdayQualityPool(tier, phase, late, weeksToRace, st.raceType || 'FM');
-    const isShortTrackInt = (r) => r === 'int_400' || r === 'int_800' || r === 'vo2max_bridge';
+    const bucketPlan = getWeekdayQualityBucketPlan(tier, phase, late, weeksToRace, raceType);
     const finalChosenQ = [];
+    const usedThisWeekRoles = new Set();
+    const usedThisWeekBuckets = new Set();
     chosenQ.forEach(s => {
       const sDate = addDays(weekStart, s);
-      // B 賽跨週品質鎖：鎖定期間禁排任何主品質，強制轉純 Z2 賽後恢復輕鬆跑
       if (isDateInBRaceLock(sDate)) {
         slotRoles[s] = 'post_race_easy';
         return;
       }
-      if (!pool.length) { slotRoles[s] = 'easy_strides'; return; }
-      let picked = pool[poolCursor[phase] % pool.length]; poolCursor[phase]++;
-      for (let guard = 0; guard < pool.length; guard++) {
-        const badTrack = isShortTrackInt(picked) && (isDeload || hasBRace || isBlockBridge || isShortTrackInt(lastWeekdayQ));
-        if (pool.length > 1 && (picked === lastWeekdayQ || badTrack)) {
-          picked = pool[poolCursor[phase] % pool.length]; poolCursor[phase]++;
-        } else break;
-      }
-      lastWeekdayQ = picked;
-      slotRoles[s] = picked;
+      const blockCeiling = isDeload || hasBRace || isBlockBridge || (lastBucket === 'ceiling');
+      const res = pickQualityFromBuckets({
+        bucketPlan, phase, phaseBucketCursor, bucketCursor,
+        lastWeekdayQ, lastBucket, usedThisWeekRoles, usedThisWeekBuckets, blockCeiling
+      });
+      if (!res) { slotRoles[s] = 'easy_strides'; return; }
+      lastWeekdayQ = res.role;
+      lastBucket = res.bucket;
+      usedThisWeekRoles.add(res.role);
+      usedThisWeekBuckets.add(res.bucket);
+      slotRoles[s] = res.role;
       finalChosenQ.push(s);
     });
     remSlots.forEach(s => {
@@ -3486,11 +3678,13 @@ function buildTrainingPlan(st) {
     const builtBySlot = {};
     let usedKm = 0;
 
-    const lrExt = extCounts[lrRole] || 0; extCounts[lrRole] = lrExt + 1;
+    const lrExt = extCounts[lrRole] || 0;
+    if (!isDeload) extCounts[lrRole] = lrExt + 1;
     builtBySlot[lrSlot] = buildWorkoutItem({
       id: `w${w}_lr`, date: lrDateStr, dayLabel: dayOrder[lrSlot],
       role: lrRole, phase, tier, paces, targetKm: weekLrKm, extIdx: lrExt, scaleFactor: intervalScale,
-      st, isBRace: hasBRace, easyMinMin: ip.easyMinMin, easyMaxMin: ip.easyMaxMin, progressP, splitMemory, weeksToRace
+      st, isBRace: hasBRace, easyMinMin: ip.easyMinMin, easyMaxMin: ip.easyMaxMin,
+      qCapMin: ip.qCapMin, lrCapMin: effectiveLrCapMin, isDeload, progressP, splitMemory, weeksToRace
     });
     if (!isRaceWeek) usedKm += builtBySlot[lrSlot].distKm;
 
@@ -3500,19 +3694,26 @@ function buildTrainingPlan(st) {
         id: `w${w}_rec`, date: recDate, dayLabel: dayOrder[recSlot],
         role: isDateInBRaceLock(recDate) ? 'post_race_easy' : 'recovery',
         phase, tier, paces, targetKm: 5.5, extIdx: 0, scaleFactor: 1.0,
-        st, easyMinMin: ip.easyMinMin, easyMaxMin: ip.easyMaxMin, progressP, splitMemory, weeksToRace
+        st, easyMinMin: ip.easyMinMin, easyMaxMin: ip.easyMaxMin,
+        qCapMin: ip.qCapMin, lrCapMin: effectiveLrCapMin, isDeload, progressP, splitMemory, weeksToRace
       });
       usedKm += builtBySlot[recSlot].distKm;
     }
 
+    // 平日品質課：主品質受 qCapMin 約束，次品質對齊主品質且不超過主品質時長
+    let q1BuiltDur = ip.qCapMin;
     finalChosenQ.forEach((s, qi) => {
       const qRole = slotRoles[s];
-      const qExt = extCounts[qRole] || 0; extCounts[qRole] = qExt + 1;
+      const qExt = extCounts[qRole] || 0;
+      if (!isDeload) extCounts[qRole] = qExt + 1;
+      const slotQCap = qi === 0 ? ip.qCapMin : Math.min(ip.qCapMin, q1BuiltDur);
       builtBySlot[s] = buildWorkoutItem({
         id: `w${w}_q${qi}`, date: addDays(weekStart, s), dayLabel: dayOrder[s],
         role: qRole, phase, tier, paces, targetKm: 8, extIdx: qExt, scaleFactor: intervalScale,
-        st, easyMinMin: ip.easyMinMin, easyMaxMin: ip.easyMaxMin, progressP, splitMemory, weeksToRace
+        st, easyMinMin: ip.easyMinMin, easyMaxMin: ip.easyMaxMin,
+        qCapMin: slotQCap, lrCapMin: effectiveLrCapMin, isDeload, progressP, splitMemory, weeksToRace
       });
+      if (qi === 0) q1BuiltDur = Math.min(ip.qCapMin, builtBySlot[s].durationMin || ip.qCapMin);
       usedKm += builtBySlot[s].distKm;
     });
 
@@ -3523,19 +3724,20 @@ function buildTrainingPlan(st) {
       builtBySlot[s] = buildWorkoutItem({
         id: `w${w}_e${ei}`, date: addDays(weekStart, s), dayLabel: dayOrder[s],
         role: slotRoles[s], phase, tier, paces, targetKm: perEasy, extIdx: 0, scaleFactor: 1.0,
-        st, easyMinMin: ip.easyMinMin, easyMaxMin: ip.easyMaxMin, progressP, splitMemory, weeksToRace
+        st, easyMinMin: ip.easyMinMin, easyMaxMin: ip.easyMaxMin,
+        qCapMin: ip.qCapMin, lrCapMin: effectiveLrCapMin, isDeload, progressP, splitMemory, weeksToRace
       });
       usedKm += builtBySlot[s].distKm;
     });
 
-    // ==================== V15.3: 0 輕鬆跑日／缺口 3 順位自動回填（徹底根治 60km→52km 倒掛） ====================
+    // ==================== V15.3.1: 缺口 3 順位自動回填（嚴守單次時間護欄、次品質 <= 主品質、長跑同步更新步驟） ====================
     const weekHasBRaceLock = activeSlots.some(s => isDateInBRaceLock(addDays(weekStart, s)));
     if (!isRaceWeek && !isTaper && !isDeload && !hasBRace && !weekHasBRaceLock) {
       let deficit = +(weekTargetKm - usedKm).toFixed(1);
-      // 第 1 順位：將恢復跑依缺口放寬為 50–65 分鐘有氧慢跑
+      // 第 1 順位：將恢復跑依缺口延伸至單次輕鬆跑時間上限（65 / 75 / 85 分）
       if (deficit > 1.0 && recSlot !== null && builtBySlot[recSlot]) {
         const recWo = builtBySlot[recSlot];
-        const maxRecDur = Math.min(65, ip.easyMaxMin || 65);
+        const maxRecDur = ip.easyMaxMin || 75;
         const needMin = Math.round((deficit * paces.easySec) / 60);
         const newDur = Math.min(maxRecDur, recWo.durationMin + needMin);
         if (newDur > recWo.durationMin) {
@@ -3551,46 +3753,68 @@ function buildTrainingPlan(st) {
           deficit = +(weekTargetKm - usedKm).toFixed(1);
         }
       }
-      // 第 2 順位：延長平日品質課暖身 (15'->20') 與收操 (10'->15'~20') 有氧緩衝
+      // 第 2 順位：在 qCapMin 護欄內延長平日品質課暖身／收操有氧緩衝（同時維持 次品質 <= 主品質）
       if (deficit > 1.0 && finalChosenQ.length) {
-        finalChosenQ.forEach(s => {
+        let q1FinalDur = builtBySlot[finalChosenQ[0]]?.durationMin || ip.qCapMin;
+        finalChosenQ.forEach((s, qi) => {
           if (deficit <= 0.8) return;
           const qWo = builtBySlot[s];
           if (!qWo || !Array.isArray(qWo.steps)) return;
+          const slotCap = qi === 0 ? ip.qCapMin : Math.min(ip.qCapMin, q1FinalDur);
+          const availMin = Math.max(0, slotCap - (qWo.durationMin || 0));
+          if (availMin < 5) return;
           const wuStep = qWo.steps.find(x => x.kind === 'warmup');
           const cdStep = qWo.steps.find(x => x.kind === 'cooldown');
           let addMin = 0;
-          if (wuStep && wuStep.label.startsWith('15 分鐘')) {
-            wuStep.label = '20 分鐘暖身';
-            addMin += 5;
+          if (wuStep && wuStep.label.startsWith('15 分鐘') && availMin - addMin >= 5) {
+            const wuExtra = (availMin - addMin >= 10 && deficit > 3.0) ? 10 : 5;
+            wuStep.label = `${15 + wuExtra} 分鐘暖身`;
+            addMin += wuExtra;
           }
-          if (cdStep && cdStep.label.startsWith('10 分鐘')) {
-            const cdExtra = deficit > 2.5 ? 10 : 5;
+          if (cdStep && cdStep.label.startsWith('10 分鐘') && availMin - addMin >= 5) {
+            const cdExtra = (availMin - addMin >= 10 && deficit > 2.2) ? 10 : 5;
             cdStep.label = `${10 + cdExtra} 分鐘收操`;
             addMin += cdExtra;
           }
           if (addMin > 0) {
-            const addKm = +(addMin * 60 / paces.easySec).toFixed(1);
-            qWo.durationMin += addMin;
-            qWo.distKm = +(qWo.distKm + addKm).toFixed(1);
-            usedKm += addKm;
+            const prevKm = qWo.distKm;
+            qWo.distKm = calcStepsExactKm(qWo.steps, qWo.paceSec);
+            qWo.durationMin = calcStepsExactMin(qWo.steps, qWo.paceSec);
+            if (qi === 0) q1FinalDur = qWo.durationMin;
+            const addKm = +(qWo.distKm - prevKm).toFixed(1);
+            usedKm += Math.max(0, addKm);
             deficit = +(weekTargetKm - usedKm).toFixed(1);
           }
         });
       }
-      // 第 3 順位：在長跑安全單次上限內微調補齊剩餘缺口
+      // 第 3 順位：在長跑單次時間與滾動安全上限內微調，並同步更新步驟距離與精準總時長
       if (deficit > 1.2 && builtBySlot[lrSlot] && builtBySlot[lrSlot].type === 'long') {
         const lrWo = builtBySlot[lrSlot];
-        const lrRoom = +(Math.min(hardLrCap, singleSessionCapKm) - lrWo.distKm).toFixed(1);
+        const distRoom = +(Math.min(hardLrCap, singleSessionCapKm) - lrWo.distKm).toFixed(1);
+        const timeRoomKm = +(((Math.max(0, effectiveLrCapMin - lrWo.durationMin)) * 60) / paces.easySec).toFixed(1);
+        const lrRoom = +Math.min(distRoom, timeRoomKm).toFixed(1);
         if (lrRoom > 0.5) {
           const addKm = +Math.min(lrRoom, deficit).toFixed(1);
-          lrWo.distKm = +(lrWo.distKm + addKm).toFixed(1);
-          lrWo.durationMin += Math.round((addKm * paces.easySec) / 60);
-          const mainS = lrWo.steps.find(x => x.kind === 'main') || lrWo.steps.find(x => x.kind === 'warmup');
-          if (mainS && mainS.kind === 'main' && lrRole === 'lr_pure') {
-            mainS.duration = `${lrWo.distKm.toFixed(1)} km`;
+          const prevKm = lrWo.distKm;
+          if (lrRole === 'lr_pure' || lrRole === 'taper_medium_lr') {
+            const mainS = lrWo.steps.find(x => x.kind === 'main');
+            const newDist = +(lrWo.distKm + addKm).toFixed(1);
+            if (mainS) mainS.duration = `${newDist.toFixed(1)} km`;
+            lrWo.distKm = newDist;
+            lrWo.durationMin = Math.round((newDist * paces.easySec) / 60);
+          } else {
+            const wuS = lrWo.steps.find(x => x.kind === 'warmup');
+            if (wuS) {
+              const mKm = /([\d.]+)\s*km/i.exec(wuS.label);
+              if (mKm) {
+                const nextWu = +(parseFloat(mKm[1]) + addKm).toFixed(1);
+                wuS.label = wuS.label.replace(/[\d.]+\s*km/i, `${nextWu} km`);
+                lrWo.distKm = calcStepsExactKm(lrWo.steps, paces.easySec);
+                lrWo.durationMin = calcStepsExactMin(lrWo.steps, paces.easySec);
+              }
+            }
           }
-          usedKm += addKm;
+          usedKm += Math.max(0, +(lrWo.distKm - prevKm).toFixed(1));
         }
       }
     }
@@ -3644,11 +3868,11 @@ function buildTrainingPlan(st) {
     actualPeakKm = Math.max(...weeks.map(w => w.totalKm));
   }
 
-  // 物理天數上限警示（若每週跑步天數套滿安全單次上限仍低於目標保底）
-  if (totalWeeks > 3 && actualPeakKm > 0 && actualPeakKm < initKm - 2) {
-    st.planCapacityWarning = `⚠ 物理天數上限提醒：以目前每週跑 ${daysCount} 天與單次安全上限，巔峰最高可排約 ${actualPeakKm} km（低於起始跑量 ${initKm} km），建議增加 1 天跑步日。`;
-  } else if (totalWeeks > 5 && actualPeakKm > 0 && actualPeakKm < peakFloorKm - 4) {
-    st.planCapacityWarning = `⚠ 週跑量上限提醒：以目前每週跑 ${daysCount} 天，最高可安全排至 ${actualPeakKm} km（原目標 ${peakFloorKm} km）；若想進一步拉高巔峰跑量，建議增加 1 天有氧輕鬆跑。`;
+  // 由下而上時間預算提示：僅在實際時間預算塞不下起始跑量時才提醒，不再硬跳固定 km 假警告
+  if (totalWeeks > 3 && actualPeakKm > 0 && maxWeeklyKmByTime < initKm - 2) {
+    st.planCapacityWarning = `⚠ 單次時間預算提醒：以目前每週 ${daysCount} 天與單次時間上限（長跑 ${effectiveLrCapMin} 分／品質 ${ip.qCapMin} 分／輕鬆 ${ip.easyMaxMin} 分），依目前配速每週上限約 ${Math.round(maxWeeklyKmByTime)} km（低於起始跑量 ${initKm} km），建議增加 1 天有氧跑或放寬配速設定。`;
+  } else if (totalWeeks > 5 && actualPeakKm > 0 && actualPeakKm < Math.min(peakFloorKm, Math.round(maxWeeklyKmByTime)) - 5) {
+    st.planCapacityWarning = `⚠ 週跑量上限提醒：以目前每週 ${daysCount} 天排程，巔峰可安全排至 ${actualPeakKm} km（時間預算上限約 ${Math.round(maxWeeklyKmByTime)} km）；若想進一步拉高週跑量，可在排程多加 1 天有氧跑。`;
   } else {
     st.planCapacityWarning = '';
   }
@@ -4089,15 +4313,16 @@ async function fetchEnvAndSleep(dateStr, sleepScore, sleepHrs, treadmillMode = f
   return out;
 }
 
-/* ==================== V14: SCIENTIFIC NUTRITION TIMELINE ENGINE ==================== */
-function getHeatLoadLevel(envData, isTm) {
-  if (isTm) return { lv: 2, label: '室內跑步機', carbCap: 60, carbMult: 1.0, water: '700–800 ml/h', electro: '每 35–45 分補 1 份', glyShift: 0.05 };
+/* ==================== V15.3.1: SCIENTIFIC NUTRITION TIMELINE ENGINE ==================== */
+function getHeatLoadLevel(envData, isTm, effDurMin = 90) {
+  if (isTm) return { lv: 2, label: '室內跑步機', carbCap: 60, carbMult: 1.0, water: '700–800 ml/h', electro: '每 30–40 分補 1 份（約 400–500 mg 鈉）', glyShift: 0.05 };
   const t = envData?.temp, h = envData?.hum ?? 60;
-  if (t == null) return { lv: 0, label: '標準氣候', carbCap: 75, carbMult: 1.0, water: '450–550 ml/h', electro: '視流汗量選補', glyShift: 0 };
-  if (t >= 29 || (t >= 26 && h >= 80)) return { lv: 3, label: `酷熱 (${t}°C / ${h}%)`, carbCap: 55, carbMult: 0.90, water: '800–950 ml/h', electro: '每 30–35 分補 1 份', glyShift: 0.08 };
-  if (t >= 25 || h >= 75) return { lv: 2, label: `悶熱 (${t}°C / ${h}%)`, carbCap: 60, carbMult: 1.0, water: '700–800 ml/h', electro: '每 35–45 分補 1 份', glyShift: 0.05 };
-  if (t >= 20) return { lv: 1, label: `偏暖 (${t}°C / ${h}%)`, carbCap: 70, carbMult: 1.0, water: '550–650 ml/h', electro: '每 45–60 分補 1 份', glyShift: 0.02 };
-  return { lv: 0, label: `涼爽 (${t}°C / ${h}%)`, carbCap: 75, carbMult: 1.0, water: '400–500 ml/h', electro: '視流汗量選補', glyShift: 0 };
+  const coolElectro = effDurMin >= 90 ? '每 45–60 分補 1 份（約 200–300 mg 鈉）' : '一般不需額外補鹽錠（運動飲料即可）';
+  if (t == null) return { lv: 0, label: '標準氣候', carbCap: 75, carbMult: 1.0, water: '450–550 ml/h', electro: coolElectro, glyShift: 0 };
+  if (t >= 29 || (t >= 26 && h >= 80)) return { lv: 3, label: `酷熱 (${t}°C / ${h}%)`, carbCap: 55, carbMult: 0.90, water: '800–950 ml/h', electro: '每 25–30 分補 1 份（約 500–600 mg 鈉）', glyShift: 0.08 };
+  if (t >= 25 || h >= 75) return { lv: 2, label: `悶熱 (${t}°C / ${h}%)`, carbCap: 60, carbMult: 1.0, water: '700–800 ml/h', electro: '每 30–40 分補 1 份（約 400–500 mg 鈉）', glyShift: 0.05 };
+  if (t >= 20) return { lv: 1, label: `偏暖 (${t}°C / ${h}%)`, carbCap: 70, carbMult: 1.0, water: '550–650 ml/h', electro: '每 40–50 分補 1 份（約 300–400 mg 鈉）', glyShift: 0.02 };
+  return { lv: 0, label: `涼爽 (${t}°C / ${h}%)`, carbCap: 75, carbMult: 1.0, water: '400–500 ml/h', electro: coolElectro, glyShift: 0 };
 }
 
 function buildStepDistanceCurve(wo, adjSec = 0) {
@@ -4170,16 +4395,16 @@ function computeWorkoutNutrition(wo, envData, gelCarbGOverride = null) {
   const curve = buildStepDistanceCurve(wo, adjSec);
   const effDurMin = Math.max(wo.durationMin || 0, curve.effDurMin || 0);
 
+  const heat = getHeatLoadLevel(envData, isTm, effDurMin);
   const isRace = wo.type === 'race' || wo.type === 'b-race';
   if (isRace) {
     if (wo.distKm < 21.1 && effDurMin < 60) return null;
   } else if (wo.type === 'easy') {
-    if (effDurMin < 90) return null;
+    if (effDurMin < 100) return null;
   } else {
-    if (effDurMin < 75) return null;
+    const qualMinGate = heat.lv >= 3 ? 80 : 90;
+    if (effDurMin < qualMinGate) return null;
   }
-
-  const heat = getHeatLoadLevel(envData, isTm);
   const gelCarbG = Math.max(20, Math.min(50, Math.round(gelCarbGOverride || state.prefGelCarbG || 25)));
 
   const isMpLong = wo.type === 'long' && /馬配|次閾值|漸加速/.test(wo.title || '');
@@ -4313,6 +4538,7 @@ function renderNutritionCardHTML(wo, envData) {
       <span class="info-chip">💧 補水 <strong>${nu.heat.water}</strong></span>
       <span class="info-chip">🧂 電解質 <strong>${nu.heat.electro}</strong></span>
     </div>
+    <div style="font-size:11px;color:var(--muted);margin-top:6px">💡 若使用的能量膠本身已含鈉，請扣除重複份量。</div>
     ${nu.needDualCarb ? `<div class="nutri-note">⚡ 攝取率達 ${nu.actualRate} g/h（或單包 ≥40g）：建議選用「雙碳水配方（葡萄糖／麥芽糊精＋果糖）」避免腸胃吸收塞車。</div>` : ''}
     ${nu.needHeatWater ? `<div class="nutri-note">🌡️ 高溫／室內流汗量大、胃排空變慢：每包能量膠務必配水稀釋吞服，避免滲透壓過高引起胃脹。</div>` : ''}
   </div>`;
@@ -5398,7 +5624,8 @@ function renderRealTelemetryHTML(wo) {
 
 /* ==================== PRE-RUN & POST-RUN DEEP AI PROMPTS ==================== */
 function buildPreRunContextText(wo, envData) {
-  const refDate = wo.date || todayStr();
+  const today = todayStr();
+  const refDate = (wo.date && wo.date <= today) ? wo.date : today;
   const d7Start = addDays(refDate, -7), d3Start = addDays(refDate, -3);
   const runs7 = (state.activities || []).filter(a => a.date && a.date >= d7Start && a.date < refDate);
   const nonRuns7 = (state.recentNonRunLoads || []).filter(a => a.date && a.date >= d7Start && a.date < refDate);
@@ -5911,14 +6138,14 @@ async function openWorkoutDetail(wIdx, woIdx, opts = {}) {
 
   const initCoachCls = wo.realActivity ? 'coach-post' : (wo.completed ? 'coach-manual' : 'coach-pre');
   const initCoachColor = wo.realActivity ? 'var(--green)' : (wo.completed ? 'var(--amber)' : 'var(--blue)');
-  const initCoachTitle = wo.realActivity ? 'COACHING · 跑後深度 AI 講評' : (wo.completed ? 'COACHING · 等待連結活動' : 'COACHING · 跑前 AI 叮嚀');
+  const initCoachTitle = wo.realActivity ? 'COACHING · 跑後深度 AI 講評' : (wo.completed ? 'COACHING · 等待連結活動' : (isFutureDate ? 'COACHING · 未來課表預覽說明' : 'COACHING · 跑前 AI 叮嚀'));
   const hasPostCache = Boolean(wo.realActivity && wo.aiPostCache && wo.aiPostCache.actId === wo.realActivity.id && wo.aiPostCache.text);
 
   document.getElementById('modalWorkoutBody').innerHTML = `
     <div class="modal-topbar">
       <button class="icon-btn" onclick="closeModal('modalWorkout')">‹</button>
       <div class="modal-title">${wo.day}${wo.date ? ' · ' + wo.date : ''}</div>
-      ${isReadOnly ? '<div style="width:34px"></div>' : `<div class="kmenu-wrap">
+      ${isReadOnly ? '<div style="width:46px"></div>' : `<div class="kmenu-wrap">
         <button class="icon-btn" onclick="toggleWorkoutMenu(event)" title="更多選項">⋯</button>
         <div class="kmenu-pop" id="detMenuPop">
           <button type="button" class="kmenu-item" onclick="toggleTreadmillMode(${wIdx},${woIdx})">
@@ -5961,7 +6188,7 @@ async function openWorkoutDetail(wIdx, woIdx, opts = {}) {
     <div class="card ${initCoachCls}" id="detCoachCard">
       <div class="row-between">
         <div style="font-size:11px;font-weight:800;color:${initCoachColor};letter-spacing:0.8px" id="detCoachTitle">${initCoachTitle}</div>
-        ${(!isReadOnly && state.geminiKey && ((!wo.completed && !wo.realActivity) || hasPostCache)) ? `<button type="button" class="coach-refresh-btn" onclick="refreshWorkoutAICoach(${wIdx},${woIdx})">↻ 重新分析</button>` : ''}
+        ${(!isReadOnly && state.geminiKey && ((!wo.completed && !wo.realActivity && !isFutureDate) || hasPostCache)) ? `<button type="button" class="coach-refresh-btn" onclick="refreshWorkoutAICoach(${wIdx},${woIdx})">↻ 重新分析</button>` : ''}
       </div>
       <div style="font-size:13.5px;line-height:1.65;margin-top:8px" id="detCoachText">${wo.realActivity && !hasPostCache && !opts.forceAI ? renderPostRunLockedHTML(wo, wIdx, woIdx) : '分析中...'}</div>
       <div id="detCoachMeta" class="review-meta"></div>
@@ -6139,6 +6366,18 @@ async function openWorkoutDetail(wIdx, woIdx, opts = {}) {
     cTitle.style.color = 'var(--amber)';
     cTitle.textContent = 'COACHING · 等待連結活動';
     cText.innerHTML = renderSafeMarkdown('已手動標記完成，但尚未連結穿戴裝置活動。點右上角 ⋯ → 連結活動，即可解析分段心率、跑姿力學並解鎖深度 AI 講評。');
+  } else if (isFutureDate) {
+    cCard.className = 'card coach-pre';
+    cTitle.style.color = 'var(--blue)';
+    cTitle.textContent = 'COACHING · 未來課表預覽說明';
+    const speedStr = wo.paceSec ? (wo.treadmillMode ? fmtTreadmillSpeed(wo.paceSec) : `${fmtPace(wo.paceSec)} /km`) : '--';
+    const hrTip = (wo.type === 'easy' || wo.type === 'long') && state.hrz && state.hrz.z2 ? `
+有氧段心率建議控制在 ${state.hrz.z2} bpm 以下，以穩定體感為主。` : '';
+    const previewTxt = `訓練目的：${wo.lead || '依預定配速穩定執行，累積專項耐受度。'}
+目標配速：${speedStr}（預估 ${fmtDur(wo.durationMin)} / ${wo.distKm} km）${hrTip}`;
+    cText.innerHTML = renderSafeMarkdown(previewTxt);
+    if (cMeta) cMeta.textContent = `未來課表（${wo.date}）· 將於訓練日當天結合近 7 天真實負荷、最新睡眠與即時天氣產生跑前 AI 叮嚀`;
+    return;
   } else {
     cCard.className = 'card coach-pre';
     cTitle.style.color = 'var(--blue)';
@@ -8206,7 +8445,7 @@ function renderOnboardingModal() {
   if (onbStep === 1 && !isNewPlan) {
     body.innerHTML = `
       <div class="modal-topbar">
-        <div style="width:34px"></div>
+        <div style="width:46px"></div>
         <div class="modal-title">快速設定（1 / 2）</div>
         <button class="icon-btn" onclick="skipOnboarding()">✕</button>
       </div>
